@@ -1,0 +1,56 @@
+# Example Nginx TLS reverse-proxy config for Saral production deployment
+# Replace domain names, SSL cert paths, and upstream ports before deploying.
+
+limit_req_zone $binary_remote_addr zone=saral_api_limit:10m rate=20r/s;
+
+server {
+    listen 443 ssl http2;
+    server_name wallet.saral.example;
+
+    ssl_certificate     /etc/letsencrypt/live/wallet.saral.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/wallet.saral.example/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://metadata.saral.example wss://*.saral.example https://*.saral.example; frame-ancestors 'none';" always;
+
+    root /var/www/saral-website/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /metadata/ {
+        limit_req zone=saral_api_limit burst=40 nodelay;
+        proxy_pass http://127.0.0.1:5051/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location /jrpc/ {
+        limit_req zone=saral_api_limit burst=40 nodelay;
+        proxy_pass http://127.0.0.1:18081/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /tss/ {
+        limit_req zone=saral_api_limit burst=60 nodelay;
+        proxy_pass http://127.0.0.1:19011/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+

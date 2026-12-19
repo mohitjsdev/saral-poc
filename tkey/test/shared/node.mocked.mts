@@ -1,0 +1,19 @@
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  test: {
+    globals: true,
+    reporters: "verbose",
+    coverage: {
+      reporter: ["text"],
+      provider: "istanbul",
+      include: ["src/**/*.ts"],
+    },
+    environment: "node",
+    include: ["test/**/*.test.ts"],
+    passWithNoTests: true,
+    env: {
+      MOCKED: "true",
+    },
+  },
+});

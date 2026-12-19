@@ -1,0 +1,26 @@
+# Runtime state (LevelDB, PIDs, logs, Chrome profile)
+.run/
+
+# Backup archives (exceed GitHub 100 MB limit)
+*.zip
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-browser/
+.dist-buffer-shim/
+coverage/
+*.log
+
+# Local cluster node configs containing private keys (never commit)
+saral-node/config/config.local.*.json
+saral-node/config/config.cat2.*.json
+saral-node/config/config.cat3.*.json
+
+# Local env files
+.env.local
+.env.*.local
+
+# OS junk
+.DS_Store
+Thumbs.db

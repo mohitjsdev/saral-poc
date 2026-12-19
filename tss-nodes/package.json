@@ -1,0 +1,24 @@
+{
+  "name": "torus-local-tss-nodes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local 5-node RSS + DKLS23 TSS service paired with local torus-node cluster",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/tss-nodes.test.js"
+  },
+  "dependencies": {
+    "@toruslabs/eccrypto": "^8.0.0",
+    "@toruslabs/rss-client": "^2.0.2",
+    "@toruslabs/tss-client": "^3.4.0",
+    "@toruslabs/tss-dkls-lib": "^4.1.0",
+    "bn.js": "^5.2.1",
+    "cors": "^2.8.5",
+    "elliptic": "^6.6.1",
+    "ethereum-cryptography": "^3.1.0",
+    "express": "^4.21.2",
+    "level": "^10.0.0",
+    "socket.io": "^4.8.3"
+  }
+}

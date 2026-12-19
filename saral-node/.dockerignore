@@ -1,0 +1,9 @@
+.dockerignore
+Dockerfile*
+docker-compose*
+.git/
+vendor/
+solidity/node_modules/
+solidity/build/
+scripts/js/node_modules/
+*.pdf

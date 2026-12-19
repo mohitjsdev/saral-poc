@@ -1,0 +1,69 @@
+{
+  "name": "@tkey/common-types",
+  "version": "18.0.0",
+  "description": "TKey common types",
+  "author": "Torus Labs",
+  "homepage": "https://github.com/tkey/tkey#readme",
+  "license": "MIT",
+  "main": "dist/lib.cjs/index.js",
+  "module": "dist/lib.esm/index.js",
+  "unpkg": "dist/lib.esm/index.js",
+  "jsdelivr": "dist/lib.esm/index.js",
+  "types": "dist/lib.cjs/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tkey/tkey.git"
+  },
+  "scripts": {
+    "test": "vp test run --config ../../test/shared/node.mocked.mts --coverage",
+    "coverage": "vp test run --config ../../test/shared/node.mocked.mts --coverage",
+    "coverage-production": "vp test run --config ../../test/shared/node.prod.mts --coverage",
+    "test-development": "vp test run --config ../../test/shared/node.dev.mts --coverage",
+    "test-production": "vp test run --config ../../test/shared/node.prod.mts --coverage",
+    "test-debugger": "vp test run --config ../../test/shared/node.debug.mts --inspect-brk --coverage",
+    "browser-tests:local-mocked": "vp test run --config ../../test/shared/browsers.mocked.mts --coverage",
+    "browser-tests:local-dev": "vp test run --config ../../test/shared/browsers.dev.mts --coverage",
+    "browser-tests:local-prod": "vp test run --config ../../test/shared/browsers.prod.mts --coverage",
+    "browser-tests:cloud-mocked": "vp test run --config ../../test/shared/browsers.mocked.mts --coverage",
+    "browser-tests:cloud-prod": "vp test run --config ../../test/shared/browsers.prod.mts --coverage",
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "lint": "vp lint",
+    "prepack": "npm run build",
+    "pre-commit": "lint-staged"
+  },
+  "dependencies": {
+    "@toruslabs/customauth": "^23.0.0",
+    "@toruslabs/eccrypto": "^8.0.0",
+    "@toruslabs/metadata-helpers": "^9.0.0",
+    "ts-custom-error": "^3.3.1"
+  },
+  "bugs": {
+    "url": "https://github.com/tkey/tkey/issues"
+  },
+  "lint-staged": {
+    "!(*d).ts": [
+      "vp fmt",
+      "vp lint --fix"
+    ]
+  },
+  "engines": {
+    "node": ">=24.22.0",
+    "npm": ">=12"
+  },
+  "gitHead": "4ff88f7fe92b8c85bd0bfde069cde2e56005faca",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.17.0",
+      "onFail": "error"
+    }
+  }
+}

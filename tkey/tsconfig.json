@@ -1,0 +1,9 @@
+{
+  "extends": "@toruslabs/config/tsconfig.library.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "paths": {
+      "@tkey/*": ["./packages/*"]
+    }
+  }
+}

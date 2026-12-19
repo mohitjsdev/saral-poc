@@ -1,0 +1,74 @@
+{
+  "name": "@tkey/tss",
+  "version": "18.0.0",
+  "description": "Threshold signing for Tkey",
+  "author": "Torus Labs",
+  "homepage": "https://github.com/tkey/tkey#readme",
+  "license": "ISC",
+  "main": "dist/lib.cjs/index.js",
+  "module": "dist/lib.esm/index.js",
+  "unpkg": "dist/lib.esm/index.js",
+  "jsdelivr": "dist/lib.esm/index.js",
+  "types": "dist/lib.cjs/index.d.ts",
+  "sideEffects": [
+    "./src/buffer-shim.ts",
+    "./src/browser.ts",
+    "./dist/lib.esm/buffer-shim.js",
+    "./dist/lib.esm/browser.js"
+  ],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tkey/tkey.git"
+  },
+  "scripts": {
+    "test": "vp test run --config ../../test/shared/node.mocked.mts --coverage",
+    "coverage": "vp test run --config ../../test/shared/node.mocked.mts --coverage",
+    "test-development": "vp test run --config ../../test/shared/node.dev.mts",
+    "dev": "vp pack --watch",
+    "build": "vp pack",
+    "build:browser": "node scripts/build-browser.mjs",
+    "lint": "vp lint",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@tkey/common-types": "^18.0.0",
+    "@tkey/core": "^18.0.0",
+    "@tkey/service-provider-torus": "^18.0.0",
+    "@tkey/storage-layer-torus": "^18.0.0",
+    "@toruslabs/customauth": "^23.0.0",
+    "@toruslabs/http-helpers": "^10.1.0",
+    "@toruslabs/metadata-helpers": "^9.0.0",
+    "@toruslabs/rss-client": "^2.0.2",
+    "@toruslabs/torus.js": "^19.0.0",
+    "@toruslabs/tss-client": "^3.4.0",
+    "@toruslabs/tss-dkls-lib": "^4.1.0",
+    "@types/bn.js": "^5.1.6",
+    "@types/elliptic": "^6.4.18",
+    "bn.js": "^5.2.1",
+    "buffer": "^6.0.3",
+    "elliptic": "^6.6.1",
+    "ethereum-cryptography": "^3.1.0",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/jsrsasign": "^10.5.15",
+    "jsrsasign": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=24.22.0",
+    "npm": ">=12"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.17.0",
+      "onFail": "error"
+    }
+  }
+}

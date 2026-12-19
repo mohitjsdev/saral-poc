@@ -1,0 +1,44 @@
+name: BrowserTests
+
+on:
+  create: #[push]
+  workflow_dispatch:
+env:
+  PLAYWRIGHT_BROWSERS_PATH: 0
+  NODE_VERSION: 24.22.0
+  FORCE_COLOR: 3
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install npm 12
+        run: npm install --global npm@12.2.0
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Run Build
+        run: npm run build && npm exec -- playwright install --with-deps
+
+      - name: Browser tests mocked
+        run: npm run browser-tests:local-mocked
+
+      - name: Browser tests production
+        run: npm run browser-tests:local-prod

@@ -1,0 +1,317 @@
+version: '3'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: torus
+      POSTGRES_PASSWORD: torus_local
+      POSTGRES_DB: torus_metadata
+    volumes:
+      - torus_metadata_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U torus -d torus_metadata"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.9
+
+  ganache:
+    image: trufflesuite/ganache-cli:v6.4.3
+    ports:
+      - "127.0.0.1:8545:8545"
+    command: -s=something -a=100 --db=/ganache-db
+    volumes:
+      - torus_ganache_data:/ganache-db
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.10
+
+  # ---------------- Foundation Cluster (192.167.10.11..15) ----------------
+  node_one:
+    build: .
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11081:1080"
+      - "127.0.0.1:26657-26658:26656-26657"
+      - "127.0.0.1:7001:8080"
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:6061:6060"
+      - "127.0.0.1:18081:18080"
+    volumes:
+      - ./config/config.local.1.json:/.torus/config.json
+      - torus_node1_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.11
+
+  node_two:
+    build: .
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11082:1080"
+      - "127.0.0.1:26659-26660:26656-26657"
+      - "127.0.0.1:7002:8080"
+      - "127.0.0.1:8001:8001"
+      - "127.0.0.1:6062:6060"
+      - "127.0.0.1:18082:18080"
+    volumes:
+      - ./config/config.local.2.json:/.torus/config.json
+      - torus_node2_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.12
+
+  node_three:
+    build: .
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11083:1080"
+      - "127.0.0.1:26661-26662:26656-26657"
+      - "127.0.0.1:7003:8080"
+      - "127.0.0.1:8002:8002"
+      - "127.0.0.1:6063:6060"
+      - "127.0.0.1:18083:18080"
+    volumes:
+      - ./config/config.local.3.json:/.torus/config.json
+      - torus_node3_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.13
+
+  node_four:
+    build: .
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11084:1080"
+      - "127.0.0.1:26663-26664:26656-26657"
+      - "127.0.0.1:7004:8080"
+      - "127.0.0.1:8003:8003"
+      - "127.0.0.1:6064:6060"
+      - "127.0.0.1:18084:18080"
+    volumes:
+      - ./config/config.local.4.json:/.torus/config.json
+      - torus_node4_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.14
+
+  node_five:
+    build: .
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11085:1080"
+      - "127.0.0.1:26665-26666:26656-26657"
+      - "127.0.0.1:7005:8080"
+      - "127.0.0.1:8004:8004"
+      - "127.0.0.1:6065:6060"
+      - "127.0.0.1:18085:18080"
+    volumes:
+      - ./config/config.local.5.json:/.torus/config.json
+      - torus_node5_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.15
+
+  # ---------------- Public Cluster (192.167.10.21..25) ----------------
+  pub_node_one:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11181:1080"
+      - "127.0.0.1:26758:26657"
+      - "127.0.0.1:7101:8080"
+      - "127.0.0.1:18181:18080"
+    volumes:
+      - ./config/config.cat2.1.json:/.torus/config.json
+      - torus_pub_node1_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.21
+
+  pub_node_two:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11182:1080"
+      - "127.0.0.1:26760:26657"
+      - "127.0.0.1:7102:8080"
+      - "127.0.0.1:18182:18080"
+    volumes:
+      - ./config/config.cat2.2.json:/.torus/config.json
+      - torus_pub_node2_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.22
+
+  pub_node_three:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11183:1080"
+      - "127.0.0.1:26762:26657"
+      - "127.0.0.1:7103:8080"
+      - "127.0.0.1:18183:18080"
+    volumes:
+      - ./config/config.cat2.3.json:/.torus/config.json
+      - torus_pub_node3_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.23
+
+  pub_node_four:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11184:1080"
+      - "127.0.0.1:26764:26657"
+      - "127.0.0.1:7104:8080"
+      - "127.0.0.1:18184:18080"
+    volumes:
+      - ./config/config.cat2.4.json:/.torus/config.json
+      - torus_pub_node4_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.24
+
+  pub_node_five:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11185:1080"
+      - "127.0.0.1:26766:26657"
+      - "127.0.0.1:7105:8080"
+      - "127.0.0.1:18185:18080"
+    volumes:
+      - ./config/config.cat2.5.json:/.torus/config.json
+      - torus_pub_node5_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.25
+
+  # ---------------- Private Cluster (192.167.10.31..35) ----------------
+  priv_node_one:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11281:1080"
+      - "127.0.0.1:26858:26657"
+      - "127.0.0.1:7201:8080"
+      - "127.0.0.1:18281:18080"
+    volumes:
+      - ./config/config.cat3.1.json:/.torus/config.json
+      - torus_priv_node1_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.31
+
+  priv_node_two:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11282:1080"
+      - "127.0.0.1:26860:26657"
+      - "127.0.0.1:7202:8080"
+      - "127.0.0.1:18282:18080"
+    volumes:
+      - ./config/config.cat3.2.json:/.torus/config.json
+      - torus_priv_node2_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.32
+
+  priv_node_three:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11283:1080"
+      - "127.0.0.1:26862:26657"
+      - "127.0.0.1:7203:8080"
+      - "127.0.0.1:18283:18080"
+    volumes:
+      - ./config/config.cat3.3.json:/.torus/config.json
+      - torus_priv_node3_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.33
+
+  priv_node_four:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11284:1080"
+      - "127.0.0.1:26864:26657"
+      - "127.0.0.1:7204:8080"
+      - "127.0.0.1:18284:18080"
+    volumes:
+      - ./config/config.cat3.4.json:/.torus/config.json
+      - torus_priv_node4_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.34
+
+  priv_node_five:
+    image: torus:latest
+    depends_on:
+      - ganache
+    ports:
+      - "127.0.0.1:11285:1080"
+      - "127.0.0.1:26866:26657"
+      - "127.0.0.1:7205:8080"
+      - "127.0.0.1:18285:18080"
+    volumes:
+      - ./config/config.cat3.5.json:/.torus/config.json
+      - torus_priv_node5_data:/torus/data
+    networks:
+      toruslocalnet:
+        ipv4_address: 192.167.10.35
+
+volumes:
+  torus_metadata_pg_data:
+  torus_ganache_data:
+  torus_node1_data:
+  torus_node2_data:
+  torus_node3_data:
+  torus_node4_data:
+  torus_node5_data:
+  torus_pub_node1_data:
+  torus_pub_node2_data:
+  torus_pub_node3_data:
+  torus_pub_node4_data:
+  torus_pub_node5_data:
+  torus_priv_node1_data:
+  torus_priv_node2_data:
+  torus_priv_node3_data:
+  torus_priv_node4_data:
+  torus_priv_node5_data:
+
+networks:
+  toruslocalnet:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.167.10.0/24
