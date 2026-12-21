@@ -15,7 +15,7 @@ Usage: ./scripts/setup.sh [--rebuild-docker] [--offline]
 Prepares and builds all local Torus components without modifying persisted runtime data:
   1. Verifies local prerequisites (Docker, Docker Compose, Node.js, curl, python3)
   2. Ensures local torus:latest and trufflesuite/ganache-cli:v6.4.3 Docker images exist
-  3. Runs torus-website offline pre-build asset/locale generation
+  3. Runs saral-poc-website offline pre-build asset/locale generation
   4. Ensures torus-node/solidity NodeList contract artifacts are compiled
   5. Creates .run/ directory for local runtime state
 EOF
@@ -88,7 +88,7 @@ if [ "$need_torus_build" = true ]; then
 fi
 echo "Docker images ready: torus:latest, trufflesuite/ganache-cli:v6.4.3"
 
-echo "=== [3/5] Building @tkey/tss browser bundle & preparing torus-website ==="
+echo "=== [3/5] Building @tkey/tss browser bundle & preparing saral-poc-website ==="
 (
   load_tss_node
   if [ -d "$TKEY_DIR/node_modules" ] && [ -d "$TKEY_DIR/packages/tss" ]; then
@@ -110,7 +110,7 @@ fi
   cd "$WEB_DIR"
   npm run pre-build >/dev/null
 )
-echo "torus-website, @tkey/tss bundle & tss-nodes dependencies ready."
+echo "saral-poc-website, @tkey/tss bundle & tss-nodes dependencies ready."
 
 echo "=== [4/5] Checking torus-node/solidity build artifacts ==="
 if [ ! -d "$NODE_DIR/solidity/node_modules" ]; then

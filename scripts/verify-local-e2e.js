@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
 /**
- * End-to-end verification of the Normal Wallet flow in the local Saral-poc stack:
+ * End-to-end verification of the local DKG/postbox + metadata stack in Saral-poc:
  *  - Ganache (127.0.0.1:8545) + NodeList (0xC362bCCD24C2D6Cd1b79a800aCbF2cB39EdD8BC8)
  *  - 5-node torus-node BFT cluster (127.0.0.1:18081..18085/jrpc, verifier=test, idtoken=blublu)
  *  - Metadata mock server (127.0.0.1:5051)
- *  - torus-website dev server allow endpoint (127.0.0.1:3001/local-allow)
+ *  - saral-poc-website dev server allow endpoint (127.0.0.1:3001/local-allow)
  */
 
 const path = require('path')
 const http = require('http')
 const assert = require('assert')
 
-const webModules = path.resolve(__dirname, '../saral-website/node_modules')
+const webModules = path.resolve(__dirname, '../saral-poc-website/node_modules')
 const nodeFetch = require(path.join(webModules, 'node-fetch'))
 const Web3 = require(path.join(webModules, 'web3'))
 const Torus = require(path.join(webModules, '@toruslabs/torus.js'))

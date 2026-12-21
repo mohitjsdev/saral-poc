@@ -98,11 +98,11 @@ case "$TARGET" in
     tss_idx="${TARGET#tss}"
     if [ "$FOLLOW" = true ]; then tail -n "$TAIL_LINES" -f "$RUN_DIR/tss-node-foundation-$tss_idx.log"; else print_file_tail "tss-node-foundation-$tss_idx" "$RUN_DIR/tss-node-foundation-$tss_idx.log"; fi ;;
   web|website)
-    if [ "$FOLLOW" = true ]; then tail -n "$TAIL_LINES" -f "$RUN_DIR/torus-website.log"; else print_file_tail "torus-website" "$RUN_DIR/torus-website.log"; fi ;;
+    if [ "$FOLLOW" = true ]; then tail -n "$TAIL_LINES" -f "$RUN_DIR/saral-poc-website.log"; else print_file_tail "saral-poc-website" "$RUN_DIR/saral-poc-website.log"; fi ;;
   all)
     if [ "$FOLLOW" = true ]; then
       echo "Following host process logs (.run/*.log); run './scripts/logs.sh nodes -f' for Docker node logs."
-      tail -n "$TAIL_LINES" -f "$RUN_DIR/metadata-mock.log" "$RUN_DIR"/tss-node-*.log "$RUN_DIR/torus-website.log"
+      tail -n "$TAIL_LINES" -f "$RUN_DIR/metadata-mock.log" "$RUN_DIR"/tss-node-*.log "$RUN_DIR/saral-poc-website.log"
     else
       compose_cmd logs --tail="$TAIL_LINES" ganache node_one node_two node_three node_four node_five || true
       print_file_tail "metadata-mock" "$RUN_DIR/metadata-mock.log"
@@ -111,9 +111,8 @@ case "$TARGET" in
           print_file_tail "tss-node-$cluster-$i" "$RUN_DIR/tss-node-$cluster-$i.log"
         done
       done
-      print_file_tail "torus-website" "$RUN_DIR/torus-website.log"
-    fi
-    ;;
+      print_file_tail "saral-poc-website" "$RUN_DIR/saral-poc-website.log"
+    fi ;;
   *)
     echo "Unknown log target: $TARGET" >&2
     usage >&2

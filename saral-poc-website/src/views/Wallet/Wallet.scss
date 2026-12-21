@@ -1,0 +1,50 @@
+.saral-shell {
+  min-height: 100vh;
+}
+
+.saral-main {
+  min-height: 100vh;
+}
+
+.saral-page-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 16px 48px;
+}
+
+.saral-modal-card {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.v-btn {
+  text-transform: inherit;
+}
+
+.v-input.v-input--is-readonly {
+  .v-input__slot {
+    background: var(--v-disabled-base);
+  }
+}
+
+.theme--dark.v-input.v-input--is-readonly {
+  fieldset {
+    border-color: var(--v-disabled-base);
+  }
+}
+
+.v-text-field__suffix {
+  color: var(--v-text_2-base);
+  font-size: 16px;
+}
+
+body,
+html {
+  height: 100%;
+}
+
+@media only screen and (max-width: 599px) {
+  .saral-page-wrap {
+    padding: 8px 8px 36px;
+  }
+}

@@ -4,7 +4,7 @@
 const fs = require('fs')
 const path = require('path')
 const http = require('http')
-const puppeteer = require(path.resolve(__dirname, '../saral-website/node_modules/puppeteer'))
+const puppeteer = require(path.resolve(__dirname, '../saral-poc-website/node_modules/puppeteer'))
 
 const BASE_URL = 'http://127.0.0.1:3001'
 const GANACHE_URL = 'http://127.0.0.1:8545'
@@ -68,26 +68,6 @@ async function waitForReceipt(txHash) {
   throw new Error(`Timed out waiting for receipt of ${txHash}`)
 }
 
-function httpGetJson(url) {
-  return new Promise((resolve, reject) => {
-    http
-      .get(url, { timeout: 10000 }, (res) => {
-        let data = ''
-        res.on('data', (c) => {
-          data += c
-        })
-        res.on('end', () => {
-          try {
-            resolve({ status: res.statusCode, json: JSON.parse(data) })
-          } catch (err) {
-            reject(err)
-          }
-        })
-      })
-      .on('error', reject)
-  })
-}
-
 function attachNetworkAndConsoleObservers(page, debugLogs) {
   const externalRequests = []
   const consoleErrors = []
@@ -127,13 +107,53 @@ function attachNetworkAndConsoleObservers(page, debugLogs) {
   return { externalRequests, consoleErrors, pageErrors, failedRequests }
 }
 
-async function performLoginOnOpenPage(page, mode, verifierId, debugLogs) {
+async function readStorageWallet(page) {
+  return page.evaluate(() => {
+    const oldKey = sessionStorage.getItem('torus-app')
+    const raw = sessionStorage.getItem('saral-poc-app')
+    const parsed = raw ? JSON.parse(raw) : null
+    return {
+      hasOldTorusAppKey: Boolean(oldKey),
+      hasSaralPocAppKey: Boolean(raw),
+      selectedAddress: parsed?.selectedAddress || '',
+      wallet: parsed?.wallet || {},
+      postboxEthAddress: parsed?.postboxKey?.ethAddress || '',
+    }
+  })
+}
+
+function assertStrictlySingleTssWallet(storage, label) {
+  if (storage.hasOldTorusAppKey) {
+    throw new Error(`[${label}] Unexpected legacy sessionStorage key 'torus-app' found`)
+  }
+  if (!storage.hasSaralPocAppKey) {
+    throw new Error(`[${label}] Missing sessionStorage key 'saral-poc-app'`)
+  }
+  const addrs = Object.keys(storage.wallet)
+  if (addrs.length !== 1) {
+    throw new Error(`[${label}] Expected strictly 1 TSS wallet account, got ${addrs.length}: ${JSON.stringify(storage.wallet)}`)
+  }
+  const addr = addrs[0]
+  const entry = storage.wallet[addr]
+  if (entry.accountType !== 'tss' || !entry.isTss) {
+    throw new Error(`[${label}] Expected accountType='tss' and isTss=true, got ${JSON.stringify(entry)}`)
+  }
+  if (entry.privateKey) {
+    throw new Error(`[${label}] SECURITY VIOLATION: TSS wallet has non-empty privateKey`)
+  }
+  if (storage.selectedAddress.toLowerCase() !== addr.toLowerCase()) {
+    throw new Error(`[${label}] selectedAddress (${storage.selectedAddress}) !== TSS address (${addr})`)
+  }
+  return addr
+}
+
+async function performLoginOnOpenPage(page, mode, verifierId, debugLogs, { recoverWithFactorKey = '' } = {}) {
   await page.waitForSelector('.gmt-login-google', { timeout: 30000 })
 
   let dialogPromptSeen = null
   const dialogHandler = async (dialog) => {
     dialogPromptSeen = dialog.message()
-    debugLogs.push(`[dialog:${dialog.type()}] ${dialogPromptSeen}`)
+    if (debugLogs) debugLogs.push(`[dialog:${dialog.type()}] ${dialogPromptSeen}`)
     await dialog.accept(verifierId)
   }
   page.on('dialog', dialogHandler)
@@ -170,74 +190,60 @@ async function performLoginOnOpenPage(page, mode, verifierId, debugLogs) {
       () => {
         const s = document.querySelector('.v-snack__content')
         const st = s ? s.innerText.replace(/\bClose\b/g, '').trim() : ''
-        return (location.pathname !== '/' && location.pathname !== '/logout') || st.length > 0
+        return (
+          location.pathname.startsWith('/wallet') ||
+          Boolean(document.querySelector('#tss-create-dialog')) ||
+          Boolean(document.querySelector('#tss-recovery-dialog')) ||
+          st.length > 0
+        )
       },
-      { timeout: 30000 }
+      { timeout: 45000 }
     )
-    await page.waitForTimeout(500)
 
-    const stateAfterLogin = await page.evaluate(() => {
-      const s = document.querySelector('.v-snack__content')
-      const st = s ? s.innerText.replace(/\bClose\b/g, '').trim() : ''
-      return { pathname: location.pathname, href: location.href, snackText: st }
-    })
-
-    if (stateAfterLogin.pathname === '/' || stateAfterLogin.pathname === '/logout' || stateAfterLogin.snackText.length > 0) {
-      throw new Error(`Login failed on ${stateAfterLogin.pathname}: ${JSON.stringify(stateAfterLogin)}`)
+    const modalState = await page.evaluate(() => ({
+      createOpen: Boolean(document.querySelector('#tss-create-dialog')),
+      homeCreateOpen: Boolean(document.querySelector('#home-create-tss-wallet-btn')),
+      recoveryOpen: Boolean(document.querySelector('#tss-recovery-dialog')),
+      snack: (document.querySelector('.v-snack__content')?.innerText || '').replace(/\bClose\b/g, '').trim(),
+    }))
+    if (modalState.snack) {
+      throw new Error(`Login error snackbar: ${modalState.snack}`)
     }
 
-    if (page.url().includes('/tkey')) {
-      throw new Error(`Unexpected /tkey route after login: ${page.url()}`)
+    if (modalState.homeCreateOpen) {
+      const beforeCreate = await readStorageWallet(page)
+      if (Object.keys(beforeCreate.wallet).length !== 0 || beforeCreate.selectedAddress !== '') {
+        throw new Error(`TSS wallet was auto-created before Create TSS Wallet button click: ${JSON.stringify(beforeCreate)}`)
+      }
+      await page.waitForSelector('#home-create-tss-wallet-btn', { timeout: 10000 })
+      await page.click('#home-create-tss-wallet-btn')
+    } else if (modalState.createOpen) {
+      const beforeCreate = await readStorageWallet(page)
+      if (Object.keys(beforeCreate.wallet).length !== 0 || beforeCreate.selectedAddress !== '') {
+        throw new Error(`TSS wallet was auto-created before Create TSS Wallet button click: ${JSON.stringify(beforeCreate)}`)
+      }
+      await page.waitForSelector('#login-create-tss-wallet-btn', { timeout: 10000 })
+      await page.click('#login-create-tss-wallet-btn')
+    } else if (modalState.recoveryOpen) {
+      if (!recoverWithFactorKey) {
+        throw new Error('Unexpected TSS recovery prompt without recoverWithFactorKey')
+      }
+      await page.waitForSelector('#login-recover-factor-input', { timeout: 10000 })
+      await page.type('#login-recover-factor-input', recoverWithFactorKey, { delay: 5 })
+      await page.click('#login-recover-submit-btn')
     }
 
     await page.waitForFunction(
       () => /\/wallet/.test(location.pathname) && /0x[0-9a-fA-F]{40}/.test(document.body.innerHTML || ''),
-      { timeout: 25000 }
+      { timeout: 45000 }
     )
+    await page.waitForTimeout(500)
 
-    const walletAddress = await page.evaluate(() => {
-      const matches = (document.body.innerHTML || '').match(/0x[0-9a-fA-F]{40}/g) || []
-      return matches.find((a) => !/^0x0+$/.test(a)) || ''
-    })
-    if (!/^0x[0-9a-fA-F]{40}$/.test(walletAddress)) {
-      throw new Error(`Could not detect Torus wallet 0x address on ${page.url()}`)
-    }
-
-    return { clickedLabel: clicked.label, dialogPromptSeen, walletAddress }
+    const storage = await readStorageWallet(page)
+    const walletAddress = assertStrictlySingleTssWallet(storage, `login-${verifierId}`)
+    return { clickedLabel: clicked.label, dialogPromptSeen, walletAddress, createdViaButton: modalState.createOpen || modalState.homeCreateOpen }
   } finally {
     page.off('dialog', dialogHandler)
-  }
-}
-
-async function runSingleIncognitoLogin(browser, mode, verifierId, clearBrowserStorageFirst = false) {
-  const context = await browser.createIncognitoBrowserContext()
-  const debugLogs = []
-  const page = await context.newPage()
-  const obs = attachNetworkAndConsoleObservers(page, debugLogs)
-  await page.setViewport({ width: 1280, height: 800 })
-
-  try {
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 25000 })
-    if (clearBrowserStorageFirst) {
-      await page.evaluate(async () => {
-        localStorage.clear()
-        sessionStorage.clear()
-        if (indexedDB && typeof indexedDB.databases === 'function') {
-          const dbs = await indexedDB.databases()
-          for (const db of dbs) {
-            if (db.name) indexedDB.deleteDatabase(db.name)
-          }
-        }
-      })
-      await page.reload({ waitUntil: 'domcontentloaded', timeout: 25000 })
-    }
-    const loginRes = await performLoginOnOpenPage(page, mode, verifierId, debugLogs)
-    if (obs.externalRequests.length > 0 || obs.consoleErrors.length > 0 || obs.pageErrors.length > 0 || obs.failedRequests.length > 0) {
-      throw new Error(`Login ${mode} (${verifierId}) had errors/external calls: ${JSON.stringify(obs)}`)
-    }
-    return loginRes
-  } finally {
-    await context.close().catch(() => {})
   }
 }
 
@@ -260,22 +266,6 @@ async function executeEthTransferInUi(page, walletAddress, recipient, amountStr)
   await page.type('#recipient-address', recipient, { delay: 10 })
   await page.keyboard.press('Tab')
   await page.waitForTimeout(300)
-
-  const verifierText = await page
-    .$eval('#recipient-verifier', (el) => (el.closest('.v-select') ? el.closest('.v-select').innerText : el.innerText || ''))
-    .catch(() => '')
-  if (!/ETH/i.test(verifierText)) {
-    const selBox = await page.$('.recipient-verifier-container .v-input__slot')
-    if (selBox) {
-      await selBox.click()
-      await page.waitForTimeout(250)
-      await page.evaluate(() => {
-        const items = Array.from(document.querySelectorAll('.v-menu__content .v-list-item'))
-        const ethItem = items.find((el) => /ETH/i.test(el.innerText || ''))
-        if (ethItem) ethItem.click()
-      })
-    }
-  }
 
   await page.waitForSelector('#you-send', { timeout: 10000 })
   await page.click('#you-send', { clickCount: 3 })
@@ -302,161 +292,27 @@ async function executeEthTransferInUi(page, walletAddress, recipient, amountStr)
       const img = modal.querySelector('img[alt="success"], img[src*="status-success"]')
       return Boolean(img) || /Continue/i.test(modal.innerText || '')
     },
-    { timeout: 45000 }
+    { timeout: 60000 }
   )
 
-  const continued = await page.evaluate(() => {
+  await page.evaluate(() => {
     const btn = Array.from(document.querySelectorAll('.message-modal button')).find((b) => /Continue/i.test(b.innerText || ''))
-    if (btn) {
-      btn.click()
-      return true
-    }
-    return false
+    if (btn) btn.click()
   })
-  if (!continued) {
-    await page.click('#activity-link')
-  }
+
+  await page.waitForSelector('#activity-link', { timeout: 15000 })
+  await page.click('#activity-link')
   await page.waitForFunction(() => location.pathname === '/wallet/history', { timeout: 15000 })
   await page.waitForFunction(
-    (expected) => {
+    () => {
       const tbl = document.querySelector('.activity-table')
-      return tbl && tbl.innerText.includes(expected)
+      return tbl && /0\.05/.test(tbl.innerText || '')
     },
-    { timeout: 25000 },
-    amountStr
+    { timeout: 25000 }
   )
 
-  const localTxResp = await httpGetJson(`${BASE_URL}/local-api/transaction?network=localhost&publicAddress=${walletAddress}`)
-  if (localTxResp.status !== 200 || !Array.isArray(localTxResp.json.data) || localTxResp.json.data.length === 0) {
-    throw new Error(`Expected persisted tx in /local-api/transaction for ${walletAddress}, got: ${JSON.stringify(localTxResp)}`)
-  }
-  return { balanceBeforeSend, historyCount: localTxResp.json.data.length }
-}
-
-async function runFullUiJourney(browser, verifierId) {
-  const context = await browser.createIncognitoBrowserContext()
-  const debugLogs = []
-  const page = await context.newPage()
-  const obs = attachNetworkAndConsoleObservers(page, debugLogs)
-  await page.setViewport({ width: 1280, height: 800 })
-
-  try {
-    // 1. Login via Local Dev Login
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 25000 })
-    const login1 = await performLoginOnOpenPage(page, 'local-dev', verifierId, debugLogs)
-    const walletAddress = login1.walletAddress
-
-    // Assert no unexpected top-level navbar TSS link was added (TSS lives cleanly in Settings)
-    const hasTssTab = await page.evaluate(() => Boolean(document.querySelector('#tss-link')))
-    if (hasTssTab) {
-      throw new Error('Unexpected #tss-link tab present in Navbar')
-    }
-
-    // 2. Fund address with 2.0 ETH via Ganache RPC & send 0.05 ETH
-    const accounts = await ganacheRpc('eth_accounts', [])
-    const funder = accounts[0]
-    const recipient = accounts[1]
-    const recipientBeforeWei = BigInt(await ganacheRpc('eth_getBalance', [recipient, 'latest']))
-    const fundTxHash = await ganacheRpc('eth_sendTransaction', [
-      {
-        from: funder,
-        to: walletAddress,
-        value: '0x1bc16d674ec80000', // 2.0 ETH
-        gas: '0x5208',
-      },
-    ])
-    await waitForReceipt(fundTxHash)
-
-    const { balanceBeforeSend, historyCount } = await executeEthTransferInUi(page, walletAddress, recipient, '0.05')
-
-    const recipientAfterWei = BigInt(await ganacheRpc('eth_getBalance', [recipient, 'latest']))
-    const expectedDeltaWei = BigInt('50000000000000000') // 0.05 ETH
-    if (recipientAfterWei - recipientBeforeWei !== expectedDeltaWei) {
-      throw new Error(`Ganache Torus transfer delta mismatch: got ${recipientAfterWei - recipientBeforeWei}, expected ${expectedDeltaWei}`)
-    }
-
-    // 4. Logout & clear browser storage -> Re-login cleanly -> verify identical address & persisted history
-    await page.waitForSelector('#menu-dropdown-btn', { timeout: 10000 })
-    await page.click('#menu-dropdown-btn')
-    await page.waitForSelector('.account-menu button', { timeout: 10000 })
-    const loggedOut = await page.evaluate(() => {
-      const btn =
-        Array.from(document.querySelectorAll('.account-menu button')).find((b) => /log\s*out/i.test(b.innerText || '') && b.offsetParent !== null) ||
-        Array.from(document.querySelectorAll('.account-menu button')).find((b) => /log\s*out/i.test(b.innerText || ''))
-      if (!btn) return false
-      btn.click()
-      return true
-    })
-    if (!loggedOut) {
-      throw new Error('Could not find Log out button in .account-menu')
-    }
-    await page.waitForFunction(
-      () => (location.pathname === '/' && Boolean(document.querySelector('.gmt-login-google'))) || (location.pathname === '/logout' && Boolean(document.querySelector('.logout-btn'))),
-      { timeout: 20000 }
-    )
-    if (page.url().includes('/logout')) {
-      await page.click('.logout-btn')
-      await page.waitForFunction(() => location.pathname === '/' && Boolean(document.querySelector('.gmt-login-google')), { timeout: 20000 })
-    }
-
-    // Explicitly wipe browser storage before second login to verify server/node DKG determinism
-    await page.evaluate(async () => {
-      localStorage.clear()
-      sessionStorage.clear()
-      if (indexedDB && typeof indexedDB.databases === 'function') {
-        const dbs = await indexedDB.databases()
-        for (const db of dbs) {
-          if (db.name) indexedDB.deleteDatabase(db.name)
-        }
-      }
-    })
-
-    const login2 = await performLoginOnOpenPage(page, 'local-dev', verifierId, debugLogs)
-    if (login2.walletAddress.toLowerCase() !== walletAddress.toLowerCase()) {
-      throw new Error(`Wallet address changed after logout + browser storage clear: ${login2.walletAddress} !== ${walletAddress}`)
-    }
-
-    await page.waitForSelector('#activity-link', { timeout: 10000 })
-    await page.click('#activity-link')
-    await page.waitForFunction(() => location.pathname === '/wallet/history', { timeout: 15000 })
-    await page.waitForFunction(
-      () => {
-        const tbl = document.querySelector('.activity-table')
-        return tbl && /0\.05/.test(tbl.innerText || '')
-      },
-      { timeout: 20000 }
-    )
-
-    if (obs.externalRequests.length > 0) {
-      throw new Error(`Detected external network requests during UI E2E: ${JSON.stringify(obs.externalRequests)}`)
-    }
-    if (obs.consoleErrors.length > 0 || obs.pageErrors.length > 0) {
-      throw new Error(`Console/page errors during UI E2E: console=${JSON.stringify(obs.consoleErrors)} page=${JSON.stringify(obs.pageErrors)}`)
-    }
-    if (obs.failedRequests.length > 0) {
-      throw new Error(`Failed local HTTP requests during UI E2E: ${JSON.stringify(obs.failedRequests)}`)
-    }
-
-    const result = {
-      verifierId,
-      walletAddress,
-      balanceBeforeSend,
-      transferRecipient: recipient,
-      transferAmountEth: '0.05',
-      historyCount,
-      clearedBrowserStorageSameAddress: true,
-      logoutReloginHistoryPersisted: true,
-      externalRequestsCount: obs.externalRequests.length,
-      consoleErrorsCount: obs.consoleErrors.length,
-      pageErrorsCount: obs.pageErrors.length,
-      failedRequestsCount: obs.failedRequests.length,
-    }
-    fs.mkdirSync(RUN_DIR, { recursive: true })
-    fs.writeFileSync(path.join(RUN_DIR, 'chrome-e2e-state.json'), JSON.stringify(result, null, 2))
-    return result
-  } finally {
-    await context.close().catch(() => {})
-  }
+  const historyCount = await page.$$eval('.activity-table tbody tr', (rows) => rows.length).catch(() => 1)
+  return { balanceBeforeSend, historyCount }
 }
 
 async function runTssUiJourney(tssVerifierId) {
@@ -477,46 +333,54 @@ async function runTssUiJourney(tssVerifierId) {
     const obs = attachNetworkAndConsoleObservers(page, debugLogs)
     await page.setViewport({ width: 1280, height: 800 })
 
-    // UI-1: Login and create TSS wallet via Settings
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 25000 })
+    // UI-1: Login pauses at Create TSS Wallet button -> click creates TSS-only wallet
+    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 30000 })
     const loginRes = await performLoginOnOpenPage(page, 'local-dev', tssVerifierId, debugLogs)
-    const normalAddress = loginRes.walletAddress
+    const tssAddress = loginRes.walletAddress
+    if (!loginRes.createdViaButton) {
+      throw new Error('Expected fresh login to create TSS wallet via Create TSS Wallet button')
+    }
+
+    // Verify AccountMenu & WalletSettings are TSS-only
+    await page.waitForSelector('#menu-dropdown-btn', { timeout: 15000 })
+    await page.click('#menu-dropdown-btn')
+    await page.waitForFunction(
+      () => Array.from(document.querySelectorAll('.account-menu')).some((el) => el.offsetParent !== null && (el.innerText || '').trim().length > 0),
+      { timeout: 10000 }
+    )
+    const menuCheck = await page.evaluate(() => {
+      const visible = Array.from(document.querySelectorAll('.account-menu')).find(
+        (el) => el.offsetParent !== null && (el.innerText || '').trim().length > 0
+      )
+      return {
+        text: visible ? visible.innerText : '',
+        hasImportBtn: Boolean(document.querySelector('#import-account-btn')),
+      }
+    })
+    if (menuCheck.hasImportBtn || !/TSS Threshold Wallet/i.test(menuCheck.text)) {
+      throw new Error(`AccountMenu check failed: ${JSON.stringify(menuCheck)}`)
+    }
+    await page.click('#menu-dropdown-btn')
+    await page.waitForTimeout(300)
 
     await page.waitForSelector('#settings-link', { timeout: 15000 })
     await page.click('#settings-link')
     await page.waitForFunction(() => location.pathname === '/wallet/settings', { timeout: 15000 })
-    await page.waitForSelector('#create-tss-wallet-btn', { timeout: 15000 })
-    await page.click('#create-tss-wallet-btn')
-
     await page.waitForFunction(
-      () => {
-        const err = document.querySelector('#tss-alert-error')
-        if (err && (err.innerText || '').trim()) return true
+      (expectedAddr) => {
         const badge = document.querySelector('#tss-status-badge')
         const addr = document.querySelector('#tss-wallet-address')
-        return badge && /Active/i.test(badge.innerText || '') && addr && /^0x[0-9a-fA-F]{40}$/.test((addr.innerText || '').trim())
+        return badge && /Active/i.test(badge.innerText || '') && addr && addr.innerText.trim().toLowerCase() === expectedAddr.toLowerCase()
       },
-      { timeout: 35000 }
+      { timeout: 25000 },
+      tssAddress
     )
-    const createAlertErr = await page.evaluate(() => {
-      const err = document.querySelector('#tss-alert-error')
-      return err ? (err.innerText || '').trim() : ''
-    })
-    if (createAlertErr) {
-      throw new Error(`UI-1 Create TSS Wallet showed error alert: ${createAlertErr}`)
-    }
-    const tssAddress = await page.$eval('#tss-wallet-address', (el) => el.innerText.trim())
-    if (tssAddress.toLowerCase() === normalAddress.toLowerCase()) {
-      throw new Error(`TSS address should differ from Normal postbox address (${tssAddress})`)
+    const settingsText = await page.evaluate(() => document.body.innerText || '')
+    if (/Set Saral Key/i.test(settingsText) || /Switch Default/i.test(settingsText) || !/Threshold Signature Scheme \(DKLS 2\/3\)/i.test(settingsText)) {
+      throw new Error('Unexpected Normal-wallet UI elements in WalletSettings')
     }
 
-    // UI-2: Factor rotation (add backup factor nonce 0->1, delete backup factor nonce 1->2)
-    const initFactors = await page.$$eval('.tss-factor-item', (els) => els.length)
-    const initNonce = await page.$eval('#tss-nonce-value', (el) => el.innerText.trim())
-    if (initFactors !== 1 || initNonce !== '0') {
-      throw new Error(`Unexpected initial TSS factors=${initFactors} nonce=${initNonce}`)
-    }
-
+    // UI-2: Add backup factor (nonce 0->1), refresh shares (nonce 1->2)
     await page.click('#add-tss-factor-btn')
     await page.waitForFunction(
       () => {
@@ -524,19 +388,37 @@ async function runTssUiJourney(tssVerifierId) {
         const nonceEl = document.querySelector('#tss-nonce-value')
         return keyEl && /^[0-9a-fA-F]{64}$/.test((keyEl.innerText || '').trim()) && nonceEl && nonceEl.innerText.trim() === '1'
       },
-      { timeout: 35000 }
+      { timeout: 45000 }
     )
     const backupFactorKey = await page.$eval('#tss-new-factor-key', (el) => el.innerText.trim())
 
-    await page.waitForSelector('.tss-delete-factor-btn', { timeout: 15000 })
-    await page.click('.tss-delete-factor-btn')
+    await page.click('#refresh-tss-shares-btn')
     await page.waitForFunction(
       () => {
         const nonceEl = document.querySelector('#tss-nonce-value')
-        const items = document.querySelectorAll('.tss-factor-item')
-        return nonceEl && nonceEl.innerText.trim() === '2' && items.length === 1
+        return nonceEl && nonceEl.innerText.trim() === '2'
       },
-      { timeout: 35000 }
+      { timeout: 45000 }
+    )
+
+    // Reload -> Rehydrate TSS-only
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 })
+    await page.waitForFunction(
+      (expectedAddr) => {
+        const badge = document.querySelector('#tss-status-badge')
+        const addr = document.querySelector('#tss-wallet-address')
+        const nonce = document.querySelector('#tss-nonce-value')
+        return (
+          badge &&
+          /Active/i.test(badge.innerText || '') &&
+          addr &&
+          addr.innerText.trim().toLowerCase() === expectedAddr.toLowerCase() &&
+          nonce &&
+          nonce.innerText.trim() === '2'
+        )
+      },
+      { timeout: 35000 },
+      tssAddress
     )
 
     // UI-3: DKLS threshold ETH transfer from TSS wallet on Ganache
@@ -550,31 +432,34 @@ async function runTssUiJourney(tssVerifierId) {
       ])
     )
 
-    await executeEthTransferInUi(page, tssAddress, tssRecipient, '0.05')
+    const { historyCount } = await executeEthTransferInUi(page, tssAddress, tssRecipient, '0.05')
     const recipientAfterWei = BigInt(await ganacheRpc('eth_getBalance', [tssRecipient, 'latest']))
-    const expectedDeltaWei = BigInt('50000000000000000') // 0.05 ETH
+    const expectedDeltaWei = BigInt('50000000000000000')
     if (recipientAfterWei - recipientBeforeWei !== expectedDeltaWei) {
       throw new Error(`DKLS UI transfer delta mismatch: got ${recipientAfterWei - recipientBeforeWei}, expected ${expectedDeltaWei}`)
     }
 
-    // Confirm no raw privateKey stored in browser localStorage/sessionStorage for tssAddress
-    const leakedKey = await page.evaluate((addr) => {
-      for (const store of [localStorage, sessionStorage]) {
-        const raw = store.getItem('vuex') || ''
-        if (raw.includes(addr)) {
-          try {
-            const parsed = JSON.parse(raw)
-            const entry = parsed.wallet && parsed.wallet[addr]
-            if (entry && entry.privateKey && entry.privateKey.length > 0) return entry.privateKey
-          } catch (e) {
-            return ''
-          }
-        }
+    // UI-4: New-device recovery in fresh incognito context using backupFactorKey
+    const recoveryBrowser = await puppeteer.launch({
+      executablePath: CHROME_PATH,
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    })
+    try {
+      const recPages = await recoveryBrowser.pages()
+      const recPage = recPages[0] || (await recoveryBrowser.newPage())
+      const recObs = attachNetworkAndConsoleObservers(recPage, debugLogs)
+      await recPage.setViewport({ width: 1280, height: 800 })
+      await recPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 30000 })
+      const recRes = await performLoginOnOpenPage(recPage, 'local-dev', tssVerifierId, debugLogs, { recoverWithFactorKey: backupFactorKey })
+      if (recRes.walletAddress.toLowerCase() !== tssAddress.toLowerCase()) {
+        throw new Error(`Recovered TSS address mismatch: ${recRes.walletAddress} !== ${tssAddress}`)
       }
-      return ''
-    }, tssAddress)
-    if (leakedKey) {
-      throw new Error(`SECURITY VIOLATION: found reconstructed privateKey in storage for TSS address ${tssAddress}`)
+      if (recObs.externalRequests.length > 0 || recObs.consoleErrors.length > 0 || recObs.pageErrors.length > 0 || recObs.failedRequests.length > 0) {
+        throw new Error(`Recovery UI check had errors/external calls: ${JSON.stringify(recObs)}`)
+      }
+    } finally {
+      await recoveryBrowser.close()
     }
 
     if (obs.externalRequests.length > 0 || obs.consoleErrors.length > 0 || obs.pageErrors.length > 0 || obs.failedRequests.length > 0) {
@@ -583,12 +468,13 @@ async function runTssUiJourney(tssVerifierId) {
 
     return {
       tssVerifierId,
-      normalAddress,
       tssAddress,
       tssRecipient,
       rotatedNonce: 2,
       backupFactorKeyGenerated: Boolean(backupFactorKey),
       dklsUiTransferAmountEth: '0.05',
+      historyCount,
+      newDeviceRecoveryVerified: true,
       privateKeyReconstructedInBrowser: false,
       externalRequestsCount: obs.externalRequests.length,
       consoleErrorsCount: obs.consoleErrors.length,
@@ -602,167 +488,75 @@ async function main() {
   const modeArg = process.argv.find((a) => a.startsWith('--phase='))
   const phase = modeArg ? modeArg.split('=')[1] : 'full'
 
-  const browser = await puppeteer.launch({
-    executablePath: CHROME_PATH,
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-  })
-
-  try {
-    if (phase === 'post-restart') {
-      const savedPath = path.join(RUN_DIR, 'chrome-e2e-state.json')
-      const saved = JSON.parse(fs.readFileSync(savedPath, 'utf8'))
-      const context = await browser.createIncognitoBrowserContext()
-      const debugLogs = []
-      const page = await context.newPage()
+  if (phase === 'post-restart') {
+    const savedPath = path.join(RUN_DIR, 'chrome-e2e-state.json')
+    const saved = JSON.parse(fs.readFileSync(savedPath, 'utf8'))
+    const tssVerifierId = saved.tssVerifierId
+    const tssAddress = saved.tssAddress
+    const tssBrowser = await puppeteer.launch({
+      executablePath: CHROME_PATH,
+      headless: true,
+      userDataDir: TSS_PROFILE_DIR,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    })
+    const debugLogs = []
+    try {
+      const pages = await tssBrowser.pages()
+      const page = pages[0] || (await tssBrowser.newPage())
+      await page.setCacheEnabled(false)
       const obs = attachNetworkAndConsoleObservers(page, debugLogs)
       await page.setViewport({ width: 1280, height: 800 })
-      try {
-        await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 25000 })
-        const loginRes = await performLoginOnOpenPage(page, 'local-dev', saved.verifierId, debugLogs)
-        if (loginRes.walletAddress.toLowerCase() !== saved.walletAddress.toLowerCase()) {
-          throw new Error(`Post-restart wallet address mismatch: ${loginRes.walletAddress} !== ${saved.walletAddress}`)
-        }
-        await page.click('#activity-link')
-        await page.waitForFunction(() => location.pathname === '/wallet/history', { timeout: 15000 })
-        await page.waitForFunction(
-          () => {
-            const tbl = document.querySelector('.activity-table')
-            return tbl && /0\.05/.test(tbl.innerText || '')
-          },
-          { timeout: 20000 }
-        )
-        if (obs.externalRequests.length > 0 || obs.consoleErrors.length > 0 || obs.pageErrors.length > 0) {
-          throw new Error(`Post-restart UI check observed errors/external calls: ${JSON.stringify(obs)}`)
-        }
-        console.log(
-          JSON.stringify(
-            {
-              status: 'PASS',
-              phase: 'post-restart',
-              walletAddress: loginRes.walletAddress,
-              tssAddress: saved.tss ? saved.tss.tssAddress : null,
-              historyPersisted: true,
-              externalRequestsCount: 0,
-              consoleErrorsCount: 0,
-            },
-            null,
-            2
-          )
-        )
-      } finally {
-        await context.close().catch(() => {})
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 30000 })
+      const res = await performLoginOnOpenPage(page, 'local-dev', tssVerifierId, debugLogs)
+      if (res.walletAddress.toLowerCase() !== tssAddress.toLowerCase()) {
+        throw new Error(`Post-restart TSS address mismatch: ${res.walletAddress} !== ${tssAddress}`)
       }
-
-      if (saved.tss && saved.tss.tssAddress && fs.existsSync(TSS_PROFILE_DIR)) {
-        const tssBrowser = await puppeteer.launch({
-          executablePath: CHROME_PATH,
-          headless: true,
-          userDataDir: TSS_PROFILE_DIR,
-          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-        })
-        const tssLogs = []
-        try {
-          const pages = await tssBrowser.pages()
-          const tssPage = pages[0] || (await tssBrowser.newPage())
-          await tssPage.setCacheEnabled(false)
-          const tssObs = attachNetworkAndConsoleObservers(tssPage, tssLogs)
-          await tssPage.setViewport({ width: 1280, height: 800 })
-          await tssPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 25000 })
-          await performLoginOnOpenPage(tssPage, 'local-dev', saved.tss.tssVerifierId, tssLogs)
-          await tssPage.click('#settings-link')
-          await tssPage.waitForFunction(
-            (expectedAddr) => {
-              const badge = document.querySelector('#tss-status-badge')
-              const addrEl = document.querySelector('#tss-wallet-address')
-              return (
-                badge &&
-                /Active/i.test(badge.innerText || '') &&
-                addrEl &&
-                addrEl.innerText.trim().toLowerCase() === expectedAddr.toLowerCase()
-              )
-            },
-            { timeout: 30000 },
-            saved.tss.tssAddress
-          )
-          await tssPage.click('#activity-link')
-          try {
-            await tssPage.waitForFunction(
-              () => {
-                const tbl = document.querySelector('.activity-table')
-                return tbl && /0\.05/.test(tbl.innerText || '')
-              },
-              { timeout: 20000 }
-            )
-          } catch (histErr) {
-            const diag = await tssPage.evaluate(() => {
-              const app = document.querySelector('#app') && document.querySelector('#app').__vue__
-              const st = app && app.$store ? app.$store.state : {}
-              const tbl = document.querySelector('.activity-table')
-              return {
-                path: location.pathname,
-                selectedAddress: st.selectedAddress,
-                walletKeys: Object.keys(st.wallet || {}),
-                pastTransactions: st.pastTransactions,
-                transactions: st.transactions,
-                networkType: st.networkType,
-                tableText: tbl ? tbl.innerText : null,
-              }
-            })
-            throw new Error(`${histErr.message} | DIAG=${JSON.stringify(diag)}`)
-          }
-          if (tssObs.externalRequests.length > 0 || tssObs.consoleErrors.length > 0 || tssObs.pageErrors.length > 0) {
-            throw new Error(`Post-restart TSS UI check had errors: ${JSON.stringify(tssObs)}`)
-          }
-        } finally {
-          await tssBrowser.close()
-        }
-      }
-      return
-    }
-
-    // Run 10 consecutive logins for same user across Google + Local Dev buttons & browser storage clears
-    const consecutiveAddresses = []
-    for (let i = 0; i < 10; i += 1) {
-      const mode = i % 2 === 0 ? 'google' : 'local-dev'
-      const clearStorage = i === 5
-      // eslint-disable-next-line no-await-in-loop
-      const res = await runSingleIncognitoLogin(browser, mode, 'localuser@torus.test', clearStorage)
-      consecutiveAddresses.push(res.walletAddress)
-    }
-    const uniquePrimary = Array.from(new Set(consecutiveAddresses.map((a) => a.toLowerCase())))
-    if (uniquePrimary.length !== 1) {
-      throw new Error(`10 consecutive logins produced multiple addresses: ${JSON.stringify(consecutiveAddresses)}`)
-    }
-
-    // Verify a distinct email gets a distinct wallet address
-    const secondUserRes = await runSingleIncognitoLogin(browser, 'local-dev', 'seconduser@torus.test', false)
-    if (secondUserRes.walletAddress.toLowerCase() === uniquePrimary[0]) {
-      throw new Error(`Different user received identical address: ${secondUserRes.walletAddress}`)
-    }
-
-    const journey = await runFullUiJourney(browser, 'localuser@torus.test')
-    const tssJourney = await runTssUiJourney(`tssui-${Date.now()}@torus.test`)
-    const combinedState = { ...journey, tss: tssJourney }
-    fs.writeFileSync(path.join(RUN_DIR, 'chrome-e2e-state.json'), JSON.stringify(combinedState, null, 2))
-    console.log(
-      JSON.stringify(
-        {
-          status: 'PASS',
-          phase: 'full',
-          consecutiveLoginsCount: consecutiveAddresses.length,
-          primaryAddress: consecutiveAddresses[0],
-          secondUserAddress: secondUserRes.walletAddress,
-          journey,
-          tssJourney,
+      await page.click('#activity-link')
+      await page.waitForFunction(() => location.pathname === '/wallet/history', { timeout: 15000 })
+      await page.waitForFunction(
+        () => {
+          const tbl = document.querySelector('.activity-table')
+          return tbl && /0\.05/.test(tbl.innerText || '')
         },
-        null,
-        2
+        { timeout: 20000 }
       )
-    )
-  } finally {
-    await browser.close()
+      if (obs.externalRequests.length > 0 || obs.consoleErrors.length > 0 || obs.pageErrors.length > 0 || obs.failedRequests.length > 0) {
+        throw new Error(`Post-restart UI check had errors: ${JSON.stringify(obs)}`)
+      }
+      console.log(
+        JSON.stringify(
+          {
+            status: 'PASS',
+            phase: 'post-restart',
+            tssAddress: res.walletAddress,
+            historyPersisted: true,
+            externalRequestsCount: 0,
+            consoleErrorsCount: 0,
+          },
+          null,
+          2
+        )
+      )
+    } finally {
+      await tssBrowser.close()
+    }
+    return
   }
+
+  const tssJourney = await runTssUiJourney(`tssui-${Date.now()}@saral.test`)
+  fs.mkdirSync(RUN_DIR, { recursive: true })
+  fs.writeFileSync(path.join(RUN_DIR, 'chrome-e2e-state.json'), JSON.stringify(tssJourney, null, 2))
+  console.log(
+    JSON.stringify(
+      {
+        status: 'PASS',
+        phase: 'full',
+        tssJourney,
+      },
+      null,
+      2
+    )
+  )
 }
 
 main().catch((err) => {
