@@ -1,3 +1,9 @@
+import { bigIntReplacer, decrypt, encrypt, KEY_NOT_FOUND, KeyType, Point, ShareStore } from '@tkey/common-types'
+import { TorusStorageLayer } from '@tkey/storage-layer-torus'
+import { bnToBigInt, factorKeyCurve, signDigestWithTss, TKeyTSS, TSSTorusServiceProvider } from '@tkey/tss'
+import { WebStorageModule } from '@tkey/web-storage'
+import { bytesToUtf8, hexToBytes, utf8ToBytes } from '@toruslabs/metadata-helpers'
+import BN from 'bn.js'
 import { stripHexPrefix } from 'ethereumjs-util'
 import log from 'loglevel'
 import { keccak256, toChecksumAddress } from 'web3-utils'
@@ -8,13 +14,6 @@ import torus from '../../torus'
 const DEVICE_STORAGE_PREFIX = 'torus_tss_device_v1'
 const DEFAULT_TSS_TAG = 'default'
 const CLUSTER_NAMES = ['foundation', 'public', 'private']
-
-function getBundle() {
-  if (typeof window === 'undefined' || !window.TKeyTSSBundle) {
-    throw new Error('TSS browser bundle (window.TKeyTSSBundle) is not loaded')
-  }
-  return window.TKeyTSSBundle
-}
 
 function getStorageKey(verifier, verifierId) {
   return `${DEVICE_STORAGE_PREFIX}:${verifier}:${verifierId}`
@@ -38,15 +37,15 @@ function saveDeviceState(verifier, verifierId, data) {
   window.localStorage.setItem(getStorageKey(verifier, verifierId), JSON.stringify(data))
 }
 
-function deriveTssServiceKeyHex(postboxKeyHex, BN) {
+function deriveTssServiceKeyHex(postboxKeyHex) {
   const cleanHex = stripHexPrefix(String(postboxKeyHex || '')).padStart(64, '0')
   const digest = stripHexPrefix(keccak256(`torus-tss-meta-v1:${cleanHex}`)).padStart(64, '0')
-  const ec = getBundle().factorKeyCurve
+  const ec = factorKeyCurve
   const scalar = new BN(digest, 'hex').umod(ec.n)
   return (scalar.isZero() ? new BN(1) : scalar).toString(16, 64)
 }
 
-function bnPointToTkeyPoint(ecPoint, Point, bnToBigInt) {
+function bnPointToTkeyPoint(ecPoint) {
   return new Point(bnToBigInt(ecPoint.getX()), bnToBigInt(ecPoint.getY()))
 }
 
@@ -178,9 +177,7 @@ class LocalTssClient {
   }
 
   _buildInstance(postboxKeyHex, verifier, verifierId) {
-    const bundle = getBundle()
-    const { TKeyTSS, TSSTorusServiceProvider, TorusStorageLayer, WebStorageModule, KeyType, BN } = bundle
-    const serviceKeyHex = deriveTssServiceKeyHex(postboxKeyHex, BN)
+    const serviceKeyHex = deriveTssServiceKeyHex(postboxKeyHex)
     const serviceProvider = new TSSTorusServiceProvider({
       postboxKey: serviceKeyHex,
       customAuthArgs: {
@@ -219,8 +216,6 @@ class LocalTssClient {
 
   async _tryInputOuterShareFromFactor(tKey, factorKeyHex) {
     if (!factorKeyHex || !tKey || !tKey.metadata) return false
-    const bundle = getBundle()
-    const { BN, factorKeyCurve, decrypt, hexToBytes, bytesToUtf8, ShareStore } = bundle
     const domain = tKey.metadata.getGeneralStoreDomain('tssOuterFactorShares')
     if (!domain || typeof domain !== 'object') return false
     const cleanHex = stripHexPrefix(factorKeyHex).padStart(64, '0')
@@ -247,8 +242,6 @@ class LocalTssClient {
   }
 
   async _syncOuterFactorShares(tKey) {
-    const bundle = getBundle()
-    const { encrypt, utf8ToBytes, bigIntReplacer } = bundle
     const factorPubs = (tKey.metadata && tKey.metadata.factorPubs && tKey.metadata.factorPubs[DEFAULT_TSS_TAG]) || []
     if (factorPubs.length === 0) return
     const shareStores = tKey.getAllShareStoresForLatestPolynomial()
@@ -278,7 +271,7 @@ class LocalTssClient {
   }
 
   async _resetOrphanedOuterMetadata(tKey) {
-    const keyNotFound = getBundle().KEY_NOT_FOUND || 'KEY_NOT_FOUND'
+    const keyNotFound = KEY_NOT_FOUND || 'KEY_NOT_FOUND'
     await tKey.storageLayer.setMetadata({
       input: { message: keyNotFound },
       serviceProvider: tKey.serviceProvider,
@@ -305,9 +298,6 @@ class LocalTssClient {
         factors: [],
       }
     }
-
-    const bundle = getBundle()
-    const { BN, factorKeyCurve } = bundle
     const tssTag = this.tKey.tssTag || DEFAULT_TSS_TAG
     const { metadata } = this.tKey
     const factorPubs = (metadata.factorPubs && metadata.factorPubs[tssTag]) || []
@@ -353,12 +343,6 @@ class LocalTssClient {
     if (!postboxKeyHex || !verifier || !verifierId) {
       throw new Error('postboxKeyHex, verifier, and verifierId are required to enable TSS wallet')
     }
-    const bundle = getBundle()
-    const { BN, Point, factorKeyCurve, bnToBigInt, hexToBytes } = bundle
-    if (typeof bundle.encrypt !== 'function' || typeof bundle.ShareStore !== 'function' || !bundle.KEY_NOT_FOUND) {
-      throw new Error('TSS browser bundle is outdated in this tab. Please hard-refresh the page (Ctrl+Shift+R) and try again.')
-    }
-
     this.verifier = verifier
     this.verifierId = String(verifierId)
     this.postboxKeyHex = stripHexPrefix(postboxKeyHex)
@@ -383,7 +367,7 @@ class LocalTssClient {
       hasExistingTss = false
       try {
         const rawSlot = await tKey.storageLayer.getMetadata({ serviceProvider: tKey.serviceProvider })
-        if (!rawSlot || typeof rawSlot !== 'object' || (rawSlot.message !== bundle.KEY_NOT_FOUND && !rawSlot.share)) {
+        if (!rawSlot || typeof rawSlot !== 'object' || (rawSlot.message !== KEY_NOT_FOUND && !rawSlot.share)) {
           await this._resetOrphanedOuterMetadata(tKey)
         }
       } catch (cleanupError) {
@@ -511,8 +495,6 @@ class LocalTssClient {
 
   async addFactor({ label = 'Backup Factor', factorKeyHex } = {}) {
     this._requireReady()
-    const bundle = getBundle()
-    const { BN, Point, factorKeyCurve, bnToBigInt } = bundle
 
     const newFactorBN = factorKeyHex ? new BN(stripHexPrefix(factorKeyHex), 'hex') : factorKeyCurve.genKeyPair().getPrivate()
     const newFactorPoint = factorKeyCurve.g.mul(newFactorBN)
@@ -552,8 +534,6 @@ class LocalTssClient {
 
   async refreshShares() {
     this._requireReady()
-    const bundle = getBundle()
-    const { BN } = bundle
     const activeFactorBN = new BN(this.activeFactorKeyHex, 'hex')
     const { tssShare, tssIndex } = await this.tKey.getTSSShare(activeFactorBN)
     const factorPubs = (this.tKey.metadata.factorPubs && this.tKey.metadata.factorPubs[DEFAULT_TSS_TAG]) || []
@@ -576,8 +556,6 @@ class LocalTssClient {
 
   async deleteFactor(factorPubXHex) {
     this._requireReady()
-    const bundle = getBundle()
-    const { BN } = bundle
     const normalizedX = stripHexPrefix(factorPubXHex).padStart(64, '0').toLowerCase()
     const factorPubs = (this.tKey.metadata.factorPubs && this.tKey.metadata.factorPubs[DEFAULT_TSS_TAG]) || []
     if (factorPubs.length <= 1) {
@@ -616,8 +594,6 @@ class LocalTssClient {
     if (!this.tKey) {
       throw new Error('TSS instance not loaded')
     }
-    const bundle = getBundle()
-    const { BN } = bundle
     const cleanHex = stripHexPrefix(factorKeyHex).padStart(64, '0')
     await this.tKey.getTSSShare(new BN(cleanHex, 'hex'))
     this.activeFactorKeyHex = cleanHex
@@ -627,8 +603,6 @@ class LocalTssClient {
 
   async signDigest(digest32, { accountIndex = 0 } = {}) {
     this._requireReady()
-    const bundle = getBundle()
-    const { BN, signDigestWithTss } = bundle
     const { details, selectedServers, selectedByCluster } = await this._pickHealthyServers(3)
     const { authSignatures, clusterAuthSignatures } = await this._getAuthSignatures()
     const sessionNonce = `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`

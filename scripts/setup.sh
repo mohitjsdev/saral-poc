@@ -95,10 +95,7 @@ echo "=== [3/5] Building @tkey/tss browser bundle & preparing torus-website ==="
     (
       cd "$TKEY_DIR"
       npm run build --workspace=@tkey/tss >/dev/null
-      npm run build:browser --workspace=@tkey/tss >/dev/null
     )
-    mkdir -p "$WEB_DIR/public/js"
-    cp "$TKEY_DIR/packages/tss/dist-browser/tkey-tss.umd.js" "$WEB_DIR/public/js/tkey-tss.umd.js"
   fi
   if [ ! -d "$TSS_DIR/node_modules" ]; then
     echo "ERROR: $TSS_DIR/node_modules missing. Run npm install in $TSS_DIR." >&2

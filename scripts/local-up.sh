@@ -363,10 +363,6 @@ if [ ! -x "$WEB_DIR/node_modules/.bin/vue-cli-service" ]; then
   echo "ERROR: $WEB_DIR/node_modules is missing vue-cli-service. Run 'npm install --legacy-peer-deps' (online once) with Node 26." >&2
   exit 1
 fi
-if [ -f "$TKEY_DIR/packages/tss/dist-browser/tkey-tss.umd.js" ]; then
-  mkdir -p "$WEB_DIR/public/js"
-  cp "$TKEY_DIR/packages/tss/dist-browser/tkey-tss.umd.js" "$WEB_DIR/public/js/tkey-tss.umd.js"
-fi
 
 (
   cd "$WEB_DIR"
