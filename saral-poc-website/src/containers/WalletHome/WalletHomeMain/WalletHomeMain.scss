@@ -1,0 +1,64 @@
+.saral-home {
+  .saral-onboarding-card {
+    max-width: 680px;
+    margin: 28px auto 0;
+    border-radius: 20px !important;
+  }
+
+  .saral-icon-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+
+    &.is-warning {
+      background: rgba(245, 158, 11, 0.14);
+      color: #d97706;
+    }
+  }
+
+  .saral-step-pill {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.06);
+  }
+
+  .saral-hero-card {
+    border-radius: 20px !important;
+    min-height: 224px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .saral-balance-amount {
+    font-size: 2.85rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+
+    @media (max-width: 600px) {
+      font-size: 2.15rem;
+    }
+  }
+
+  .saral-security-card {
+    border-radius: 20px !important;
+    min-height: 224px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .saral-stat-box {
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(148, 163, 184, 0.06);
+  }
+}

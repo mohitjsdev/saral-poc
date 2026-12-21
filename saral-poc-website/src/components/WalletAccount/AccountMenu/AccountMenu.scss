@@ -1,0 +1,42 @@
+.account-menu {
+  border-radius: 16px !important;
+
+  &.is-mobile {
+    padding-bottom: 64px;
+  }
+}
+
+.account-list {
+  &__item {
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover,
+    &.active {
+      border-color: rgba(37, 99, 235, 0.45);
+      background: rgba(37, 99, 235, 0.06);
+
+      &.theme--dark {
+        border-color: rgba(96, 165, 250, 0.45);
+        background: rgba(59, 130, 246, 0.12);
+      }
+    }
+
+    .v-btn.v-btn--icon.etherscan-lnk {
+      background-color: rgba(148, 163, 184, 0.12);
+      color: var(--v-text_2-base);
+    }
+  }
+
+  &__address-container {
+    line-height: 1.2;
+    padding-left: 24px;
+  }
+
+  &__address {
+    font-size: 11px;
+    color: var(--v-text_3-base);
+  }
+}

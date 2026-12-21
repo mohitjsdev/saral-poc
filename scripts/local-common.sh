@@ -3,7 +3,7 @@
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NODE_DIR="$ROOT_DIR/saral-node"
-WEB_DIR="$ROOT_DIR/saral-website"
+WEB_DIR="$ROOT_DIR/saral-poc-website"
 TKEY_DIR="$ROOT_DIR/tkey"
 TSS_DIR="$ROOT_DIR/tss-nodes"
 RUN_DIR="$ROOT_DIR/.run"
@@ -117,7 +117,7 @@ load_nvm_node() {
     case "$ver" in
       v20.*|v22.*|v24.*|v26.*) return 0 ;;
       *)
-        echo "ERROR: saral-website requires Node >=20 (recommended 26), found $ver without nvm fallback." >&2
+        echo "ERROR: saral-poc-website requires Node >=20 (recommended 26), found $ver without nvm fallback." >&2
         return 1
         ;;
     esac

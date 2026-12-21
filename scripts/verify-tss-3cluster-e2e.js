@@ -12,9 +12,9 @@ const fromRoot = (...segments) => path.join(ROOT_DIR, ...segments)
 const BN = require(fromRoot('tss-nodes/node_modules/bn.js'))
 const elliptic = require(fromRoot('tss-nodes/node_modules/elliptic'))
 const { keccak256 } = require(fromRoot('tss-nodes/node_modules/ethereum-cryptography/keccak'))
-const { Transaction } = require(fromRoot('saral-website/node_modules/ethereumjs-tx'))
-const Common = require(fromRoot('saral-website/node_modules/ethereumjs-common')).default
-const ethUtil = require(fromRoot('saral-website/node_modules/ethereumjs-util'))
+const { Transaction } = require(fromRoot('saral-poc-website/node_modules/ethereumjs-tx'))
+const Common = require(fromRoot('saral-poc-website/node_modules/ethereumjs-common')).default
+const ethUtil = require(fromRoot('saral-poc-website/node_modules/ethereumjs-util'))
 
 const {
   TKeyTSS,
@@ -36,7 +36,7 @@ const NODELISTS = {
   public: { address: '0x6dD289483c495D35c337508933a31Ccb9ff1CD02', jrpcBase: 18180, tssBase: 19110 },
   private: { address: '0x9F7579cE6d0d7102A08c67518e3634945E40F098', jrpcBase: 18280, tssBase: 19210 },
 }
-const Web3 = require(fromRoot('saral-website/node_modules/web3'))
+const Web3 = require(fromRoot('saral-poc-website/node_modules/web3'))
 const NODE_LIST_ABI = require(fromRoot('saral-node/solidity/build/contracts/NodeList.json')).abi
 
 let rpcSeq = 1
