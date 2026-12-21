@@ -1,6 +1,9 @@
 # Runtime state (LevelDB, PIDs, logs, Chrome profile)
 .run/
 
+# Deployment templates (keep local only)
+deploy/
+
 # Backup archives (exceed GitHub 100 MB limit)
 *.zip
 
