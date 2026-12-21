@@ -1,56 +1,89 @@
 # Saral-poc
 
-Saral-poc is a local Ethereum wallet stack with two account flows, **Normal Wallet** and **TSS Wallet**. The Vue frontend shares one Ganache network and transaction controller for both flows.
+Saral-poc is a local Ethereum wallet stack with two account flows, **Normal Wallet** and **TSS Wallet** (**3-Cluster `Share 1 = F + P + R`**). The Vue frontend shares one Ganache network and transaction controller for both flows.
 
-The interactive HTML guide opens directly in a browser and works offline. [Project and wallet flow diagrams](./saral-tss-flow.html)
+Guides included in the repo: [Guide-With-Scripts.pdf](./Guide-With-Scripts.pdf) · [Guide-Without-Scripts.pdf](./Guide-Without-Scripts.pdf)
 
 ## Wallet flows
 
-- **Normal Wallet.** Local Dev Login looks up or assigns a key for the user. The browser gets commitments and shares from the Torus Go cluster and reconstructs the normal wallet private key. On transfer, the keyring signs the transaction locally with that key. [Login and retrieval](./saral-website/src/store/actions.js#L442) · [Signing](./saral-website/src/controllers/TorusKeyring.js#L123)
-- **TSS Wallet.** Open **Settings → TSS Threshold Wallet** to create or recover the account. tKey stores factor-protected share data through the local metadata service. The keyring sends the transaction digest to the TSS signer. The browser unlocks its share with the factor key and runs DKLS23 with three selected TSS nodes to produce one ECDSA signature. [Wallet setup](./saral-website/src/handlers/Tkey/LocalTssClient.js#L310) · [Signing](./tkey/packages/tss/src/signer.ts#L66)
-- **Broadcast.** The transaction controller serializes the signed transaction and submits it to Ganache. The UI uses the returned transaction hash to track status. [Transaction controller](./saral-website/src/controllers/TransactionController.js#L461)
+- **Normal Wallet.** Local Dev Login looks up or assigns a key on the **Foundation** Go cluster (`3-of-5`). The browser gets commitments and shares, reconstructs the key locally, and signs transactions in memory. [Login and retrieval](./saral-website/src/store/actions.js#L442) · [Signing](./saral-website/src/controllers/TorusKeyring.js#L123)
+- **TSS Wallet (3-Cluster `Share 1 = F + P + R`).** Creates or recovers a TSS account backed by **Foundation + Public + Private** clusters (`15` Go nodes + `15` TSS nodes, `3-of-5` each) plus your Device Factor Share (`Share 2`). tKey imports `@tkey/tss` directly and stores factor-encrypted metadata in **PostgreSQL** with secp256k1 signature auth; TSS nodes persist shares in **LevelDB**. The browser + `9` selected TSS nodes run **10-party DKLS23** signing without assembling the full private key. [Wallet setup](./saral-website/src/handlers/Tkey/LocalTssClient.js#L350) · [Signing](./tkey/packages/tss/src/signer.ts)
+- **Broadcast.** The transaction controller serializes the signed transaction and submits it to Ganache. [Transaction controller](./saral-website/src/controllers/TransactionController.js#L461)
 
-## Quickstart
+## Prerequisites & First-Time Setup
 
-Run these commands from the `Saral-poc` root. The setup and startup scripts use Docker Compose v2 and Node.js 12.18.3 or 14.x for the frontend, plus Node.js 20 or newer for tKey and the TSS nodes. Install the project dependencies before setup. [Setup script](./scripts/setup.sh) · [Node.js version checks](./scripts/local-common.sh#L26)
+Requires **Docker / Docker Compose v2**, **PostgreSQL (`127.0.0.1:5432`, DB `saral-poc`)**, and **Node.js `26`** (recommended via `nvm`; `>=24.22.0`).
+
+### 1. Install Dependencies (One-Time)
 
 ```bash
-# Verify the toolchain and prepare Docker, the tKey browser bundle, the UI, and Solidity artifacts.
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
+nvm use 26
+
+cd /home/mongoose/Saral-poc/saral-website && npm install --legacy-peer-deps
+cd /home/mongoose/Saral-poc/saral-website/local-mock && npm install
+cd /home/mongoose/Saral-poc/tkey && npm install
+cd /home/mongoose/Saral-poc/tss-nodes && npm install
+```
+
+### 2. Setup & Start Full Stack
+
+```bash
+cd /home/mongoose/Saral-poc
+nvm use 26
+
+# Verify toolchain and prepare Docker, @tkey/tss, locales/redirect, and Solidity artifacts
 ./scripts/setup.sh
 
-# Start Ganache, the five Go nodes, metadata, the five TSS nodes, and the wallet UI.
+# Start Ganache, 15 Go nodes (3 clusters), PostgreSQL metadata service, 15 TSS nodes, and UI
 ./scripts/local-up.sh
 ./scripts/local-status.sh
 ```
 
-Open the wallet and use **Local Dev Login**. Select the Normal or TSS address as the sending account when testing a transfer on Ganache. [Local wallet](http://127.0.0.1:3001)
+Open **`http://127.0.0.1:3001`** and click **Local Dev Login (Bypass OAuth)**. Switch between the Normal or TSS account to test transfers on Ganache.
+
+## Useful Commands (Logs, Tests, Stop, Fresh Reset)
 
 ```bash
-./scripts/test-all.sh
+# Logs
 ./scripts/logs.sh all
 ./scripts/logs.sh tss
+
+# Tests (Node 26)
+./scripts/test-all.sh
+cd /home/mongoose/Saral-poc/tss-nodes && npm test
+cd /home/mongoose/Saral-poc/tkey && npm test --workspace=@tkey/tss
+cd /home/mongoose/Saral-poc/saral-website && npm run lint -- --no-fix
+node /home/mongoose/Saral-poc/scripts/verify-local-e2e.js
+node /home/mongoose/Saral-poc/scripts/verify-tss-3cluster-e2e.js
+node /home/mongoose/Saral-poc/scripts/verify-chrome-ui.js --phase=full
+
+# Stop stack (preserves Ganache, PostgreSQL, LevelDB, and Go node data)
 ./scripts/local-down.sh
+
+# Full fresh reset (clears .run/ LevelDB/logs and Docker volumes)
+./scripts/reset.sh --yes
+# Optional: also clear PostgreSQL metadata tables
+PGPASSWORD=saral_secret psql -h 127.0.0.1 -p 5432 -U saral -d saral-poc -c "TRUNCATE TABLE metadata_entries, metadata_locks;"
 ```
 
-`local-down.sh` preserves Ganache, Go node, metadata, and TSS data. The default Compose project is `torus-saral-poc`. [Local script configuration](./scripts/local-common.sh#L11)
+The default Compose project is `torus-saral-poc`. [Local script configuration](./scripts/local-common.sh#L11)
 
 ## Local services
 
 | Component | Local ports | Role |
 |---|---|---|
-| Wallet UI | `3001` | Vue 2 wallet, local login, account selection, transfers, and transaction history. [saral-website](./saral-website/) |
-| Metadata mock | `5051` | tKey metadata backed by PostgreSQL / `.run/metadata-store.json`. [Metadata server](./saral-website/local-mock/metadata-server.js) |
-| Ganache | `8545` | Local Ethereum RPC and on-chain `NodeList` registry. [Docker Compose](./saral-node/docker-compose.yml) |
-| Torus Go nodes | `18081–18085` | Distributed key generation, key assignment, verifier lookup, commitments, and share retrieval. [saral-node](./saral-node/) |
-| Go node telemetry and networking | `7001–7005`, `26657–26666`, `11081–11085` | Prometheus metrics, Tendermint P2P and RPC port pairs, and libp2p listeners. [Docker Compose](./saral-node/docker-compose.yml) |
-| TSS nodes | `19011–19015` | RSS share operations, DKLS precompute and signing, and Socket.IO sessions. [TSS server](./tss-nodes/src/server.js) |
+| Wallet UI | `3001` | Vue 2 wallet UI with direct `@tkey/tss` imports, local login, transfers, and history. [saral-website](./saral-website/) |
+| Metadata service | `5051` / PG `5432` | Authenticated tKey metadata server backed by PostgreSQL (`metadata_entries`, `metadata_locks`). [Metadata server](./saral-website/local-mock/metadata-server.js) |
+| Ganache | `8545` | Local Ethereum RPC and 3 on-chain `NodeList` registries (Foundation, Public, Private). [Docker Compose](./saral-node/docker-compose.yml) |
+| Go DKG nodes | `18081–18085`, `18181–18185`, `18281–18285` | 3 clusters × 5 Go nodes for DKG, key assignment, commitments, and share retrieval. [saral-node](./saral-node/) |
+| Go node telemetry & P2P | `7001–7005`, `26657–26666`, `11081–11085` | Prometheus metrics, Tendermint P2P/RPC, and libp2p listeners. [Docker Compose](./saral-node/docker-compose.yml) |
+| TSS nodes | `19011–19015`, `19111–19115`, `19211–19215` | 3 clusters × 5 TSS nodes (LevelDB store) for RSS and 10-party DKLS23 signing. [TSS server](./tss-nodes/src/server.js) |
 
 ## Code walkthroughs
 
 - [Normal Wallet end-to-end verification](./scripts/verify-local-e2e.js)
-- [TSS Wallet end-to-end verification](./scripts/verify-tss-e2e.js)
+- [TSS 3-Cluster end-to-end verification](./scripts/verify-tss-3cluster-e2e.js)
 - [Wallet browser walkthrough](./scripts/verify-chrome-ui.js)
 
-The bundled PDF guides describe the earlier Torus setup. The Saral-poc startup commands and service map are documented above.
-
-> The local test verifier, Ganache seed, deployer keys, and node configuration keys are development fixtures for this local stack.
+> The local test verifier, Ganache seed, deployer keys, and node configuration keys are development fixtures for this local stack only.
