@@ -111,17 +111,17 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   done
 done
 
-# 4. torus-website
+# 4. saral-poc-website
 web_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$WEB_URL/" || true)"
 web_code="${web_code:-000}"
 web_pid=""
-if [ -f "$RUN_DIR/torus-website.pid" ]; then
-  web_pid="pid=$(tr -d '[:space:]' < "$RUN_DIR/torus-website.pid")"
+if [ -f "$RUN_DIR/saral-poc-website.pid" ]; then
+  web_pid="pid=$(tr -d '[:space:]' < "$RUN_DIR/saral-poc-website.pid")"
 fi
 if [ "$web_code" = "200" ]; then
-  printf "%-28s %-8s %s\n" "torus-website" "UP" "$WEB_URL (HTTP $web_code${web_pid:+, $web_pid})"
+  printf "%-28s %-8s %s\n" "saral-poc-website" "UP" "$WEB_URL (HTTP $web_code${web_pid:+, $web_pid})"
 else
-  printf "%-28s %-8s %s\n" "torus-website" "DOWN" "$WEB_URL returned HTTP $web_code"
+  printf "%-28s %-8s %s\n" "saral-poc-website" "DOWN" "$WEB_URL returned HTTP $web_code"
   all_ok=1
 fi
 

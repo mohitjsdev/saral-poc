@@ -19,7 +19,7 @@ Starts the Saral-poc 3-cluster local wallet stack (Share 1 = Foundation + Public
   - Public cluster:     5 Go nodes (18181..18185) + 5 TSS nodes (19111..19115)
   - Private cluster:    5 Go nodes (18281..18285) + 5 TSS nodes (19211..19215)
   - metadata-mock (127.0.0.1:5051)
-  - torus-website Vue wallet UI (127.0.0.1:3001)
+  - saral-poc-website Vue wallet UI (127.0.0.1:3001)
 
 Options:
   --build, -b    Rebuild torus:latest Docker image from local torus-node source
@@ -116,7 +116,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   done
 done
 check_foreign_port 5051 "metadata-mock" "$RUN_DIR/metadata-mock.pid"
-check_foreign_port 3001 "torus-website" "$RUN_DIR/torus-website.pid"
+check_foreign_port 3001 "saral-poc-website" "$RUN_DIR/saral-poc-website.pid"
 
 echo "[1/7] Checking torus:latest Docker image..."
 need_torus_build="$FORCE_BUILD"
@@ -357,8 +357,9 @@ if [ "$tss_ok" != true ]; then
   exit 1
 fi
 
-echo "[7/7] Starting torus-website on $WEB_URL..."
+echo "[7/7] Starting saral-poc-website on $WEB_URL..."
 stop_pid_file "$RUN_DIR/torus-website.pid" "torus-website"
+stop_pid_file "$RUN_DIR/saral-poc-website.pid" "saral-poc-website"
 if [ ! -x "$WEB_DIR/node_modules/.bin/vue-cli-service" ]; then
   echo "ERROR: $WEB_DIR/node_modules is missing vue-cli-service. Run 'npm install --legacy-peer-deps' (online once) with Node 26." >&2
   exit 1
@@ -368,16 +369,16 @@ fi
   cd "$WEB_DIR"
   node ./scripts/importLocales.js >/dev/null
   setsid env BROWSER=none HOST="${WEB_BIND_HOST:-0.0.0.0}" VUE_APP_DEV_HOST="${WEB_BIND_HOST:-0.0.0.0}" PORT=3001 ./node_modules/.bin/vue-cli-service serve \
-    </dev/null >"$RUN_DIR/torus-website.log" 2>&1 &
-  echo $! >"$RUN_DIR/torus-website.pid"
+    </dev/null >"$RUN_DIR/saral-poc-website.log" 2>&1 &
+  echo $! >"$RUN_DIR/saral-poc-website.pid"
 )
 
-web_pid="$(tr -d '[:space:]' < "$RUN_DIR/torus-website.pid")"
+web_pid="$(tr -d '[:space:]' < "$RUN_DIR/saral-poc-website.pid")"
 web_ok=false
 for attempt in $(seq 1 120); do
   if ! is_pid_running "$web_pid"; then
-    echo "ERROR: torus-website process exited unexpectedly. Log tail:" >&2
-    tail -n 40 "$RUN_DIR/torus-website.log" >&2 || true
+    echo "ERROR: saral-poc-website process exited unexpectedly. Log tail:" >&2
+    tail -n 40 "$RUN_DIR/saral-poc-website.log" >&2 || true
     exit 1
   fi
   http_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$WEB_URL/" || true)"
@@ -392,8 +393,8 @@ for attempt in $(seq 1 120); do
 done
 
 if [ "$web_ok" != true ]; then
-  echo "ERROR: torus-website did not return HTTP 200 within 120s. Log tail:" >&2
-  tail -n 40 "$RUN_DIR/torus-website.log" >&2 || true
+  echo "ERROR: saral-poc-website did not return HTTP 200 within 120s. Log tail:" >&2
+  tail -n 40 "$RUN_DIR/saral-poc-website.log" >&2 || true
   exit 1
 fi
 

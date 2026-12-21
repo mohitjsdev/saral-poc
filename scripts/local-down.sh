@@ -14,7 +14,7 @@ for arg in "$@"; do
 Usage: ./scripts/local-down.sh [-v|--volumes]
 
 Stops all local Torus 3-cluster stack services cleanly while preserving persistent state by default:
-  - torus-website (127.0.0.1:3001)
+  - saral-poc-website (127.0.0.1:3001)
   - metadata-mock (127.0.0.1:5051)
   - 15 local TSS nodes (foundation 19011..19015, public 19111..19115, private 19211..19215)
   - Docker Compose 15 torus-node containers + Ganache
@@ -33,6 +33,7 @@ done
 
 mkdir -p "$RUN_DIR"
 
+stop_pid_file "$RUN_DIR/saral-poc-website.pid" "saral-poc-website"
 stop_pid_file "$RUN_DIR/torus-website.pid" "torus-website"
 for i in 1 2 3 4 5; do
   stop_pid_file "$RUN_DIR/tss-node-${i}.pid" "tss-node-${i}"

@@ -153,12 +153,13 @@ export function polyCommitmentEval(polyCommitments: Point[], index: bigint): Poi
     throw CoreError.default("missing commitment for evaluation");
   }
   let shareCommitment = firstCommitment.toProjectivePoint();
+  let factor = BigInt(1);
   for (let i = 1; i < polyCommitments.length; i += 1) {
     const commitment = polyCommitments[i];
     if (commitment === undefined) {
       throw CoreError.default("missing commitment for evaluation");
     }
-    const factor = mod(index ** BigInt(i), N);
+    factor = mod(factor * index, N);
     const e = commitment.toProjectivePoint().multiply(factor);
     shareCommitment = shareCommitment.add(e);
   }

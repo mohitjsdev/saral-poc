@@ -69,15 +69,15 @@ else
 fi
 
 echo ""
-echo "--- [3. Chrome UI E2E] 10 consecutive logins, storage clear, distinct user, transfer+history ---"
+echo "--- [3. Chrome UI E2E] saral-poc-website TSS-only create/rotate/rehydrate/DKLS transfer/recovery ---"
 CHROME_BIN_PATH="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
 if [ -n "$CHROME_BIN_PATH" ] && [ -d "$WEB_DIR/node_modules/puppeteer" ]; then
   if ui_out="$(CHROME_BIN="$CHROME_BIN_PATH" node "$SCRIPT_DIR/verify-chrome-ui.js" --phase=full 2>&1)"; then
     echo "$ui_out"
-    record_result "Chrome UI: Login + Transfer + TSS DKLS UI" "PASS" "Zero external calls, zero console errors, TSS create/rotate/DKLS transfer OK"
+    record_result "Chrome UI: saral-poc-website TSS-only" "PASS" "Zero external calls, zero console errors, manual TSS create/rotate/DKLS transfer/recovery OK"
   else
     echo "$ui_out"
-    record_result "Chrome UI: Login + Transfer + TSS DKLS UI" "FAIL" "See output above"
+    record_result "Chrome UI: saral-poc-website TSS-only" "FAIL" "See output above"
   fi
 else
   record_result "Chrome UI: Login + Transfer + TSS DKLS UI" "FAIL" "google-chrome or puppeteer missing"
@@ -230,11 +230,11 @@ else
 fi
 
 echo ""
-echo "--- [8. Frontend Lint] torus-website vue-cli-service lint ---"
+echo "--- [8. Frontend Lint] saral-poc-website vue-cli-service lint ---"
 if (cd "$WEB_DIR" && npm run lint -- --no-fix >/dev/null 2>&1); then
-  record_result "Lint: torus-website ESLint" "PASS" "Zero lint errors"
+  record_result "Lint: saral-poc-website ESLint" "PASS" "Zero lint errors"
 else
-  record_result "Lint: torus-website ESLint" "FAIL" "ESLint reported errors"
+  record_result "Lint: saral-poc-website ESLint" "FAIL" "ESLint reported errors"
 fi
 
 echo ""
@@ -275,7 +275,7 @@ if unshare -r -n bash -c '
   (cd "'"$WEB_DIR"'" && ./node_modules/.bin/vue-cli-service build --mode development --dest "'"$RUN_DIR/offline-test-dist"'") >/dev/null
   rm -rf "'"$RUN_DIR/offline-test-dist"'"
 '; then
-  record_result "Offline: unshare -r -n Vue build" "PASS" "External net unreachable; torus-website built cleanly offline"
+  record_result "Offline: unshare -r -n Vue build" "PASS" "External net unreachable; saral-poc-website built cleanly offline"
 else
   record_result "Offline: unshare -r -n Vue build" "FAIL" "Offline namespace test failed"
 fi
