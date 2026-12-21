@@ -1,90 +1,163 @@
-.activity {
-  .info {
-    font-size: 10px;
+.saral-ledger-row {
+  border-bottom: 1px solid var(--v-torusGray2-base);
+
+  &:last-child {
+    border-bottom: 0;
   }
 
-  &.v-card--link:focus:before {
-    opacity: 0;
-  }
-  
-  .etherscan-chip {
-    background: #F6F5F7;
-    color: #5C6C7F;
-    font-weight: normal;
-    font-size: 10px;
-    line-height: 12px;
-    &.isDark {
-      background: #242529;
+  &__main {
+    display: grid;
+    grid-template-columns: 120px minmax(140px, 1.2fr) minmax(140px, 1fr) 150px 116px;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+
+    &:hover {
+      background: var(--v-torusGray4-base);
     }
-  }
 
-  .v-chip.status-chip {
-    color: #0f1222;
-    width: 100px;
-    ::v-deep .v-chip__content {
-      text-align: center;
-      display: block;
-      height: auto;
-      width: 100%;
-    }
-  }
+    @media (max-width: 599px) {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      padding: 12px 14px;
 
-  .icon-holder {
-    &.circle {
-      min-height: 40px;
-      min-width: 40px;
-      width: 40px;
-      background: #F6F5F7;
-      border-radius: 50%;
-      margin-right: 8px;
-      margin-left: 4px;
-      display: flex;
-      .v-icon {
-        margin: auto;
+      .col-date {
+        grid-column: 1 / 2;
+        order: 3;
+      }
+
+      .col-action {
+        grid-column: 1 / 2;
+        order: 1;
+      }
+
+      .col-amount {
+        grid-column: 2 / 3;
+        order: 2;
+      }
+
+      .col-status {
+        grid-column: 2 / 3;
+        order: 4;
       }
     }
-    .v-icon {
-      margin-left: 8px;
-      margin-top: 2px;
-    }
-    img {
-      margin-left: 8px;
-      max-height: 50px;
+  }
+
+  &.is-expanded .saral-ledger-row__main {
+    background: var(--v-torusGray4-base);
+  }
+
+  &__details {
+    padding: 14px 20px 16px;
+    border-top: 1px solid var(--v-torusGray2-base);
+    background: var(--v-torusGray4-base);
+
+    @media (max-width: 599px) {
+      padding: 12px 14px;
     }
   }
 }
 
-.activity-details {
-  .v-list-item {
-    min-height: inherit;
+.saral-dir-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v-torusGray2-base);
+  background: var(--v-surface-base, #ffffff);
+
+  &.is-send {
+    color: var(--v-text_2-base);
   }
 
-  .v-list-item__content {
-    padding: 4px 0;
+  &.is-receive {
+    color: var(--v-success-darken1);
+    background: var(--v-success-lighten5);
+    border-color: var(--v-torusBrand3-base);
+  }
+}
+
+.saral-ext-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--v-text_3-base);
+  background: var(--v-torusGray4-base);
+  border: 1px solid var(--v-torusGray2-base);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.saral-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--v-torusGray2-base);
+  white-space: nowrap;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: 0 0 6px;
   }
 
-  .details-label {
-    font-weight: 400;
-    flex: 1;
-    max-width: 125px;
-    padding-right: 17px;
-  }
+  &.is-success {
+    color: var(--v-success-darken1);
+    background: var(--v-success-lighten5);
+    border-color: var(--v-torusBrand3-base);
 
-  .details-value {
-    flex: 4;
-  }
-  .amount-text {
-    div {
-      line-height: 1em;
+    .saral-status-pill__dot {
+      background: var(--v-success-base);
     }
   }
-  .etherscan-lnk {
-    text-decoration: none;
-  }
 
-  &.isMobile {
-    .details-label {
-      padding-right: 4px;
+  &.is-error {
+    color: var(--v-error-darken1);
+    background: var(--v-error-lighten5);
+    border-color: var(--v-error-base);
+
+    .saral-status-pill__dot {
+      background: var(--v-error-base);
     }
   }
+
+  &.is-pending {
+    color: var(--v-warning-darken1);
+    background: var(--v-warning-lighten5);
+    border-color: var(--v-warning-base);
+
+    .saral-status-pill__dot {
+      background: var(--v-warning-base);
+    }
+  }
+}
+
+.saral-detail-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px 16px;
+  align-items: center;
+
+  @media (max-width: 599px) {
+    grid-template-columns: 1fr;
+    gap: 2px;
+
+    .saral-detail-label {
+      margin-top: 6px;
+    }
+  }
+}
+
+.saral-detail-label {
+  color: var(--v-text_3-base);
+  font-weight: 500;
 }

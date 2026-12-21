@@ -1,14 +1,25 @@
 .quick-address {
   .v-btn.address-btn:not(.v-btn--flat):not(.v-btn--text):not(.v-btn--outlined) {
-    background-color: var(--v-torusGray4-base);
-    color: #7F8FA4;
-    border-radius: 12px;
-    letter-spacing: 0.1px;
+    background-color: var(--v-surface-base, #ffffff);
+    border: 1px solid var(--v-torusGray1-base);
+    color: var(--v-text_2-base);
+    border-radius: 8px !important;
+    height: 34px;
+    letter-spacing: 0;
+    font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, monospace;
     font-size: 12px;
-    font-weight: bold;
+    font-weight: 500;
+    box-shadow: none !important;
+
+    &:hover {
+      border-color: var(--v-torusBrand1-base);
+      color: var(--v-text_1-base);
+    }
+
     &.theme--dark {
-      background-color: var(--v-torusBlack2-base);
-      color: #5C6C7F;
+      background-color: var(--v-torusGray4-base);
+      border-color: var(--v-torusGray1-base);
+      color: var(--v-text_2-base);
     }
   }
 }

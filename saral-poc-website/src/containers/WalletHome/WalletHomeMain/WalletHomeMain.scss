@@ -1,64 +1,86 @@
 .saral-home {
   .saral-onboarding-card {
-    max-width: 680px;
-    margin: 28px auto 0;
-    border-radius: 20px !important;
+    max-width: 640px;
+    margin: 20px auto 0;
+    overflow: hidden;
   }
 
-  .saral-icon-circle {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+  .saral-icon-box {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(37, 99, 235, 0.12);
-    color: #2563eb;
+    background: var(--v-torusBrand4-base);
+    border: 1px solid var(--v-torusBrand3-base);
 
     &.is-warning {
-      background: rgba(245, 158, 11, 0.14);
-      color: #d97706;
+      background: var(--v-warning-lighten5);
+      border-color: var(--v-warning-base);
     }
   }
 
-  .saral-step-pill {
-    border-radius: 12px;
-    padding: 12px 14px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(148, 163, 184, 0.06);
+  .saral-account-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--v-text_2-base);
+    background: var(--v-torusGray4-base);
+    border: 1px solid var(--v-torusGray2-base);
+    border-radius: 6px;
+    padding: 2px 8px;
   }
 
   .saral-hero-card {
-    border-radius: 20px !important;
-    min-height: 224px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .saral-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--v-text_3-base);
   }
 
   .saral-balance-amount {
-    font-size: 2.85rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
 
     @media (max-width: 600px) {
-      font-size: 2.15rem;
+      font-size: 2.1rem;
     }
   }
 
-  .saral-security-card {
-    border-radius: 20px !important;
-    min-height: 224px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  .saral-hero-actions {
+    gap: 10px;
+    background: var(--v-torusGray4-base);
   }
 
-  .saral-stat-box {
-    border-radius: 12px;
-    padding: 10px 14px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(148, 163, 184, 0.06);
+  .saral-receive-btn {
+    border: 1px solid var(--v-torusGray1-base);
+    background: var(--v-surface-base, #ffffff);
+    border-radius: 8px;
+    height: 40px;
+    gap: 2px;
+    cursor: pointer;
+
+    ::v-deep .v-btn.qr-btn {
+      border: 0 !important;
+      background: transparent !important;
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+
+    &:hover {
+      border-color: var(--v-torusBrand1-base);
+    }
   }
 }

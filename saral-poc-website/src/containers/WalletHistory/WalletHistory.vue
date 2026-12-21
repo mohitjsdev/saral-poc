@@ -1,5 +1,5 @@
 <template>
-  <v-container class="wallet-activity pt-6" :class="$vuetify.breakpoint.xsOnly ? 'px-3' : ''">
+  <v-container class="wallet-activity pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2' : ''">
     <div class="d-flex align-center flex-wrap mb-6">
       <div>
         <div class="text_1--text font-weight-bold page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
@@ -7,19 +7,19 @@
         </div>
         <div class="caption text_3--text mt-1">
           On-chain transfers &amp; deposits for
-          <span class="font-weight-bold">{{ networkType.networkName }}</span>
+          <span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>
         </div>
       </div>
       <div class="ml-auto d-flex align-center flex-wrap mt-3 mt-md-0" style="gap: 8px">
         <v-menu offset-y>
           <template #activator="{ on }">
-            <div class="d-flex align-center filter-selector px-3 py-2" :class="{ 'theme--dark': $vuetify.theme.isDark }" v-on="on">
-              <v-icon x-small class="text_2--text mr-2">$vuetify.icons.activities</v-icon>
+            <div class="d-flex align-center filter-selector px-3" v-on="on">
+              <v-icon x-small class="text_3--text mr-2">$vuetify.icons.activities</v-icon>
               <span class="text_1--text body-2 font-weight-medium mr-2">{{ t(selectedAction) }}</span>
-              <v-icon class="text_2--text" small>$vuetify.icons.select</v-icon>
+              <v-icon class="text_3--text" small>$vuetify.icons.select</v-icon>
             </div>
           </template>
-          <v-card class="pa-2">
+          <v-card flat class="pa-1">
             <v-list min-width="180" dense>
               <v-list-item-group color="torusBrand1">
                 <v-list-item
@@ -39,13 +39,13 @@
 
         <v-menu offset-y>
           <template #activator="{ on }">
-            <div class="d-flex align-center filter-selector px-3 py-2" :class="{ 'theme--dark': $vuetify.theme.isDark }" v-on="on">
-              <v-icon class="text_2--text mr-2" small>$vuetify.icons.calendar</v-icon>
+            <div class="d-flex align-center filter-selector px-3" v-on="on">
+              <v-icon class="text_3--text mr-2" small>$vuetify.icons.calendar</v-icon>
               <span class="text_1--text body-2 font-weight-medium mr-2">{{ t(selectedPeriod) }}</span>
-              <v-icon class="text_2--text" small>$vuetify.icons.select</v-icon>
+              <v-icon class="text_3--text" small>$vuetify.icons.select</v-icon>
             </div>
           </template>
-          <v-card class="pa-2">
+          <v-card flat class="pa-1">
             <v-list min-width="180" dense>
               <v-list-item-group color="torusBrand1">
                 <v-list-item
@@ -63,16 +63,7 @@
           </v-card>
         </v-menu>
 
-        <v-btn
-          id="refresh-activity-btn"
-          outlined
-          small
-          color="torusBrand1"
-          class="px-3"
-          style="height: 38px"
-          :loading="loadingTx"
-          @click="fetchExplorerTx"
-        >
+        <v-btn id="refresh-activity-btn" outlined small class="torus-btn1 px-3" style="height: 36px" :loading="loadingTx" @click="fetchExplorerTx">
           <v-icon left x-small>$vuetify.icons.refresh</v-icon>
           Refresh
         </v-btn>
@@ -86,10 +77,10 @@
       </div>
     </v-alert>
 
-    <v-card class="pa-2 pa-sm-4">
-      <div v-if="loadingTx && calculatedFinalTx.length === 0" class="py-10 text-center">
-        <v-progress-circular indeterminate color="torusBrand1" size="32" class="mb-3" />
-        <div class="body-2 text_3--text">Loading transactions...</div>
+    <v-card class="saral-ledger-card">
+      <div v-if="loadingTx && calculatedFinalTx.length === 0" class="py-12 text-center">
+        <v-progress-circular indeterminate color="torusBrand1" size="28" width="2.5" class="mb-3" />
+        <div class="caption text_3--text">Loading transactions...</div>
       </div>
       <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="calculatedFinalTx" />
     </v-card>
