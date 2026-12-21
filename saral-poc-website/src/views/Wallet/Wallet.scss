@@ -7,14 +7,15 @@
 }
 
 .saral-page-wrap {
-  max-width: 1180px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 12px 16px 48px;
+  padding: 20px 24px 56px;
 }
 
 .saral-modal-card {
-  border-radius: 16px !important;
+  border-radius: 12px !important;
   overflow: hidden;
+  border: 1px solid var(--v-torusGray2-base);
 }
 
 .v-btn {
@@ -23,19 +24,19 @@
 
 .v-input.v-input--is-readonly {
   .v-input__slot {
-    background: var(--v-disabled-base);
+    background: var(--v-torusGray4-base);
   }
 }
 
 .theme--dark.v-input.v-input--is-readonly {
   fieldset {
-    border-color: var(--v-disabled-base);
+    border-color: var(--v-torusGray2-base);
   }
 }
 
 .v-text-field__suffix {
   color: var(--v-text_2-base);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 body,
@@ -45,6 +46,6 @@ html {
 
 @media only screen and (max-width: 599px) {
   .saral-page-wrap {
-    padding: 8px 8px 36px;
+    padding: 12px 12px 40px;
   }
 }

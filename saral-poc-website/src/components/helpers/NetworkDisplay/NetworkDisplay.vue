@@ -1,6 +1,6 @@
 <template>
-  <div class="d-flex network-chip align-center" :class="[chipClass, minimal ? 'network-chip--minimal' : '']">
-    <v-icon v-text="'$vuetify.icons.network'"></v-icon>
+  <div class="d-inline-flex network-chip align-center" :class="[chipClass, minimal ? 'network-chip--minimal' : '']">
+    <span class="network-chip__dot" aria-hidden="true"></span>
     <span class="network-chip__name text-clamp-one" :class="{ 'network-chip__name--mobile': $vuetify.breakpoint.xsOnly }">
       {{ $vuetify.breakpoint.xsOnly && !minimal ? shortSelectedNetwork : selectedNetwork }}
     </span>
@@ -51,19 +51,15 @@ export default {
       return this.storeNetworkType.host
     },
     isUrlNetwork() {
-      // Checks if input is a url including localhost, ip address and domain name
       return /^((?:http(s)?:\/\/)?([\w-.]+(?:\.[\w-.]+)+|localhost?)[\w!#$&'()*+,./:;=?@[\]~-]+)$/.test(this.selectedNetwork)
     },
     chipClass() {
       const classArray = []
-      if (!this.isUrlNetwork) {
-        classArray.push(`network-chip--${this.host.toLowerCase()}`, 'text-capitalize')
+      if (!this.isUrlNetwork && this.host) {
+        classArray.push(`network-chip--${this.host.toLowerCase()}`)
       }
       if (this.$vuetify.theme.isDark) classArray.push('theme--dark')
-
-      if (this.isPlain) {
-        classArray.push('is-plain')
-      }
+      if (this.isPlain) classArray.push('is-plain')
       return classArray
     },
   },

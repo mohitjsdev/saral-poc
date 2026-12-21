@@ -1,49 +1,222 @@
 @import './scss/elevation-one.mixin';
 
 .torus-app.v-application {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 
   &.theme--light {
-    background-color: #f4f7fb !important;
-    color: #0f172a;
+    background-color: #f6f7f6 !important;
+    color: #141715;
   }
 
   &.theme--dark {
-    background-color: #0b1020 !important;
-    color: #f1f5f9;
+    background-color: #111312 !important;
+    color: #ecefed;
   }
 
+  // Flat hairline enterprise cards
   .v-card {
-    border-radius: 16px !important;
-    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
   }
 
-  &.theme--light .v-card:not(.v-sheet--outlined) {
+  &.theme--light .v-card:not(.v-sheet--outlined):not(.v-card--flat) {
     background-color: #ffffff !important;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04) !important;
+    border: 1px solid #e3e6e4;
+    box-shadow: 0 1px 2px rgba(20, 23, 21, 0.04) !important;
   }
 
-  &.theme--dark .v-card:not(.v-sheet--outlined) {
-    background-color: #121a2f !important;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45) !important;
+  &.theme--dark .v-card:not(.v-sheet--outlined):not(.v-card--flat) {
+    background-color: #181b1a !important;
+    border: 1px solid #2a2f2c;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
   }
 
+  &.theme--light .v-card.v-sheet--outlined {
+    background-color: #ffffff;
+    border-color: #e3e6e4 !important;
+  }
+
+  &.theme--dark .v-card.v-sheet--outlined {
+    background-color: #181b1a;
+    border-color: #2a2f2c !important;
+  }
+
+  // Crisp dividers
+  &.theme--light .v-divider {
+    border-color: #e3e6e4 !important;
+  }
+
+  &.theme--dark .v-divider {
+    border-color: #2a2f2c !important;
+  }
+
+  // Buttons — restrained 8px radius, zero heavy shadows
   .v-btn {
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     letter-spacing: 0 !important;
     text-transform: none !important;
     font-weight: 600;
+    box-shadow: none !important;
+
+    &:not(.v-btn--round) {
+      border-radius: 8px !important;
+    }
+
+    &.torusBrand1:hover {
+      background-color: var(--v-torusBrandHover-base) !important;
+    }
   }
 
-  .v-text-field--outlined fieldset {
+  .v-btn--outlined {
+    border-width: 1px;
+  }
+
+  &.theme--light .v-btn.torus-btn1 {
+    background: #ffffff !important;
+    border: 1px solid #cdd2cf !important;
+    color: #141715 !important;
+    box-shadow: none !important;
+
+    &:hover {
+      background: #f0f2f1 !important;
+    }
+  }
+
+  &.theme--dark .v-btn.torus-btn1 {
+    background: #202422 !important;
+    border: 1px solid #3b423e !important;
+    color: #ecefed !important;
+    box-shadow: none !important;
+
+    &:hover {
+      background: #2a2f2c !important;
+    }
+  }
+
+  // Dialogs & menus — subtle neutral shadow only
+  .v-dialog {
     border-radius: 12px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
   }
 
+  .v-menu__content {
+    border-radius: 10px !important;
+    overflow: hidden;
+
+    &.theme--light {
+      background: #ffffff !important;
+      border: 1px solid #e3e6e4 !important;
+      box-shadow: 0 8px 24px rgba(20, 23, 21, 0.08) !important;
+    }
+
+    &.theme--dark {
+      background: #181b1a !important;
+      border: 1px solid #2a2f2c !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+  }
+
+  // Lists inside menus / cards
+  &.theme--light .v-list {
+    background-color: #ffffff;
+  }
+
+  &.theme--dark .v-list,
+  &.theme--dark .v-expansion-panel {
+    background-color: #181b1a;
+  }
+
+  // Alerts — hairline enterprise callouts
+  .v-alert {
+    border-radius: 8px !important;
+  }
+
+  // Chips — consistent 6px architectural tag radius
+  .v-chip {
+    border-radius: 6px !important;
+    letter-spacing: 0;
+  }
+
+  // Forms — flat crisp hairline inputs, zero inset glow
+  .v-input {
+    .v-input__slot {
+      margin-bottom: 2px;
+    }
+
+    &.v-input--is-readonly .v-input__slot {
+      background: var(--v-torusGray4-base) !important;
+    }
+
+    &.v-text-field--outlined > .v-input__control {
+      padding-top: 0;
+      margin-top: 0;
+
+      & > .v-input__slot {
+        box-shadow: none !important;
+        border-radius: 8px !important;
+        min-height: 46px;
+      }
+
+      .v-input__icon--append .v-icon {
+        color: var(--v-text_3-base);
+      }
+    }
+
+    &.v-text-field--outlined:not(.error--text):not(.v-input--is-focused) fieldset {
+      border: 1px solid var(--v-torusGray1-base) !important;
+    }
+
+    &.v-text-field--outlined.v-input--is-focused:not(.error--text) fieldset {
+      border: 1.5px solid var(--v-torusBrand1-base) !important;
+    }
+
+    &.v-text-field--outlined.error--text fieldset {
+      border: 1px solid var(--v-error-base) !important;
+    }
+
+    &.v-input--dense > .v-input__control > .v-input__slot {
+      min-height: 40px;
+    }
+
+    .v-input__icon--append .v-icon {
+      -webkit-appearance: none;
+    }
+  }
+
+  &.theme--light .v-input.v-text-field--outlined > .v-input__control > .v-input__slot {
+    background: #ffffff;
+  }
+
+  &.theme--dark .v-input.v-text-field--outlined > .v-input__control {
+    & > .v-input__slot {
+      background: #141715;
+    }
+
+    .v-icon {
+      color: var(--v-text_3-base);
+    }
+
+    input {
+      color: var(--v-text_1-base);
+    }
+  }
+
+  .v-app-bar.v-toolbar.v-sheet {
+    box-shadow: none !important;
+  }
+
+  // Elevation aliases neutralized to flat hairline system
+  .elevation-1,
+  .elevation-2,
+  .elevation-3 {
+    @include elevationOne();
+  }
+
+  // Utilities
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -54,7 +227,7 @@
 
   @media (min-width: 1904px) {
     .container {
-      max-width: 1280px;
+      max-width: 1200px;
     }
   }
 
@@ -76,257 +249,114 @@
     overflow: hidden;
   }
 
-  // Override
   .primary {
     background-color: var(--v-torusBrand1-base) !important;
     border-color: var(--v-torusBrand1-base) !important;
   }
+
   .primary--text {
     color: var(--v-torusBrand1-base) !important;
     caret-color: var(--v-torusBrand1-base) !important;
   }
 
-  /* Header 1 48px*/
+  // Typographic scale — tight institutional tracking
   .display-4 {
-    font-weight: bold;
+    font-weight: 700;
     font-size: 3rem !important;
-    line-height: 3.5rem;
-    letter-spacing: 0;
+    line-height: 3.35rem;
+    letter-spacing: -0.03em !important;
   }
-  /* Header 2 40px*/
   .display-3 {
-    font-weight: bold;
+    font-weight: 700;
     font-size: 2.5rem !important;
-    line-height: 3rem;
-    letter-spacing: 0;
+    line-height: 2.85rem;
+    letter-spacing: -0.025em !important;
   }
-  /* Header 3 32px*/
   .display-2 {
-    font-weight: bold;
+    font-weight: 700;
     font-size: 2rem !important;
-    line-height: 2.375rem;
-    letter-spacing: 0;
+    line-height: 2.35rem;
+    letter-spacing: -0.02em !important;
   }
-  /* Header 4 24px*/
   .display-1 {
-    font-weight: bold;
+    font-weight: 700;
     font-size: 1.5rem !important;
-    line-height: 1.75rem;
-    letter-spacing: 0;
+    line-height: 1.85rem;
+    letter-spacing: -0.02em !important;
   }
-  /* Header 5 18px*/
   .headline {
-    font-weight: bold;
+    font-weight: 600;
     font-size: 1.125rem !important;
-    line-height: 1.3rem;
-    letter-spacing: 0;
+    line-height: 1.4rem;
+    letter-spacing: -0.01em !important;
   }
-  /* Header 6 16px*/
   .title {
-    font-weight: bold;
-    font-size: 1rem !important;
-    line-height: 1.2rem;
-    letter-spacing: 0;
+    font-weight: 600;
+    font-size: 0.9375rem !important;
+    line-height: 1.25rem;
+    letter-spacing: -0.005em !important;
   }
-
   .label {
     font-size: 0.75rem;
-    line-height: 0.875rem;
+    line-height: 1rem;
     letter-spacing: 0;
-    font-weight: normal;
+    font-weight: 500;
   }
-
   .body-link {
     color: var(--v-torusBrand1-base);
   }
-
-  /* Header 6 12px*/
-  .description {
-    font-size: 0.75rem;
-    line-height: 0.875rem;
-    letter-spacing: 0;
-    font-weight: normal;
-  }
-
-  /* Header 6 12px*/
+  .description,
   .caption {
     font-size: 0.75rem !important;
-    line-height: 0.875rem;
+    line-height: 1.05rem;
     letter-spacing: 0 !important;
-    font-weight: normal;
   }
-
-  /* Header 6 11px*/
   .caption-2 {
     font-size: 0.7rem;
-    line-height: 0.75rem;
+    line-height: 0.95rem;
     letter-spacing: 0;
-    font-weight: normal;
-    color: var(--v-torusGray3-base);
+    color: var(--v-text_3-base);
   }
-
-  /* Header 6 10px*/
   .caption-3 {
     font-size: 0.625rem;
-    line-height: 0.65rem;
+    line-height: 0.8rem;
     letter-spacing: 0;
   }
+}
 
-  .v-menu__content {
-    background: #ffffff;
-    border: 1px solid #f5f5f5;
-    box-shadow: 0px 14px 28px rgba(46, 91, 255, 0.06);
-    border-radius: 9px;
-    &.theme--dark {
-      border: 0;
-      background: none;
-      box-shadow: 5px 5px 10px #212121, -5px -5px 10px rgba(55, 56, 60, 0.25);
-    }
-  }
+// Reusable segmented Light / Dark pill toggle (shared by Login & Navbar)
+.saral-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--v-torusGray1-base);
+  background: var(--v-torusGray4-base);
+  gap: 2px;
+  height: 32px;
 
-  .elevation-1 {
-    @include elevationOne();
-  }
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 26px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--v-text_3-base);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-  .elevation-2 {
-    border: 1px solid #f5f5f5;
-    box-shadow: 0px 14px 28px rgba(46, 91, 255, 0.06), 0px 14px 28px rgba(46, 91, 255, 0.12) !important;
-    border-radius: 6px;
-  }
-
-  .elevation-3 {
-    border: 1px solid rgba(206, 208, 214, 0.3);
-    box-sizing: border-box;
-    box-shadow: 5px 5px 10px rgba(222, 229, 255, 0.5), -5px -5px 10px #fafbff !important;
-    border-radius: 6px;
-  }
-
-  // FORMS
-
-  .v-input {
-    .v-input__slot {
-      margin-bottom: 2px;
-    }
-    &.v-input--is-readonly .v-input__slot {
-      background: #f1f2f6;
-    }
-    &.v-text-field--outlined > .v-input__control {
-      padding-top: 0;
-      margin-top: 0;
-      & > .v-input__slot {
-        background: #ffffff;
-        box-shadow: inset 0px 4px 28px rgba(46, 91, 255, 0.06);
-        border-radius: 6px;
-        min-height: 54px;
-      }
-      .v-input__icon--append .v-icon {
-        color: #d3d5e2;
-      }
-    }
-    &.v-text-field--outlined:not(.error--text) {
-      fieldset {
-        border: 1px solid #d3d5e2;
-      }
-    }
-    &.v-text-field--outlined.error--text {
-      fieldset {
-        border: 1px solid var(--v-error-base);
-      }
-    }
-    &.v-input.v-input--dense > .v-input__control > .v-input__slot {
-      min-height: inherit;
-    }
-    .v-input__icon--append .v-icon {
-      -webkit-appearance: none;
-    }
-  }
-
-  .v-btn:not(.v-btn--text):not(.v-btn--icon) {
-    box-shadow: 0px 0px 2px rgba(51, 65, 80, 0.03), 0px 2px 2px rgba(51, 65, 80, 0.03);
-    &:not(.v-btn--round) {
-      border-radius: 6px;
-    }
-  }
-
-  .v-btn {
-    text-transform: inherit;
-    letter-spacing: normal;
-  }
-
-  &.theme--light {
-    .body-2 {
-      color: var(--v-torus_1-base);
-    }
-    .theme--light.v-btn.torus-btn1 {
-      @extend .elevation-3;
-      &.v-btn--fab {
-        border-radius: 50%;
-      }
-      background: #FFFFFF;
-      border: 1px solid rgba(206, 208, 214, 0.3);
-    }
-  }
-
-  .v-btn {
-    text-transform: inherit;
-  }
-
-  &.theme--dark {
-    background: var(--v-torusBlack-base);
-    &.v-sheet {
-      background: var(--v-torusBlack2-base);
-    }
-    .v-app-bar.v-toolbar.v-sheet {
-      background: var(--v-torusBlack2-base);
-    }
-    .v-card {
-      background-color: var(--v-torusBlack2-base);
-    }
-    .v-list {
-      background-color: var(--v-torusBlack2-base);
-    }
-    .v-expansion-panel {
-      background-color: var(--v-torusBlack2-base);
+    &:hover {
+      color: var(--v-text_1-base);
     }
 
-    .elevation-1,
-    .elevation-2,
-    .elevation-3 {
-      border: 0;
-    }
-
-    .elevation-1 {
-      box-shadow: 0px 14px 28px rgba(36, 37, 41, 0.5) !important;
-    }
-
-    .elevation-3 {
-      box-shadow: 5px 5px 10px #242529, -5px -5px 10px #37383c !important;
-    }
-
-    .v-input {
-      &.v-text-field--outlined > .v-input__control {
-        & > .v-input__slot {
-          background: var(--v-torusBlack-base);
-          box-shadow: inherit;
-        }
-        fieldset {
-          border: 1px solid var(--v-torusGray3-base);
-        }
-        .v-icon {
-          color: var(--v-text_2-base);
-        }
-        input {
-          color: var(--v-text_2-base);
-        }
-      }
-    }
-
-    .theme--dark.v-btn.torus-btn1 {
-      @extend .elevation-3;
-      &.v-btn--fab {
-        border-radius: 50%;
-      }
-      background-color: var(--v-torusBlack2-base);
+    &.is-active {
+      background: var(--v-surface-base, #ffffff);
+      color: var(--v-torusBrand1-base);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
   }
 }

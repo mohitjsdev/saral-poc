@@ -2,47 +2,37 @@
   <v-flex v-if="isConfirm" xs12>
     <v-layout wrap align-center class="mb-2">
       <v-flex xs3>
-        <span class="caption">{{ t('walletTransfer.transactionFee') }}</span>
+        <span class="caption text_2--text">{{ t('walletTransfer.transactionFee') }}</span>
       </v-flex>
       <v-flex xs9>
-        <v-layout v-if="!isAdvanceOption" mx-n2 xs12>
-          <v-flex xs6 px-2 mb-1>
-            <div
-              class="btn-speed text-center elevation-3"
-              :class="[speedSelected === 'average' ? 'selected' : '', $vuetify.theme.dark ? 'theme--dark' : '', isConfirm ? 'is-confirm' : '']"
+        <v-layout v-if="!isAdvanceOption" mx-n1 xs12>
+          <v-flex xs6 px-1>
+            <button
+              type="button"
+              class="btn-speed"
+              :class="[speedSelected === 'average' ? 'selected' : '', 'is-confirm']"
               @click="selectSpeed('average', averageGasPrice)"
             >
-              <div class="d-flex">
-                <img
-                  :src="require(`../../../assets/img/icons/speed-bicycle${$vuetify.theme.isDark ? '-dark' : ''}.svg`)"
-                  class="mr-2 ml-auto"
-                  alt="Average Speed Icon"
-                />
-                <div class="mr-auto">
-                  <div class="btn-speed__speed">~ {{ averageGasPriceSpeed }} {{ t('walletTransfer.minute') }}</div>
-                  <div class="btn-speed__price">{{ getGasDisplayString(averageGasPrice) }}</div>
-                </div>
+              <div class="d-flex align-center justify-space-between">
+                <span class="btn-speed__label">Standard</span>
+                <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }}m</span>
               </div>
-            </div>
+              <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
+            </button>
           </v-flex>
-          <v-flex xs6 px-2 mb-1>
-            <div
-              class="btn-speed text-center elevation-3"
-              :class="[speedSelected === 'fastest' ? 'selected' : '', $vuetify.theme.dark ? 'theme--dark' : '', isConfirm ? 'is-confirm' : '']"
+          <v-flex xs6 px-1>
+            <button
+              type="button"
+              class="btn-speed"
+              :class="[speedSelected === 'fastest' ? 'selected' : '', 'is-confirm']"
               @click="selectSpeed('fastest', fastestGasPrice)"
             >
-              <div class="d-flex">
-                <img
-                  :src="require(`../../../assets/img/icons/speed-car${$vuetify.theme.isDark ? '-dark' : ''}.svg`)"
-                  class="mr-2 ml-auto"
-                  alt="Fastest Speed Icon"
-                />
-                <div class="mr-auto">
-                  <div class="btn-speed__speed">~ {{ fastestGasPriceSpeed }} {{ t('walletTransfer.minute') }}</div>
-                  <div class="btn-speed__price">{{ getGasDisplayString(fastestGasPrice) }}</div>
-                </div>
+              <div class="d-flex align-center justify-space-between">
+                <span class="btn-speed__label">Fast</span>
+                <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }}m</span>
               </div>
-            </div>
+              <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
+            </button>
           </v-flex>
         </v-layout>
         <v-layout v-if="isAdvanceOption" align-center>
@@ -58,59 +48,34 @@
       </v-flex>
     </v-layout>
   </v-flex>
-  <v-flex v-else xs12 mb-3>
-    <v-layout>
-      <v-flex class="body-2 mb-2">
-        <span>
-          {{ t('walletTransfer.transferFee') }}
-        </span>
-      </v-flex>
-    </v-layout>
-    <v-layout v-if="!isAdvanceOption" mx-n2 xs12>
-      <v-flex xs6 px-2 mb-1>
-        <div
-          class="btn-speed text-center elevation-3"
-          :class="[speedSelected === 'average' ? 'selected' : '', $vuetify.theme.dark ? 'theme--dark' : '']"
-          @click="selectSpeed('average', averageGasPrice)"
-        >
-          <div class="d-flex">
-            <img
-              :src="require(`../../../assets/img/icons/speed-bicycle${$vuetify.theme.isDark ? '-dark' : ''}.svg`)"
-              class="mr-2 ml-auto"
-              alt="Average Speed Icon"
-            />
-            <div class="mr-auto">
-              <div class="btn-speed__speed">~ {{ averageGasPriceSpeed }} {{ t('walletTransfer.minute') }}</div>
-              <div class="btn-speed__price">{{ getGasDisplayString(averageGasPrice) }}</div>
-            </div>
+  <v-flex v-else xs12 mb-4>
+    <div class="caption font-weight-medium text_2--text mb-2">
+      {{ t('walletTransfer.transferFee') }}
+    </div>
+    <v-row v-if="!isAdvanceOption" dense>
+      <v-col cols="6">
+        <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'average' }" @click="selectSpeed('average', averageGasPrice)">
+          <div class="d-flex align-center justify-space-between">
+            <span class="btn-speed__label">Standard</span>
+            <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }} min</span>
           </div>
-        </div>
-      </v-flex>
-      <v-flex xs6 px-2 mb-1>
-        <div
-          class="btn-speed text-center elevation-3"
-          :class="[speedSelected === 'fastest' ? 'selected' : '', $vuetify.theme.dark ? 'theme--dark' : '']"
-          @click="selectSpeed('fastest', fastestGasPrice)"
-        >
-          <div class="d-flex">
-            <img
-              :src="require(`../../../assets/img/icons/speed-car${$vuetify.theme.isDark ? '-dark' : ''}.svg`)"
-              class="mr-2 ml-auto"
-              alt="Fastest Speed Icon"
-            />
-            <div class="mr-auto">
-              <div class="btn-speed__speed">~ {{ fastestGasPriceSpeed }} {{ t('walletTransfer.minute') }}</div>
-              <div class="btn-speed__price">{{ getGasDisplayString(fastestGasPrice) }}</div>
-            </div>
+          <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
+        </button>
+      </v-col>
+      <v-col cols="6">
+        <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'fastest' }" @click="selectSpeed('fastest', fastestGasPrice)">
+          <div class="d-flex align-center justify-space-between">
+            <span class="btn-speed__label">Fast</span>
+            <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }} min</span>
           </div>
-        </div>
-      </v-flex>
-    </v-layout>
+          <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
+        </button>
+      </v-col>
+    </v-row>
     <v-layout v-if="isAdvanceOption" align-center>
       <v-flex xs8 mb-1>
-        <div class="text-subtitle-2 font-weight-bold">
+        <div class="text-subtitle-2 font-weight-bold tabular-nums">
           {{ getEthAmountDisplay(gas, activeGasPrice) }}
-          <span class="caption text_2--text">( ~ {{ getGasDisplayString(activeGasPrice) }} )</span>
         </div>
       </v-flex>
       <v-flex xs4 class="text-right">
@@ -208,6 +173,7 @@ export default {
     },
   },
   mounted() {
+    this.selectSpeed('average', this.averageGasPrice)
     this.setGasPrices()
   },
   methods: {
@@ -223,17 +189,7 @@ export default {
             method: 'GET',
             mode: 'cors',
           })
-          const {
-            average: averageTimes10,
-            avgWait,
-            // block_time: blockTime,
-            // blockNum,
-            fastest: fastestTimes10,
-            fastestWait,
-            // safeLow: safeLowTimes10,
-            // safeLowWait,
-            // speed
-          } = await resp.json()
+          const { average: averageTimes10, avgWait, fastest: fastestTimes10, fastestWait } = await resp.json()
 
           this.averageGasPrice = new BigNumber(averageTimes10).div(new BigNumber('10'))
           this.fastestGasPrice = new BigNumber(fastestTimes10).div(new BigNumber('10'))
@@ -246,11 +202,15 @@ export default {
           this.fastestGasPrice = this.averageGasPrice.plus(new BigNumber('5'))
         }
 
-        // Set selected gas price from confirm
         if (this.activeGasPriceConfirm) {
           this.setSelectedSpeed()
+        } else if (this.speedSelected === 'fastest') {
+          this.activeGasPrice = this.fastestGasPrice
+          this.updateCosts()
         } else {
-          this.selectSpeed('average', this.averageGasPrice)
+          this.speedSelected = 'average'
+          this.activeGasPrice = this.averageGasPrice
+          this.updateCosts()
         }
       } catch (error) {
         log.error(error)
@@ -259,7 +219,6 @@ export default {
     },
     onSaveAdvanceOptions(details) {
       this.activeGasPrice = details.advancedActiveGasPrice
-
       this.isAdvanceOption = true
       this.updateCosts(false, details)
     },
@@ -270,7 +229,6 @@ export default {
         this.activeGasPrice = this.averageGasPrice
         this.speedSelected = 'average'
       }
-
       this.isAdvanceOption = false
       this.updateCosts(true)
     },
@@ -282,7 +240,7 @@ export default {
       }
     },
     getGasDisplayString(gasPrice) {
-      return `${this.t('walletTransfer.pay')} ${significantDigits(this.getEthAmount(this.gas, gasPrice).toString())} ${this.networkTicker}`
+      return `${significantDigits(this.getEthAmount(this.gas, gasPrice).toString())} ${this.networkTicker}`
     },
     getGasAmount(gasPrice) {
       const ethFee = this.getEthAmount(this.gas, gasPrice)

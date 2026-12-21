@@ -1,50 +1,77 @@
 .header-container {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 
   &.theme--light {
-    background: rgba(255, 255, 255, 0.86) !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e3e6e4 !important;
   }
 
   &.theme--dark {
-    background: rgba(11, 16, 32, 0.84) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    background: #181b1a !important;
+    border-bottom: 1px solid #2a2f2c !important;
+  }
+
+  ::v-deep .v-toolbar__content {
+    padding: 0 24px;
+
+    @media (max-width: 600px) {
+      padding: 0 12px;
+    }
+  }
+
+  .header-inner {
+    width: 100%;
+    max-width: 1120px;
+    height: 100%;
+    margin: 0 auto;
   }
 
   .saral-nav-tabs {
+    width: auto;
+    flex: 0 0 auto;
+    height: 64px;
+
     ::v-deep .v-tabs-bar {
       background: transparent !important;
-      height: 44px;
+      height: 64px;
     }
 
-    ::v-deep .v-tabs-slider-wrapper {
-      display: none;
+    ::v-deep .v-tabs-slider {
+      background-color: var(--v-torusBrand1-base) !important;
     }
   }
 
   .saral-nav-tab {
     text-transform: none;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 0.875rem;
-    min-width: 88px;
-    height: 36px;
-    margin: 4px 4px;
-    border-radius: 10px;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    min-width: 72px;
+    padding: 0 16px;
+    height: 64px;
+    color: var(--v-text_2-base) !important;
+    letter-spacing: 0;
 
     &.v-tab--active {
-      color: var(--v-torusBrand1-base) !important;
-      background: rgba(37, 99, 235, 0.1);
+      color: var(--v-text_1-base) !important;
+      font-weight: 600;
+    }
+
+    &:hover {
+      color: var(--v-text_1-base) !important;
     }
   }
 
   .saral-account-pill {
-    border-radius: 999px !important;
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 8px !important;
+    border: 1px solid var(--v-torusGray1-base) !important;
+    background: var(--v-surface-base, #ffffff) !important;
     padding: 0 12px !important;
-    height: 36px !important;
+    height: 34px !important;
+
+    &:hover {
+      border-color: var(--v-torusBrand1-base) !important;
+      background: var(--v-torusGray4-base) !important;
+    }
   }
 
   .home-link {

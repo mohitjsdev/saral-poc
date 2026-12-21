@@ -1,13 +1,14 @@
 <template>
-  <div class="tss-wallet-settings" :class="$vuetify.breakpoint.xsOnly ? 'pt-4' : 'py-4 px-3'">
+  <div class="tss-wallet-settings pa-4">
     <div class="d-flex align-center justify-space-between mb-4">
       <div>
-        <div class="body-1 font-weight-bold text_1--text">Threshold Signature Scheme (DKLS 2/3)</div>
-        <div class="caption text_3--text">Manage device &amp; backup factor keys across 3 clusters</div>
+        <div class="body-2 font-weight-semibold text_1--text">Threshold Signature Scheme</div>
+        <div class="caption text_3--text">Manage device &amp; backup factor keys</div>
       </div>
-      <v-chip id="tss-status-badge" small :color="tssState.initialized ? 'success' : 'grey'" text-color="white" class="font-weight-bold">
+      <span id="tss-status-badge" class="saral-status-badge" :class="tssState.initialized ? 'is-active' : 'is-muted'">
+        <span class="saral-status-dot" />
         {{ tssState.initialized ? 'Active' : 'Not Enabled' }}
-      </v-chip>
+      </span>
     </div>
 
     <v-alert v-if="errorMsg" id="tss-alert-error" type="error" dense text class="caption mb-3" dismissible @input="errorMsg = ''">
@@ -117,10 +118,10 @@
       <v-list dense outlined class="saral-factor-list pa-0 mb-4">
         <v-list-item v-for="factor in tssState.factors" :key="factor.x" class="tss-factor-item px-3 py-1">
           <v-list-item-content>
-            <v-list-item-title class="caption font-weight-bold text_1--text d-flex align-center">
+            <v-list-item-title class="caption font-weight-semibold text_1--text d-flex align-center">
               <span>{{ factor.label }} (#{{ factor.tssIndex }})</span>
-              <v-chip v-if="factor.isActive" x-small color="primary" text-color="white" class="ml-2">Device</v-chip>
-              <v-chip v-else x-small outlined color="torusBrand1" class="ml-2">Backup</v-chip>
+              <span v-if="factor.isActive" class="saral-factor-tag is-device ml-2">Device</span>
+              <span v-else class="saral-factor-tag ml-2">Backup</span>
             </v-list-item-title>
             <v-list-item-subtitle class="caption text_3--text saral-mono mt-1">
               {{ factor.x.slice(0, 16) }}...{{ factor.x.slice(-8) }}
@@ -396,23 +397,81 @@ export default {
 
 <style lang="scss" scoped>
 .tss-wallet-settings {
+  .saral-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--v-torusGray2-base);
+
+    &.is-active {
+      color: var(--v-success-darken1);
+      background: var(--v-success-lighten5);
+      border-color: var(--v-torusBrand3-base);
+
+      .saral-status-dot {
+        background: var(--v-success-base);
+      }
+    }
+
+    &.is-muted {
+      color: var(--v-text_3-base);
+      background: var(--v-torusGray4-base);
+
+      .saral-status-dot {
+        background: var(--v-text_3-base);
+      }
+    }
+  }
+
+  .saral-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
   .saral-tss-box {
-    border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(148, 163, 184, 0.06);
+    border-radius: 8px;
+    border: 1px solid var(--v-torusGray2-base);
+    background: var(--v-torusGray4-base);
   }
 
   .saral-factor-list {
-    border-radius: 12px;
+    border-radius: 8px;
+    border-color: var(--v-torusGray2-base) !important;
     overflow: hidden;
+
+    ::v-deep .tss-factor-item + .tss-factor-item {
+      border-top: 1px solid var(--v-torusGray2-base);
+    }
+  }
+
+  .saral-factor-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--v-torusGray1-base);
+    color: var(--v-text_2-base);
+    background: var(--v-torusGray4-base);
+
+    &.is-device {
+      color: var(--v-torusBrand1-base);
+      border-color: var(--v-torusBrand3-base);
+      background: var(--v-torusBrand4-base);
+    }
   }
 
   .saral-key-box {
     word-break: break-all;
     padding: 10px 12px;
     border-radius: 8px;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid var(--v-warning-base);
+    background: var(--v-warning-lighten5);
   }
 }
 </style>

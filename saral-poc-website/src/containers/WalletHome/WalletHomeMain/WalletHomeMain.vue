@@ -1,12 +1,12 @@
 <template>
-  <v-container class="saral-home pt-6" :class="$vuetify.breakpoint.xsOnly ? 'px-3' : ''">
+  <v-container class="saral-home pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2' : ''">
     <div class="d-flex align-center flex-wrap mb-6">
       <div>
         <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ tssState.initialized ? t('walletHome.walletHome') : 'Welcome to Saral' }}
         </div>
         <div class="caption text_3--text mt-1">
-          {{ tssState.initialized ? '3-cluster DKLS threshold wallet overview' : 'Initialize or recover your MPC threshold wallet' }}
+          {{ tssState.initialized ? 'Threshold wallet overview' : 'Initialize or recover your TSS wallet' }}
         </div>
       </div>
       <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
@@ -15,96 +15,81 @@
     </div>
 
     <!-- Pre-wallet onboarding / recovery card -->
-    <v-card v-if="!tssState.initialized" id="home-create-tss-card" class="saral-onboarding-card pa-7 pa-sm-8">
-      <div class="d-flex align-center mb-4">
-        <div class="saral-icon-circle mr-4" :class="{ 'is-warning': hasExistingTss }">
-          <v-icon :color="hasExistingTss ? 'warning' : 'primary'">
-            {{ hasExistingTss ? '$vuetify.icons.lock_filled' : '$vuetify.icons.shield_lock' }}
-          </v-icon>
+    <v-card v-if="!tssState.initialized" id="home-create-tss-card" class="saral-onboarding-card">
+      <div class="pa-6 pa-sm-7">
+        <div class="d-flex align-center mb-4">
+          <div class="saral-icon-box mr-4" :class="{ 'is-warning': hasExistingTss }">
+            <v-icon size="20" :color="hasExistingTss ? 'warning' : 'primary'">
+              {{ hasExistingTss ? '$vuetify.icons.lock_filled' : '$vuetify.icons.shield_lock' }}
+            </v-icon>
+          </div>
+          <div>
+            <h2 class="headline font-weight-bold text_1--text mb-1">
+              {{ hasExistingTss ? 'Recover Existing TSS Wallet' : 'Create Your TSS Wallet' }}
+            </h2>
+            <span v-if="userInfo.verifierId" class="saral-account-tag saral-mono">
+              {{ userInfo.verifierId }}
+            </span>
+          </div>
         </div>
-        <div>
-          <h2 class="headline font-weight-bold text_1--text mb-1">
-            {{ hasExistingTss ? 'Recover Existing TSS Wallet' : 'Create Your TSS Wallet' }}
-          </h2>
-          <v-chip v-if="userInfo.verifierId" x-small outlined color="torusBrand1" class="font-weight-medium">
-            {{ userInfo.verifierId }}
-          </v-chip>
-        </div>
+
+        <p class="body-2 text_2--text mb-0">
+          {{
+            hasExistingTss
+              ? 'A TSS wallet already exists for this account. Enter a saved 64-hex backup factor key to authorize this device.'
+              : 'No TSS wallet exists for this account yet. Create your TSS wallet — your full private key is never generated.'
+          }}
+        </p>
       </div>
 
-      <p class="body-2 text_2--text mb-5">
-        {{
-          hasExistingTss
-            ? 'A TSS wallet already exists for this account. Enter a saved 64-hex backup factor key to authorize this device.'
-            : 'No TSS wallet exists for this account yet. Create your 3-cluster DKLS wallet — your full private key is never generated.'
-        }}
-      </p>
+      <v-divider />
+      <div class="pa-6 pa-sm-7">
+        <v-alert v-if="tssCreateError" id="home-create-tss-error" type="error" dense text class="caption mb-4">
+          {{ tssCreateError }}
+        </v-alert>
 
-      <v-row v-if="!hasExistingTss" dense class="mb-5">
-        <v-col cols="12" sm="4">
-          <div class="saral-step-pill h-100">
-            <div class="caption font-weight-bold text_1--text mb-1">1. Share 1 (Nodes)</div>
-            <div class="caption-2 text_3--text">Split across Foundation, Public &amp; Private clusters.</div>
-          </div>
-        </v-col>
-        <v-col cols="12" sm="4">
-          <div class="saral-step-pill h-100">
-            <div class="caption font-weight-bold text_1--text mb-1">2. Share 2 (Device)</div>
-            <div class="caption-2 text_3--text">Stored locally on this browser for fast signing.</div>
-          </div>
-        </v-col>
-        <v-col cols="12" sm="4">
-          <div class="saral-step-pill h-100">
-            <div class="caption font-weight-bold text_1--text mb-1">3. Backup Factor</div>
-            <div class="caption-2 text_3--text">Add a backup key in Settings for new-device recovery.</div>
-          </div>
-        </v-col>
-      </v-row>
-
-      <v-alert v-if="tssCreateError" id="home-create-tss-error" type="error" dense text class="caption mb-4">
-        {{ tssCreateError }}
-      </v-alert>
-
-      <div v-if="hasExistingTss">
-        <v-text-field
-          id="home-recover-factor-input"
-          v-model="factorInput"
-          :type="showFactorKey ? 'text' : 'password'"
-          dense
-          outlined
-          placeholder="64-hex factor private key"
-          :rules="[factorKeyRule]"
-          class="mb-4 caption saral-mono"
-        >
-          <template #append>
-            <v-icon small class="text_3--text" style="cursor: pointer" @click="showFactorKey = !showFactorKey">
-              {{ showFactorKey ? '$vuetify.icons.visibility_off' : '$vuetify.icons.visibility_on' }}
-            </v-icon>
-          </template>
-        </v-text-field>
+        <div v-if="hasExistingTss">
+          <div class="caption font-weight-medium text_2--text mb-2">Backup Factor Private Key</div>
+          <v-text-field
+            id="home-recover-factor-input"
+            v-model="factorInput"
+            :type="showFactorKey ? 'text' : 'password'"
+            dense
+            outlined
+            placeholder="64-hex factor private key"
+            :rules="[factorKeyRule]"
+            class="mb-4 caption saral-mono"
+          >
+            <template #append>
+              <v-icon small class="text_3--text" style="cursor: pointer" @click="showFactorKey = !showFactorKey">
+                {{ showFactorKey ? '$vuetify.icons.visibility_off' : '$vuetify.icons.visibility_on' }}
+              </v-icon>
+            </template>
+          </v-text-field>
+          <v-btn
+            id="home-recover-factor-btn"
+            large
+            color="torusBrand1"
+            class="white--text px-6"
+            :loading="recoveringTss"
+            :disabled="!isValidFactorInput"
+            @click="onRecoverTssWallet"
+          >
+            Recover with Factor Key
+          </v-btn>
+        </div>
         <v-btn
-          id="home-recover-factor-btn"
+          v-else
+          id="home-create-tss-wallet-btn"
           large
           color="torusBrand1"
           class="white--text px-6"
-          :loading="recoveringTss"
-          :disabled="!isValidFactorInput"
-          @click="onRecoverTssWallet"
+          :loading="creatingTss"
+          @click="onCreateTssWallet"
         >
-          Recover with Factor Key
+          Create TSS Wallet
         </v-btn>
       </div>
-      <v-btn
-        v-else
-        id="home-create-tss-wallet-btn"
-        large
-        color="torusBrand1"
-        class="white--text px-7"
-        :loading="creatingTss"
-        @click="onCreateTssWallet"
-      >
-        Create TSS Wallet
-      </v-btn>
     </v-card>
 
     <!-- Active wallet dashboard -->
@@ -115,15 +100,15 @@
             <strong>Backup recommended:</strong>
             Only 1 factor is registered. Add a backup factor key so you can recover this wallet on a new device.
           </span>
-          <v-btn small text color="warning" class="font-weight-bold ml-auto px-2" @click="goToSettings">Add Backup Factor →</v-btn>
+          <v-btn small text color="warning" class="font-weight-bold ml-auto px-2" @click="goToSettings">Add Backup Factor</v-btn>
         </div>
       </v-alert>
 
       <v-row>
         <v-col cols="12" md="7" lg="6">
-          <v-card class="saral-hero-card pa-6">
-            <div class="d-flex align-center mb-4">
-              <span class="caption font-weight-bold text-uppercase text_3--text" style="letter-spacing: 0.06em">
+          <v-card class="saral-hero-card">
+            <div class="d-flex align-center px-6 pt-5 pb-4">
+              <span class="saral-section-label">
                 {{ t('walletHome.totalValue') }}
               </span>
               <div class="ml-auto">
@@ -131,30 +116,31 @@
               </div>
             </div>
 
-            <div class="my-2">
+            <div class="px-6 py-4">
               <ComponentLoader v-if="!weiBalanceLoaded || !tokenDataLoaded" />
               <div v-else class="d-flex align-baseline flex-wrap">
                 <span class="saral-balance-amount text_1--text tabular-nums mr-2">
                   {{ nativeBalance }}
                 </span>
-                <span id="selected-currency" class="title font-weight-bold text_3--text">
+                <span id="selected-currency" class="title font-weight-semibold text_3--text">
                   {{ nativeSymbol }}
                 </span>
               </div>
             </div>
 
-            <div class="d-flex flex-wrap align-center mt-5" style="gap: 10px">
-              <v-btn large color="torusBrand1" class="white--text px-6 gtm-transfer-cta" @click="initiateTransfer">
-                <v-icon left small>$vuetify.icons.send</v-icon>
+            <v-divider />
+            <div class="d-flex flex-wrap align-center px-6 py-4 saral-hero-actions">
+              <v-btn color="torusBrand1" class="white--text px-5 gtm-transfer-cta" height="40" @click="initiateTransfer">
+                <v-icon left x-small>$vuetify.icons.send</v-icon>
                 {{ t('walletHome.transfer') }}
               </v-btn>
-              <div class="d-flex align-center px-3" style="border: 1px solid rgba(37, 99, 235, 0.35); border-radius: 10px; height: 44px">
+              <div class="saral-receive-btn d-flex align-center px-3">
                 <ExportQrCode :custom-address="tssState.tssAddress || selectedAddress">
-                  <v-icon x-small color="torusBrand1">$vuetify.icons.qr</v-icon>
+                  <v-icon x-small class="text_2--text">$vuetify.icons.qr</v-icon>
                 </ExportQrCode>
-                <span class="caption font-weight-bold ml-1" style="color: var(--v-torusBrand1-base)">Receive</span>
+                <span class="caption font-weight-bold text_1--text ml-1">Receive</span>
               </div>
-              <v-btn large text class="text_2--text ml-auto" :loading="refreshing" @click="refreshBalances">
+              <v-btn text class="text_2--text ml-auto px-3" height="40" :loading="refreshing" @click="refreshBalances">
                 <v-icon left x-small>$vuetify.icons.refresh</v-icon>
                 Refresh
               </v-btn>

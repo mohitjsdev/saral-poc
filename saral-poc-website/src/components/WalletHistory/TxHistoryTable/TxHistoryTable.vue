@@ -1,27 +1,43 @@
 <template>
   <div class="activity-table">
-    <v-data-iterator
-      :disable-pagination="$vuetify.breakpoint.xsOnly"
-      :items="filteredTransactions"
-      item-key="id"
-      :items-per-page.sync="itemsPerPage"
-      :page.sync="page"
-      hide-default-footer
-    >
-      <template #default="props">
-        <TransactionDetails v-for="transaction in props.items" :key="transaction.transaction_hash || transaction.id" :transaction="transaction" />
-      </template>
-    </v-data-iterator>
-
-    <div v-if="!$vuetify.breakpoint.xsOnly && pageCount > 1" class="text-center pt-6">
-      <v-pagination
-        v-model="page"
-        class="activity-pagination"
-        prev-icon="$vuetify.icons.page_prev"
-        next-icon="$vuetify.icons.page_next"
-        :length="pageCount"
-      ></v-pagination>
+    <div v-if="filteredTransactions.length === 0" class="py-12 text-center">
+      <div class="body-2 font-weight-medium text_2--text mb-1">No transactions recorded</div>
+      <div class="caption text_3--text">Transfers and deposits for this network will appear here.</div>
     </div>
+
+    <template v-else>
+      <div v-if="!$vuetify.breakpoint.xsOnly" class="saral-ledger-header">
+        <div>Date</div>
+        <div>Action</div>
+        <div>Counterparty</div>
+        <div class="text-right">Amount</div>
+        <div class="text-right">Status</div>
+      </div>
+
+      <v-data-iterator
+        :disable-pagination="$vuetify.breakpoint.xsOnly"
+        :items="filteredTransactions"
+        item-key="id"
+        :items-per-page.sync="itemsPerPage"
+        :page.sync="page"
+        hide-default-footer
+      >
+        <template #default="props">
+          <TransactionDetails v-for="transaction in props.items" :key="transaction.transaction_hash || transaction.id" :transaction="transaction" />
+        </template>
+      </v-data-iterator>
+
+      <div v-if="!$vuetify.breakpoint.xsOnly && pageCount > 1" class="text-center py-4 border-top">
+        <v-pagination
+          v-model="page"
+          class="activity-pagination"
+          prev-icon="$vuetify.icons.page_prev"
+          next-icon="$vuetify.icons.page_next"
+          :length="pageCount"
+          color="torusBrand1"
+        ></v-pagination>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -52,7 +68,7 @@ export default {
   data() {
     return {
       page: 1,
-      itemsPerPage: 8,
+      itemsPerPage: 10,
       expanded: [],
       pagination: {},
       defaultSort: 'date',
@@ -82,7 +98,6 @@ export default {
       const regExAction = new RegExp(selectedAction, 'i')
 
       return this.transactions.filter((item) => {
-        // GET Date Scope
         let isScoped = false
         if (this.selectedPeriod === ACTIVITY_PERIOD_ALL) {
           isScoped = true

@@ -1,11 +1,11 @@
 <template>
-  <v-container class="wallet-settings pt-6" :class="$vuetify.breakpoint.xsOnly ? 'px-3' : ''">
+  <v-container class="wallet-settings pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2' : ''">
     <div class="d-flex align-center flex-wrap mb-6">
       <div>
         <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletSettings.settings') }}
         </div>
-        <div class="caption text_3--text mt-1">Network, theme, and 3-cluster TSS factor management</div>
+        <div class="caption text_3--text mt-1">Network, display theme, and TSS factor management</div>
       </div>
       <div class="ml-auto mt-2 mt-sm-0">
         <QuickAddress />
@@ -14,30 +14,39 @@
 
     <v-row>
       <v-col cols="12" md="5">
-        <v-card class="pa-5 mb-5">
-          <div class="d-flex align-center mb-1">
-            <v-icon small class="mr-3 text_2--text">$vuetify.icons.globe</v-icon>
-            <div class="font-weight-bold title text_1--text">{{ t('walletSettings.network') }}</div>
+        <v-card class="mb-5">
+          <div class="d-flex align-center px-5 py-4">
+            <v-icon small class="mr-2 text_3--text">$vuetify.icons.globe</v-icon>
+            <div class="font-weight-semibold title text_1--text">{{ t('walletSettings.network') }}</div>
           </div>
-          <Network />
+          <v-divider />
+          <div class="px-1">
+            <Network />
+          </div>
         </v-card>
 
-        <v-card class="pa-5">
-          <div class="d-flex align-center mb-1">
-            <v-icon small class="mr-3 text_2--text">$vuetify.icons.server</v-icon>
-            <div class="font-weight-bold title text_1--text">{{ t('walletSettings.display') }}</div>
+        <v-card>
+          <div class="d-flex align-center px-5 py-4">
+            <v-icon small class="mr-2 text_3--text">$vuetify.icons.server</v-icon>
+            <div class="font-weight-semibold title text_1--text">{{ t('walletSettings.display') }}</div>
           </div>
-          <Display />
+          <v-divider />
+          <div class="px-1">
+            <Display />
+          </div>
         </v-card>
       </v-col>
 
       <v-col cols="12" md="7">
-        <v-card class="pa-5">
-          <div class="d-flex align-center mb-1">
-            <v-icon small class="mr-3 text_2--text">$vuetify.icons.wallet</v-icon>
-            <div class="font-weight-bold title text_1--text">TSS Threshold Wallet</div>
+        <v-card>
+          <div class="d-flex align-center px-5 py-4">
+            <v-icon small class="mr-2 text_3--text">$vuetify.icons.wallet</v-icon>
+            <div class="font-weight-semibold title text_1--text">TSS Threshold Wallet</div>
           </div>
-          <TssWalletSettings />
+          <v-divider />
+          <div class="px-2">
+            <TssWalletSettings />
+          </div>
         </v-card>
       </v-col>
     </v-row>

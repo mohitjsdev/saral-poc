@@ -1,4 +1,4 @@
-import { BSC_MAINNET, MATIC, MST_TESTNET, MST_TESTNET_TICKER } from './enums'
+import { MST_TESTNET, MST_TESTNET_TICKER } from './enums'
 
 /**
  * Config-driven block-explorer txlist API map for Activity history.
@@ -10,16 +10,6 @@ export const NETWORK_EXPLORER_API = {
     apiUrl: 'https://testnet.mstscan.com/api',
     ticker: MST_TESTNET_TICKER,
     network: MST_TESTNET,
-  },
-  [MATIC]: {
-    apiUrl: process.env.VUE_APP_MATIC_EXPLORER_API || '',
-    ticker: 'MATIC',
-    network: MATIC,
-  },
-  [BSC_MAINNET]: {
-    apiUrl: process.env.VUE_APP_BSC_EXPLORER_API || '',
-    ticker: 'BNB',
-    network: BSC_MAINNET,
   },
 }
 
