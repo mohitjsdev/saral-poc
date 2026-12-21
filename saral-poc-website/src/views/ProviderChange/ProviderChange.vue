@@ -6,7 +6,7 @@
     <template v-else>
       <v-layout py-6 class="elevation-1">
         <v-flex xs12 text-center>
-          <img class="home-link mr-1" alt="Saral Logo" width="70" :height="getLogo.isExternal ? 'inherit' : '17'" :src="getLogo.logo" />
+          <img class="home-link mr-1" alt="Saral Logo" width="auto" :height="getLogo.isExternal ? 'inherit' : '22'" :src="getLogo.logo" />
           <div class="display-1 text_2--text">{{ t('dappInfo.permission') }}</div>
         </v-flex>
       </v-layout>

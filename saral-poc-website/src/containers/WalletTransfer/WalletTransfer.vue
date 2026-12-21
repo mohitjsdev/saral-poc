@@ -1,45 +1,48 @@
 <template>
-  <v-container class="wallet-transfer pt-6" :class="$vuetify.breakpoint.xsOnly ? 'px-4 mobile-view' : ''">
-    <div class="d-flex align-center">
-      <div class="font-weight-bold text_2--text float-left page-title" :class="{ 'display-1': $vuetify.breakpoint.width > 390 }">
-        {{ t('walletTransfer.transferDetails') }}
+  <v-container class="wallet-transfer pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2 mobile-view' : ''">
+    <div class="d-flex align-center flex-wrap mb-6">
+      <div>
+        <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
+          {{ t('walletTransfer.transferDetails') }}
+        </div>
+        <div class="caption text_3--text mt-1">Send native funds securely</div>
       </div>
-      <div class="ml-auto">
+      <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
         <QuickAddress />
       </div>
     </div>
-    <v-layout wrap mx-n4 :class="[contractType === CONTRACT_TYPE_ERC721 && $vuetify.breakpoint.xsOnly ? 'mt-0' : 'mt-7']">
-      <v-flex
-        v-if="contractType !== CONTRACT_TYPE_ERC721 && $vuetify.breakpoint.smAndDown"
-        :class="[{ 'mb-4': $vuetify.breakpoint.smOnly }]"
-        px-4
-        xs12
-      >
-        <v-card class="elevation-1 pa-6">
-          <div class="d-flex">
-            <span class="body-2 text_1--text">{{ t('walletTransfer.accountBalance') }}</span>
+
+    <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" class="pa-6 pa-sm-7" style="max-width: 560px">
+      <div class="headline font-weight-bold text_1--text mb-2">No TSS Wallet Found</div>
+      <p class="body-2 text_2--text mb-5">Create or recover your TSS wallet first to view account balances and send transfers.</p>
+      <v-btn id="transfer-go-home-btn" color="torusBrand1" class="white--text px-6" @click="$router.push({ name: 'walletHome' }).catch(() => {})">
+        Go to Home
+      </v-btn>
+    </v-card>
+
+    <v-row v-else>
+      <v-col v-if="contractType !== CONTRACT_TYPE_ERC721 && $vuetify.breakpoint.smAndDown" cols="12" class="pb-2">
+        <v-card class="pa-5">
+          <div class="d-flex align-center">
+            <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
               <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
             </div>
           </div>
           <div class="d-flex mt-3">
-            <div>
-              <ComponentLoader v-if="!weiBalanceLoaded || !tokenDataLoaded" class="mt-2" />
-              <div v-else>
-                <span id="account-balance" class="display-2 text_2--text mr-1">{{ selectedItem && selectedItem.computedBalanceRounded }}</span>
-                <span class="caption text_2--text">{{ selectedItem && selectedItem.symbol }}</span>
-              </div>
+            <ComponentLoader v-if="!weiBalanceLoaded || !tokenDataLoaded" class="mt-2" />
+            <div v-else class="d-flex align-baseline">
+              <span id="account-balance" class="display-2 text_1--text tabular-nums mr-2">
+                {{ selectedItem && selectedItem.computedBalanceRounded }}
+              </span>
+              <span class="title text_3--text">{{ selectedItem && selectedItem.symbol }}</span>
             </div>
           </div>
         </v-card>
-      </v-flex>
-      <v-flex xs12 md6 :class="$vuetify.breakpoint.xsOnly ? '' : 'px-4'">
+      </v-col>
+      <v-col cols="12" md="7">
         <v-form ref="form" v-model="formValid" lazy-validation aria-autocomplete="off" autocomplete="off" @submit.prevent="sendCoin">
-          <v-card
-            :flat="$vuetify.breakpoint.xsOnly"
-            class="form-container"
-            :class="$vuetify.breakpoint.xsOnly ? 'mobile py-6 px-4' : 'elevation-1 pa-6'"
-          >
+          <v-card class="form-container pa-6" :class="$vuetify.breakpoint.xsOnly ? 'mobile pa-4' : ''">
             <v-layout wrap>
               <v-flex xs12>
                 <div class="body-2 mb-2">{{ t('walletTransfer.selectItem') }}</div>
@@ -217,10 +220,6 @@
                   v-if="contractType !== CONTRACT_TYPE_ERC721"
                   id="you-send"
                   ref="youSend"
-                  :hint="
-                    amount <= 0 ? '' : convertedAmount ? `~ ${convertedAmount} ${!!toggle_exclusive ? selectedItem.symbol : selectedCurrency}` : ''
-                  "
-                  persistent-hint
                   type="number"
                   outlined
                   required
@@ -229,12 +228,13 @@
                   :rules="[rules.required, lesserThan, moreThanZero]"
                   aria-label="Amount you send"
                   :error-messages="sendAmountError"
+                  class="tabular-nums"
                   @change="onChangeDisplayAmount"
                 >
                   <template #append>
-                    <v-btn id="coin-mode-btn" small class="send-mode active" disabled>
+                    <span id="coin-mode-btn" class="send-mode active">
                       {{ (selectedItem && selectedItem.symbol) || networkType.ticker }}
-                    </v-btn>
+                    </span>
                   </template>
                   <template #message="props">
                     {{ $refs.youSend && $refs.youSend.errorBucket.length === 0 ? props.message : t(props.message) }}
@@ -255,22 +255,26 @@
                 :network-host="networkType.host"
                 @onSelectSpeed="onSelectSpeed"
               />
-              <v-flex v-if="contractType === CONTRACT_TYPE_ERC721" xs12 mb-6 class="text-right">
-                <div class="text-subtitle-2">{{ t('walletTransfer.totalCost') }}</div>
-                <div class="headline text_2--text">{{ getEthAmount(gas, activeGasPrice) }} {{ networkType.ticker }}</div>
-              </v-flex>
-              <v-flex v-else xs12 mb-6 class="text-right">
-                <div class="text-subtitle-2">{{ t('walletTransfer.totalCost') }}</div>
-                <div class="headline text_2--text">{{ totalCost || 0 }} {{ totalCostSuffix || networkType.ticker }}</div>
-              </v-flex>
-              <v-flex xs12 mt-3 class="text-right">
+              <v-flex xs12 class="mt-2">
+                <v-divider class="mb-4" />
+                <div class="d-flex align-baseline justify-space-between mb-5">
+                  <span class="caption font-weight-medium text_2--text">{{ t('walletTransfer.totalCost') }}</span>
+                  <span class="headline text_1--text tabular-nums">
+                    {{
+                      contractType === CONTRACT_TYPE_ERC721
+                        ? `${getEthAmount(gas, activeGasPrice)} ${networkType.ticker}`
+                        : `${totalCost || 0} ${totalCostSuffix || networkType.ticker}`
+                    }}
+                  </span>
+                </div>
                 <v-btn
                   id="wallet-transfer-submit"
                   large
+                  block
                   depressed
                   color="torusBrand1"
                   :disabled="!formValid || speedSelected === '' || selectedVerifier === ''"
-                  class="px-8 white--text gmt-wallet-transfer"
+                  class="white--text gmt-wallet-transfer"
                   @click="onTransferClick"
                 >
                   {{ t('walletTransfer.transfer') }}
@@ -316,27 +320,42 @@
             </v-layout>
           </v-card>
         </v-form>
-      </v-flex>
-      <v-flex v-if="contractType !== CONTRACT_TYPE_ERC721 && !$vuetify.breakpoint.smAndDown" px-4 xs6>
-        <v-card class="elevation-1 pa-6">
-          <div class="d-flex">
-            <span class="body-2">{{ t('walletTransfer.accountBalance') }}</span>
+      </v-col>
+      <v-col v-if="contractType !== CONTRACT_TYPE_ERC721 && !$vuetify.breakpoint.smAndDown" cols="12" md="5">
+        <v-card class="pa-6">
+          <div class="d-flex align-center">
+            <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
               <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
             </div>
           </div>
-          <div class="d-flex mt-3">
-            <div>
-              <ComponentLoader v-if="!weiBalanceLoaded || !tokenDataLoaded" class="mt-2" />
-              <div v-else>
-                <span id="account-balance" class="display-2 text_2--text mr-1">{{ selectedItem && selectedItem.computedBalanceRounded }}</span>
-                <span class="caption text_2--text">{{ selectedItem && selectedItem.symbol }}</span>
-              </div>
+          <div class="d-flex mt-4 mb-5">
+            <ComponentLoader v-if="!weiBalanceLoaded || !tokenDataLoaded" class="mt-2" />
+            <div v-else class="d-flex align-baseline">
+              <span id="account-balance" class="display-2 text_1--text tabular-nums mr-2">
+                {{ selectedItem && selectedItem.computedBalanceRounded }}
+              </span>
+              <span class="title text_3--text">{{ selectedItem && selectedItem.symbol }}</span>
             </div>
           </div>
+          <v-divider class="mb-4" />
+          <div class="d-flex align-center justify-space-between caption mb-2">
+            <span class="text_3--text">Network</span>
+            <span class="font-weight-medium text_1--text">{{ networkType.networkName }}</span>
+          </div>
+          <div class="d-flex align-center justify-space-between caption mb-2">
+            <span class="text_3--text">Estimated Fee</span>
+            <span class="font-weight-medium text_1--text tabular-nums">
+              {{ getEthAmount(gas, activeGasPrice).toString() }} {{ networkType.ticker }}
+            </span>
+          </div>
+          <div class="d-flex align-center justify-space-between caption">
+            <span class="text_3--text">Signing Mode</span>
+            <span class="font-weight-medium text_1--text">Threshold (TSS)</span>
+          </div>
         </v-card>
-      </v-flex>
-    </v-layout>
+      </v-col>
+    </v-row>
     <v-dialog v-model="messageModalShow" max-width="375" persistent>
       <MessageModal
         :detail-text="messageModalDetails.replace(/\{time\}/gi, timeTaken)"
@@ -480,6 +499,7 @@ export default {
       'userInfo',
       'networkType',
       'wallet',
+      'tssState',
     ]),
     verifierOptions() {
       return getVerifierOptions().filter((verifier) => verifier.value === ETH)

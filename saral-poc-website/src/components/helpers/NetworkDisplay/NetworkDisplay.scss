@@ -1,9 +1,10 @@
 .network-chip {
-  height: 20px;
-  background: #ffe9b3;
-  color: #5c6c7f;
-  border-radius: 10px;
-  padding: 0 12px;
+  height: 24px;
+  background: var(--v-torusGray4-base);
+  border: 1px solid var(--v-torusGray2-base);
+  color: var(--v-text_2-base);
+  border-radius: 6px;
+  padding: 0 9px;
   justify-content: center;
   flex: none;
 
@@ -11,92 +12,50 @@
     max-width: 210px;
   }
 
-  .v-icon {
-    color: #5c6c7f;
-    height: 8px;
-    width: 8px;
-    margin-right: 8px;
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--v-text_3-base);
+    margin-right: 6px;
+    flex: 0 0 6px;
   }
 
   &__name {
-    font-size: 12px;
-    font-weight: bold;
+    font-size: 11px;
+    font-weight: 600;
     text-align: left;
+    letter-spacing: 0.01em;
+
     &--mobile {
       font-size: 10px;
     }
   }
 
-  &.theme--dark,
-  .v-icon {
-    color: #5c6c7f;
+  &.network-chip--mainnet,
+  &.network-chip--xdai {
+    .network-chip__dot {
+      background: var(--v-success-base);
+    }
   }
 
-  &.network-chip--mainnet {
-    background: #cde0ff;
-  }
-
-  &.network-chip--rinkeby {
-    background: #caf1fe;
-  }
-
-  &.network-chip--kovan {
-    background: #b7f7e9;
-  }
-
-  &.network-chip--ropsten {
-    background: #ffd9f8;
-  }
-
-  &.network-chip--goerli {
-    background: #ffe1d4;
+  &.network-chip--mst_testnet,
+  &.network-chip--bsc_testnet,
+  &.network-chip--localhost {
+    .network-chip__dot {
+      background: var(--v-warning-base);
+    }
   }
 
   &.network-chip--rpc {
-    background: #c8f8c1;
-  }
-
-  &.network-chip--matic {
-    background: #efe2ff;
-  }
-
-  &.network-chip--mumbai {
-    background: #efe2ff;
-  }
-
-  &.network-chip--bsc_mainnet {
-    background: #f0b90b;
-  }
-
-  &.network-chip--bsc_testnet {
-    background: #f0b90b;
-  }
-
-  &.network-chip--xdai {
-    background: #62a7a5;
-    .v-icon {
-      color: white;
+    .network-chip__dot {
+      background: var(--v-torusBrand1-base);
     }
-    color: white;
-  }
-
-  &.network-chip--mst_testnet {
-    background: #d4f3d1;
   }
 
   &.is-plain {
-    background: none;
-    margin: 0 -10px;
-    .network-chip__name {
-      font-size: 12px;
-      font-weight: normal;
-      text-align: left;
-    }
-    &.theme--dark {
-      color: #d3d5e2;
-      .v-icon {
-        color: #d3d5e2;
-      }
-    }
+    background: transparent;
+    border: 0;
+    padding: 0;
   }
 }

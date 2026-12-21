@@ -1,19 +1,18 @@
 .wallet-activity {
   .filter-selector {
     cursor: pointer;
-    border-radius: 10px;
-    height: 38px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: #ffffff;
+    border-radius: 8px;
+    height: 36px;
+    border: 1px solid var(--v-torusGray1-base);
+    background: var(--v-surface-base, #ffffff);
     transition: border-color 0.15s ease;
 
     &:hover {
-      border-color: rgba(37, 99, 235, 0.5);
+      border-color: var(--v-torusBrand1-base);
     }
+  }
 
-    &.theme--dark {
-      background: #121a2f;
-      border-color: rgba(148, 163, 184, 0.18);
-    }
+  .saral-ledger-card {
+    overflow: hidden;
   }
 }

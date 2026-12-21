@@ -147,16 +147,6 @@ export const createNetwork = (host, networkName, chainId, blockExplorer, ticker,
 export const SUPPORTED_NETWORK_TYPES = {
   [MAINNET]: createNetwork(MAINNET, MAINNET_DISPLAY_NAME, MAINNET_CODE, getInfuraBlockExplorerUrl(MAINNET), 'ETH', 'Ethereum', 'eth.svg'),
   [LOCALHOST]: createNetwork(LOCALHOST, LOCALHOST_DISPLAY_NAME, LOCALHOST_CODE, '', 'ETH', 'Ethereum', 'eth.svg'),
-  [MATIC]: createNetwork(MATIC, MATIC_DISPLAY_NAME, MATIC_CODE, MATIC_BLOCK_EXPLORER, MATIC_TICKER, 'Matic Network Token', 'matic-network-logo.svg'),
-  [BSC_MAINNET]: createNetwork(
-    BSC_MAINNET,
-    BSC_MAINNET_DISPLAY_NAME,
-    BSC_MAINNET_CODE,
-    BSC_MAINNET_BLOCK_EXPLORER,
-    BSC_TICKER,
-    'Binance Coin',
-    'bnb.png'
-  ),
   [MST_TESTNET]: createNetwork(
     MST_TESTNET,
     MST_TESTNET_DISPLAY_NAME,

@@ -1,5 +1,5 @@
 <template>
-  <div class="quick-address d-flex align-center">
+  <div v-if="selectedAddress" class="quick-address d-flex align-center">
     <div class="ml-auto">
       <ShowToolTip :address="selectedAddress">
         <v-btn small class="address-btn" aria-label="Copy Address">

@@ -1,218 +1,113 @@
 <template>
-  <v-card color="elevation-1 activity mb-4 pa-5" :ripple="false" @click="showDetails = !showDetails">
-    <v-layout wrap mx-n4>
-      <v-flex
-        px-4
-        :class="$vuetify.breakpoint.xsOnly ? 'order-2 pt-2' : 'order-0'"
-        :style="{ marginLeft: $vuetify.breakpoint.xsOnly ? '48px' : '0', maxWidth: $vuetify.breakpoint.xsOnly ? '150px' : '105px' }"
-      >
-        <div class="caption text_1--text" :class="{ 'font-weight-medium': !$vuetify.breakpoint.xsOnly }">{{ transaction.dateFormatted }}</div>
-        <div class="info text_2--text font-weight-light">{{ transaction.timeFormatted }}</div>
-      </v-flex>
-      <v-divider v-if="!$vuetify.breakpoint.xsOnly" vertical class="mx-4"></v-divider>
-      <v-flex :class="$vuetify.breakpoint.xsOnly ? 'xs8 order-0 pr-4 pl-3' : 'xs5 order-1 pl-0 pr-4'">
-        <div
-          class="icon-holder float-left"
-          :class="{
-            circle:
-              [TOKEN_METHOD_APPROVE, DEPLOY_CONTRACT_ACTION_KEY, CONTRACT_INTERACTION_KEY].includes(transaction.transaction_category) ||
-              !(
-                (transaction.type === CONTRACT_TYPE_ERC20 && transaction.actionIcon !== 'n/a') ||
-                transaction.action === ACTIVITY_ACTION_TOPUP ||
-                (transaction.type === CONTRACT_TYPE_ERC721 && transaction.actionIcon !== 'n/a') ||
-                transaction.type === CONTRACT_TYPE_ETH
-              ),
-          }"
-        >
-          <v-icon
-            v-if="[TOKEN_METHOD_APPROVE, DEPLOY_CONTRACT_ACTION_KEY, CONTRACT_INTERACTION_KEY].includes(transaction.transaction_category)"
-            class="float-left"
-            size="24"
-            color="torusBrand1"
+  <div class="saral-ledger-row" :class="{ 'is-expanded': showDetails }">
+    <div class="saral-ledger-row__main" @click="showDetails = !showDetails">
+      <div class="col-date">
+        <div class="caption font-weight-medium text_1--text tabular-nums">{{ transaction.dateFormatted }}</div>
+        <div class="caption-2 text_3--text tabular-nums">{{ transaction.timeFormatted }}</div>
+      </div>
+
+      <div class="col-action d-flex align-center">
+        <span class="saral-dir-icon mr-2" :class="transaction.action === ACTIVITY_ACTION_SEND ? 'is-send' : 'is-receive'" aria-hidden="true">
+          <svg
+            v-if="transaction.action === ACTIVITY_ACTION_SEND"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
           >
-            {{ transaction.actionIcon }}
-          </v-icon>
-          <img
-            v-else-if="transaction.type === CONTRACT_TYPE_ERC20 && transaction.actionIcon !== 'n/a'"
-            :src="`${logosUrl}/${transaction.actionIcon}`"
-            :alt="`${transaction.type_name} Icon`"
-            class="mr-2 ml-2"
-            width="36"
-            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
-          />
-          <v-icon v-else-if="transaction.type === CONTRACT_TYPE_ERC20" class="float-left" size="24" color="torusBrand1">$vuetify.icons.token</v-icon>
-          <img
-            v-else-if="transaction.action === ACTIVITY_ACTION_TOPUP"
-            :src="require(`../../../assets/images/${transaction.actionIcon}`)"
-            :alt="`${transaction.type_name} Icon`"
-            class="mr-2 ml-2"
-            width="36"
-          />
-          <img
-            v-else-if="transaction.type === CONTRACT_TYPE_ERC721 && transaction.actionIcon !== 'n/a'"
-            :src="transaction.actionIcon"
-            class="mr-3 ml-1"
-            height="36"
-            large
-            :alt="`${transaction.type_name} Icon`"
-            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
-          />
-          <v-icon v-else-if="transaction.type === CONTRACT_TYPE_ERC721" class="float-left" size="24" color="torusBrand1">
-            $vuetify.icons.collectibles
-          </v-icon>
-          <img
-            v-else-if="transaction.type === CONTRACT_TYPE_ETH"
-            :src="`${logosUrl}/${transaction.actionIcon}`"
-            height="36"
-            large
-            :alt="`${transaction.type_name} Icon`"
-            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
-            :style="{ marginRight: '16px', marginLeft: '13px' }"
-          />
-          <v-icon v-else class="float-left" size="24" color="torusBrand1">{{ transaction.actionIcon }}</v-icon>
-        </div>
-        <div class="caption text_1--text d-flex" :class="{ 'font-weight-medium': !$vuetify.breakpoint.xsOnly }">
-          <span>{{ transaction.actionText }}</span>
-          <v-chip
-            v-if="transaction.isEtherscan && !$vuetify.breakpoint.xsOnly"
-            class="etherscan-chip ml-2"
-            :class="{ isDark: $vuetify.theme.isDark }"
-            x-small
-          >
-            {{ $vuetify.breakpoint.smAndDown ? t('walletActivity.external') : t('walletActivity.externalTransaction') }}
-          </v-chip>
-        </div>
-        <div class="info text_2--text font-weight-light">
-          <span>
+            <line x1="7" y1="17" x2="17" y2="7" />
+            <polyline points="7 7 17 7 17 17" />
+          </svg>
+          <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="17" y1="7" x2="7" y2="17" />
+            <polyline points="17 17 7 17 7 7" />
+          </svg>
+        </span>
+        <div>
+          <div class="caption font-weight-semibold text_1--text d-flex align-center flex-wrap">
+            <span>{{ transaction.actionText }}</span>
+            <span v-if="transaction.isEtherscan" class="saral-ext-tag ml-2">External</span>
+          </div>
+          <div v-if="$vuetify.breakpoint.xsOnly" class="caption-2 text_3--text saral-mono">
             {{
               transaction.action === ACTIVITY_ACTION_SEND
                 ? `${t('walletActivity.to')} ${transaction.slicedTo}`
                 : `${t('walletActivity.from')} ${transaction.slicedFrom}`
             }}
-          </span>
-          <v-chip
-            v-if="transaction.isEtherscan && $vuetify.breakpoint.xsOnly"
-            class="etherscan-chip ml-1"
-            :class="{ isDark: $vuetify.theme.isDark }"
-            x-small
-          >
-            External
-          </v-chip>
+          </div>
         </div>
-      </v-flex>
-      <v-flex class="text-right" :class="$vuetify.breakpoint.xsOnly ? 'xs4 order-1' : 'xs2 order-2'" px-4>
-        <div class="caption text_1--text font-weight-medium">
-          <span v-if="transaction.type !== CONTRACT_TYPE_ERC721 && transaction.action === ACTIVITY_ACTION_SEND" class="error--text">-</span>
+      </div>
+
+      <div v-if="!$vuetify.breakpoint.xsOnly" class="col-peer caption text_2--text saral-mono">
+        {{ transaction.action === ACTIVITY_ACTION_SEND ? transaction.slicedTo : transaction.slicedFrom }}
+      </div>
+
+      <div class="col-amount text-right">
+        <div class="caption font-weight-semibold text_1--text tabular-nums">
+          <span v-if="transaction.type !== CONTRACT_TYPE_ERC721 && transaction.action === ACTIVITY_ACTION_SEND">-</span>
           {{ transaction.totalAmountString }}
         </div>
-        <div class="info text_2--text font-weight-light">{{ transaction.currencyAmountString }}</div>
-      </v-flex>
-      <v-flex :class="$vuetify.breakpoint.xsOnly ? 'xs6 ml-auto text-right mt-3 order-3' : 'xs2 ml-auto text-right order-4'" px-4>
-        <v-chip class="status-chip black--text" :color="getChipColor(transaction.statusText)" small>
+      </div>
+
+      <div class="col-status text-right">
+        <span class="saral-status-pill" :class="statusClass">
+          <span class="saral-status-pill__dot" />
           {{ t(transaction.statusText) }}
-        </v-chip>
-      </v-flex>
-    </v-layout>
-    <v-divider v-if="showDetails" class="mt-2"></v-divider>
-    <v-layout v-if="showDetails" wrap>
-      <v-flex xs12 class="activity-details" :class="{ isMobile: $vuetify.breakpoint.xsOnly }">
-        <v-list class="mx-n4 caption">
-          <v-list-item>
-            <v-list-item-content class="details-label text_1--text">
-              <div class="d-flex">
-                <span>{{ t('walletActivity.startedAt') }}</span>
-                <span class="ml-auto">:</span>
-              </div>
-            </v-list-item-content>
-            <v-list-item-content class="details-value text_2--text">
-              <span>{{ transaction.timeFormatted }} - {{ transaction.dateFormatted }}</span>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item>
-            <v-list-item-content class="details-label text_1--text">
-              <div class="d-flex">
-                <span>{{ transaction.action === ACTIVITY_ACTION_SEND ? t('walletActivity.sendTo') : t('walletActivity.receiveFrom') }}</span>
-                <span class="ml-auto">:</span>
-              </div>
-            </v-list-item-content>
-            <v-list-item-content class="details-value text_2--text">
-              <span>{{ transaction.action === ACTIVITY_ACTION_SEND ? transaction.to : transaction.from }}</span>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item v-if="transaction.type !== CONTRACT_TYPE_ERC721">
-            <v-list-item-content class="details-label text_1--text">
-              <div class="d-flex">
-                <span>{{ t('walletActivity.rate') }}</span>
-                <span class="ml-auto">:</span>
-              </div>
-            </v-list-item-content>
-            <v-list-item-content class="details-value text_2--text">
-              <span>
-                {{
-                  transaction.isEtherscan || !transaction.ethRate
-                    ? t('walletActivity.unavailable')
-                    : `${transaction.ethRate} ${transaction.currencyUsed}`
-                }}
-              </span>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item v-if="transaction.type !== CONTRACT_TYPE_ERC721">
-            <v-list-item-content class="details-label text_1--text">
-              <div class="d-flex">
-                <span>{{ t('walletActivity.amount') }}</span>
-                <span class="ml-auto">:</span>
-              </div>
-            </v-list-item-content>
-            <v-list-item-content class="details-value text_2--text amount-text">
-              {{ transaction.totalAmountString }} {{ transaction.currencyAmountString ? `/${transaction.currencyAmountString}` : '' }}
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item>
-            <v-list-item-content class="details-label text_1--text">
-              <div class="d-flex">
-                <span>{{ t('walletActivity.network') }}</span>
-                <span class="ml-auto">:</span>
-              </div>
-            </v-list-item-content>
-            <v-list-item-content class="details-value text_2--text">
-              <NetworkDisplay :minimal="true" :network="transaction.networkType" :store-network-type="networkType"></NetworkDisplay>
-            </v-list-item-content>
-          </v-list-item>
-          <div v-if="transaction.etherscanLink" class="text-right mr-4" :class="$vuetify.breakpoint.xsOnly ? 'mt-4' : ''">
-            <v-btn
-              class="torus-btn1 px-5"
-              :class="$store.state.whiteLabel.isActive ? 'white--text' : 'torusBrand1--text'"
-              :color="$store.state.whiteLabel.isActive ? 'torusBrand1' : ''"
-              :href="transaction.etherscanLink"
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {{ t('walletActivity.viewOnEtherscan') }}
-            </v-btn>
+        </span>
+      </div>
+    </div>
+
+    <div v-if="showDetails" class="saral-ledger-row__details">
+      <div class="saral-detail-grid caption">
+        <div class="saral-detail-label">{{ t('walletActivity.startedAt') }}</div>
+        <div class="saral-detail-value text_1--text tabular-nums">{{ transaction.timeFormatted }} · {{ transaction.dateFormatted }}</div>
+
+        <div class="saral-detail-label">
+          {{ transaction.action === ACTIVITY_ACTION_SEND ? t('walletActivity.sendTo') : t('walletActivity.receiveFrom') }}
+        </div>
+        <div class="saral-detail-value text_1--text saral-mono" style="word-break: break-all">
+          {{ transaction.action === ACTIVITY_ACTION_SEND ? transaction.to : transaction.from }}
+        </div>
+
+        <template v-if="transaction.type !== CONTRACT_TYPE_ERC721">
+          <div class="saral-detail-label">{{ t('walletActivity.amount') }}</div>
+          <div class="saral-detail-value text_1--text tabular-nums">{{ transaction.totalAmountString }}</div>
+        </template>
+
+        <div class="saral-detail-label">{{ t('walletActivity.network') }}</div>
+        <div class="saral-detail-value">
+          <NetworkDisplay :minimal="true" :network="transaction.networkType" :store-network-type="networkType"></NetworkDisplay>
+        </div>
+
+        <template v-if="transaction.transaction_hash">
+          <div class="saral-detail-label">Tx Hash</div>
+          <div class="saral-detail-value text_2--text saral-mono" style="word-break: break-all">
+            {{ transaction.transaction_hash }}
           </div>
-        </v-list>
-      </v-flex>
-    </v-layout>
-  </v-card>
+        </template>
+      </div>
+
+      <div v-if="transaction.etherscanLink" class="d-flex justify-end mt-3">
+        <v-btn small outlined class="torus-btn1 px-4" :href="transaction.etherscanLink" target="_blank" rel="noreferrer noopener">
+          {{ t('walletActivity.viewOnEtherscan') }}
+        </v-btn>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
 
-import config from '../../../config'
 import {
   ACTIVITY_ACTION_RECEIVE,
   ACTIVITY_ACTION_SEND,
-  ACTIVITY_ACTION_TOPUP,
   ACTIVITY_STATUS_PENDING,
   ACTIVITY_STATUS_SUCCESSFUL,
   ACTIVITY_STATUS_UNSUCCESSFUL,
-  CONTRACT_INTERACTION_KEY,
-  CONTRACT_TYPE_ERC20,
   CONTRACT_TYPE_ERC721,
-  CONTRACT_TYPE_ETH,
-  DEPLOY_CONTRACT_ACTION_KEY,
-  TOKEN_METHOD_APPROVE,
 } from '../../../utils/enums'
 import NetworkDisplay from '../../helpers/NetworkDisplay'
 
@@ -236,22 +131,15 @@ export default {
       ACTIVITY_STATUS_SUCCESSFUL,
       ACTIVITY_STATUS_UNSUCCESSFUL,
       ACTIVITY_STATUS_PENDING,
-      ACTIVITY_ACTION_TOPUP,
-      CONTRACT_TYPE_ETH,
-      CONTRACT_TYPE_ERC20,
       CONTRACT_TYPE_ERC721,
-      TOKEN_METHOD_APPROVE,
-      DEPLOY_CONTRACT_ACTION_KEY,
-      CONTRACT_INTERACTION_KEY,
-      logosUrl: config.logosUrl,
     }
   },
-  computed: mapState(['networkType']),
-  methods: {
-    getChipColor(status) {
-      if (status === ACTIVITY_STATUS_SUCCESSFUL) return '#9BE8C7'
-      if (status === ACTIVITY_STATUS_UNSUCCESSFUL) return '#FEA29F'
-      return '#E0E0E0'
+  computed: {
+    ...mapState(['networkType']),
+    statusClass() {
+      if (this.transaction.statusText === ACTIVITY_STATUS_SUCCESSFUL) return 'is-success'
+      if (this.transaction.statusText === ACTIVITY_STATUS_UNSUCCESSFUL) return 'is-error'
+      return 'is-pending'
     },
   },
 }
