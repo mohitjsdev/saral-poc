@@ -3,10 +3,10 @@
     <div class="d-flex align-center flex-wrap mb-6">
       <div>
         <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
-          {{ tssState.initialized ? t('walletHome.walletHome') : 'Welcome to Saral' }}
+          {{ tssState.initialized ? t('walletHome.walletHome') : t('walletHome.welcomeTitle') }}
         </div>
         <div class="caption text_3--text mt-1">
-          {{ tssState.initialized ? 'Threshold wallet overview' : 'Initialize or recover your TSS wallet' }}
+          {{ tssState.initialized ? t('walletHome.overviewSubtitle') : t('walletHome.onboardingSubtitle') }}
         </div>
       </div>
       <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
@@ -25,7 +25,7 @@
           </div>
           <div>
             <h2 class="headline font-weight-bold text_1--text mb-1">
-              {{ hasExistingTss ? 'Recover Existing TSS Wallet' : 'Create Your TSS Wallet' }}
+              {{ hasExistingTss ? t('walletHome.recoverTssTitle') : t('walletHome.createTssTitle') }}
             </h2>
             <span v-if="userInfo.verifierId" class="saral-account-tag saral-mono">
               {{ userInfo.verifierId }}
@@ -34,11 +34,7 @@
         </div>
 
         <p class="body-2 text_2--text mb-0">
-          {{
-            hasExistingTss
-              ? 'A TSS wallet already exists for this account. Enter a saved 64-hex backup factor key to authorize this device.'
-              : 'No TSS wallet exists for this account yet. Create your TSS wallet — your full private key is never generated.'
-          }}
+          {{ hasExistingTss ? t('walletHome.recoverTssDesc') : t('walletHome.createTssDesc') }}
         </p>
       </div>
 
@@ -49,14 +45,14 @@
         </v-alert>
 
         <div v-if="hasExistingTss">
-          <div class="caption font-weight-medium text_2--text mb-2">Backup Factor Private Key</div>
+          <div class="caption font-weight-medium text_2--text mb-2">{{ t('walletHome.backupFactorLabel') }}</div>
           <v-text-field
             id="home-recover-factor-input"
             v-model="factorInput"
             :type="showFactorKey ? 'text' : 'password'"
             dense
             outlined
-            placeholder="64-hex factor private key"
+            :placeholder="t('walletHome.backupFactorPlaceholder')"
             :rules="[factorKeyRule]"
             class="mb-4 caption saral-mono"
           >
@@ -75,7 +71,7 @@
             :disabled="!isValidFactorInput"
             @click="onRecoverTssWallet"
           >
-            Recover with Factor Key
+            {{ t('walletHome.recoverWithFactor') }}
           </v-btn>
         </div>
         <v-btn
@@ -87,7 +83,7 @@
           :loading="creatingTss"
           @click="onCreateTssWallet"
         >
-          Create TSS Wallet
+          {{ t('walletHome.createTssButton') }}
         </v-btn>
       </div>
     </v-card>
@@ -97,10 +93,10 @@
       <v-alert v-if="tssState.factors.length < 2" type="warning" dense text border="left" class="mb-5 body-2" icon="$vuetify.icons.info">
         <div class="d-flex align-center flex-wrap">
           <span class="mr-3">
-            <strong>Backup recommended:</strong>
-            Only 1 factor is registered. Add a backup factor key so you can recover this wallet on a new device.
+            <strong>{{ t('walletHome.backupRecommended') }}</strong>
+            {{ t('walletHome.backupRecommendedDesc') }}
           </span>
-          <v-btn small text color="warning" class="font-weight-bold ml-auto px-2" @click="goToSettings">Add Backup Factor</v-btn>
+          <v-btn small text color="warning" class="font-weight-bold ml-auto px-2" @click="goToSettings">{{ t('walletHome.addBackupFactor') }}</v-btn>
         </div>
       </v-alert>
 
@@ -134,15 +130,19 @@
                 <v-icon left x-small>$vuetify.icons.send</v-icon>
                 {{ t('walletHome.transfer') }}
               </v-btn>
-              <div class="saral-receive-btn d-flex align-center px-3">
-                <ExportQrCode :custom-address="tssState.tssAddress || selectedAddress">
+              <div
+                class="saral-receive-btn d-flex align-center px-3"
+                style="cursor: pointer"
+                @click="$refs.receiveQr && ($refs.receiveQr.qrDialoag = true)"
+              >
+                <ExportQrCode ref="receiveQr" :custom-address="tssState.tssAddress || selectedAddress">
                   <v-icon x-small class="text_2--text">$vuetify.icons.qr</v-icon>
                 </ExportQrCode>
-                <span class="caption font-weight-bold text_1--text ml-1">Receive</span>
+                <span class="caption font-weight-bold text_1--text ml-1">{{ t('walletHome.receive') }}</span>
               </div>
               <v-btn text class="text_2--text ml-auto px-3" height="40" :loading="refreshing" @click="refreshBalances">
                 <v-icon left x-small>$vuetify.icons.refresh</v-icon>
-                Refresh
+                {{ t('walletHome.refresh') }}
               </v-btn>
             </div>
           </v-card>
@@ -172,6 +172,8 @@ export default {
       factorInput: '',
       showFactorKey: false,
       tssCreateError: '',
+      balancePollTimer: null,
+      pollInFlight: false,
     }
   },
   computed: {
@@ -207,9 +209,45 @@ export default {
         this.hasExistingTss = true
       }
     }
+    this.startBalancePolling()
+    document.addEventListener('visibilitychange', this.onVisibilityChange)
+  },
+  beforeDestroy() {
+    this.stopBalancePolling()
+    document.removeEventListener('visibilitychange', this.onVisibilityChange)
   },
   methods: {
     ...mapActions(['forceFetchTokens', 'createTssLogin', 'recoverTssLogin', 'checkPendingTssSetup']),
+    startBalancePolling() {
+      this.stopBalancePolling()
+      this.balancePollTimer = setInterval(() => {
+        if (this.tssState.initialized && !document.hidden) {
+          this.silentRefreshBalances()
+        }
+      }, 15000)
+    },
+    stopBalancePolling() {
+      if (this.balancePollTimer) {
+        clearInterval(this.balancePollTimer)
+        this.balancePollTimer = null
+      }
+    },
+    onVisibilityChange() {
+      if (!document.hidden && this.tssState.initialized) {
+        this.silentRefreshBalances()
+      }
+    },
+    async silentRefreshBalances() {
+      if (this.pollInFlight || this.refreshing) return
+      this.pollInFlight = true
+      try {
+        await this.forceFetchTokens()
+      } catch {
+        // Ignore transient RPC polling errors; next tick will retry
+      } finally {
+        this.pollInFlight = false
+      }
+    },
     factorKeyRule(value) {
       if (!value) return true
       const cleaned = value.trim().replace(/^0x/i, '')

@@ -325,7 +325,15 @@ export default {
         this.successMsg = `Added TSS factor #${result.tssIndex} (RSS nonce ${result.status.tssNonce})`
       } catch (error) {
         log.error('addFactor error:', error)
-        this.errorMsg = error.message || 'Failed to add TSS factor'
+        if (error && typeof error.text === 'function') {
+          const body = await error
+            .clone()
+            .text()
+            .catch(() => '')
+          this.errorMsg = body || `HTTP ${error.status || 500} ${error.statusText || 'Failed to add TSS factor'}`
+        } else {
+          this.errorMsg = (error && error.message) || 'Failed to add TSS factor'
+        }
       } finally {
         this.busy = false
       }

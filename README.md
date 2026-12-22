@@ -1,16 +1,44 @@
 # Saral-poc
 
-Saral-poc is a local **TSS-Only** Ethereum wallet stack (**3-Cluster `Share 1 = F + P + R`**) built around [saral-poc-website](./saral-poc-website). Normal raw-key wallet accounts are completely removed: login only derives the metadata encryption key, and users explicitly click **Create TSS Wallet** in the UI to initialize their threshold wallet.
+Saral-poc is a **TSS-Only** Ethereum wallet stack (**3-Cluster `Share 1 = F + P + R`**) built around [saral-poc-website](./saral-poc-website), with a standalone [metadata-server](./metadata-server), [tss-nodes](./tss-nodes), and [saral-node](./saral-node) Go DKG clusters.
 
-Guides included in the repo: [Guide-With-Scripts.pdf](./Guide-With-Scripts.pdf) · [Guide-Without-Scripts.pdf](./Guide-Without-Scripts.pdf)
+Normal raw-key wallet accounts are removed: login only derives the metadata encryption key, and users explicitly click **Create TSS Wallet** in the UI to initialize their threshold wallet.
+
+Guides included in the repo: [Guide-With-Scripts.pdf](./pdf/Guide-With-Scripts.pdf) · [Guide-Without-Scripts.pdf](./pdf/Guide-Without-Scripts.pdf)
+
+## Repository Structure
+
+```text
+Saral-poc/
+├── saral-poc-website/    # Vue 2 TSS-only wallet frontend UI
+├── metadata-server/      # Standalone PostgreSQL-backed tKey metadata service
+├── tss-nodes/            # 15 TSS nodes (3 clusters × 5, LevelDB store, DKLS23)
+├── saral-node/           # 15 Go DKG nodes (3 clusters × 5) + Solidity NodeList contracts
+├── tkey/                 # @tkey/tss threshold key SDK
+├── deploy/               # Example Nginx TLS reverse-proxy config
+├── scripts/              # Local stack setup, start, status, reset, and E2E test scripts
+└── pdf/                  # Setup guides
+```
 
 ## Wallet Flow (TSS-Only)
 
-- **Login & Postbox Key.** Local Dev Login (`verifier = test`, `token = blublu`) derives the `:tkey` metadata encryption key on the **Foundation** Go cluster (`3-of-5`) without creating any wallet account.
-- **Create / Recover TSS Wallet.** After login, new users click **Create TSS Wallet** in the UI (or existing users on a new browser enter their Backup Factor Key) to create or unlock their TSS account backed by **Foundation + Public + Private** clusters (`15` Go nodes + `15` TSS nodes, `3-of-5` each) plus Device Factor Share (`Share 2`). tKey imports `@tkey/tss` directly and stores factor-encrypted metadata in **PostgreSQL** with secp256k1 signature auth; TSS nodes persist shares in **LevelDB**. [Wallet setup](./saral-poc-website/src/handlers/Tkey/LocalTssClient.js#L358) · [Signing](./tkey/packages/tss/src/signer.ts)
-- **Broadcast.** The browser + `9` selected TSS nodes run **10-party DKLS23** signing without assembling the full private key, and the transaction controller submits the signed transaction to Ganache. [Transaction controller](./saral-poc-website/src/controllers/TransactionController.js#L461)
+- **Login & Postbox Key:** OAuth (Google / Auth0 Email OTP) derives the `:tkey` metadata encryption key on the **Foundation** Go cluster (`3-of-5`) without creating any raw-key wallet account. *(Local dev bypass can be toggled via `VUE_APP_BYPASS_OAUTH` in `.env.development.local`.)*
+- **Create / Recover TSS Wallet:** After login, new users click **Create TSS Wallet** in the UI (or existing users on a new browser enter their Backup Factor Key) to create or unlock their TSS account backed by **Foundation + Public + Private** clusters (`15` Go nodes + `15` TSS nodes, `3-of-5` each) plus Device Factor Share (`Share 2`). tKey imports `@tkey/tss` directly and stores factor-encrypted metadata in **PostgreSQL** with secp256k1 signature auth; TSS nodes persist shares in **LevelDB**. [Wallet setup](./saral-poc-website/src/handlers/Tkey/LocalTssClient.js#L358) · [Signing](./tkey/packages/tss/src/signer.ts)
+- **Broadcast:** The browser + `9` selected TSS nodes run **10-party DKLS23** signing without assembling the full private key, and the transaction controller submits the signed transaction to the configured EVM RPC (Ganache locally). [Transaction controller](./saral-poc-website/src/controllers/TransactionController.js#L461)
 
-## Prerequisites & First-Time Setup
+## Environment Files (`saral-poc-website/`)
+
+Vue CLI automatically loads `.env` files based on the mode:
+
+| Mode | Load order (last wins) | Purpose |
+|---|---|---|
+| Local dev (`npm run serve` / `local-up.sh`) | `.env.development` → `.env.development.local` | Local cluster URLs (`127.0.0.1:3001`), Google OAuth, Auth0 Email OTP, bypass toggle |
+| Production build (`npm run build`) | `.env.production` → `.env.production.local` | Production domain, `VUE_APP_LOCAL_CLUSTER=false`, `VUE_APP_BYPASS_OAUTH=false`, real OAuth/Auth0 IDs, RPC/Infura key |
+| Reference template | `.env.production.example` | Never auto-loaded; copy values when preparing `.env.production` |
+
+> **Real Email OTP:** Configure Auth0 Passwordless (Email OTP + your SMTP provider) and set `VUE_APP_LOGIN_DOMAIN` and `VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID`, with matching verifier registered on the Go DKG nodes.
+
+## Prerequisites & Local Setup
 
 Requires **Docker / Docker Compose v2**, **PostgreSQL (`127.0.0.1:5432`, DB `saral-poc`)**, and **Node.js `26`** (recommended via `nvm`; `>=24.22.0`).
 
@@ -40,7 +68,7 @@ nvm use 26
 ./scripts/local-status.sh
 ```
 
-Open **`http://127.0.0.1:3001`**, click **Local Dev Login (Bypass OAuth)**, then click **Create TSS Wallet** to initialize your threshold wallet and test transfers on Ganache.
+Open **`http://127.0.0.1:3001`** to sign in and initialize your TSS wallet.
 
 ## Useful Commands (Logs, Tests, Stop, Fresh Reset)
 
@@ -69,12 +97,26 @@ PGPASSWORD=saral_secret psql -h 127.0.0.1 -p 5432 -U saral -d saral-poc -c "TRUN
 
 The default Compose project is `torus-saral-poc`. [Local script configuration](./scripts/local-common.sh#L11)
 
+## Production Deployment Summary
+
+1. **Frontend (`saral-poc-website/`):**
+   - Configure `.env.production` (`VUE_APP_LOCAL_CLUSTER=false`, `VUE_APP_BYPASS_OAUTH=false`, production `VUE_APP_BASE_ROUTE`, `VUE_APP_METADATA_HOST`, real OAuth/Auth0 credentials, and RPC/Infura key).
+   - Build with `npm run build` and serve `dist/` via Nginx/CDN.
+2. **Metadata Server (`metadata-server/`):**
+   - Run as a separate backend service with `NODE_ENV=production`, `DATABASE_URL`, `ALLOWED_ORIGINS`, `METADATA_REQUIRE_AUTH=true`, `HOST=127.0.0.1`, `PORT=5051`.
+3. **TSS Nodes (`tss-nodes/`):**
+   - Run 3 clusters × 5 nodes with `NODE_ENV=production`, `CLUSTER_NAME`, `NODE_INDEX`, `TSS_NODE_PRIVATE_KEY`, `PEER_PUBLIC_KEYS_JSON`, `ALL_CLUSTER_PEER_PUBKEYS_JSON`, `ALL_TORUS_JRPC_URLS`, `ALLOWED_ORIGINS`, and persistent `DATA_DIR`.
+4. **Go DKG Nodes (`saral-node/`):**
+   - Deploy `NodeList` contracts for all 3 clusters on your target EVM network with fresh production node keys and matching auth verifiers.
+5. **Reverse Proxy & TLS:**
+   - Use [deploy/nginx.saral.conf.example](./deploy/nginx.saral.conf.example) as a starting point for HTTPS, security headers, CSP, and rate limiting.
+
 ## Local Services
 
 | Component | Local ports | Role |
 |---|---|---|
 | Wallet UI | `3001` | Vue 2 TSS-only wallet UI with direct `@tkey/tss` imports, post-login **Create TSS Wallet**, transfers, and history. [saral-poc-website](./saral-poc-website/) |
-| Metadata service | `5051` / PG `5432` | Authenticated tKey metadata server backed by PostgreSQL (`metadata_entries`, `metadata_locks`). [Metadata server](./metadata-server/metadata-server.js) |
+| Metadata service | `5051` / PG `5432` | Standalone authenticated tKey metadata server backed by PostgreSQL (`metadata_entries`, `metadata_locks`). [metadata-server](./metadata-server/metadata-server.js) |
 | Ganache | `8545` | Local Ethereum RPC and 3 on-chain `NodeList` registries (Foundation, Public, Private). [Docker Compose](./saral-node/docker-compose.yml) |
 | Go DKG nodes | `18081–18085`, `18181–18185`, `18281–18285` | 3 clusters × 5 Go nodes for DKG, key assignment, commitments, and share retrieval. [saral-node](./saral-node/) |
 | Go node telemetry & P2P | `7001–7005`, `26657–26666`, `11081–11085` | Prometheus metrics, Tendermint P2P/RPC, and libp2p listeners. [Docker Compose](./saral-node/docker-compose.yml) |
