@@ -21,7 +21,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
 nvm use 26
 
 cd /home/mongoose/Saral-poc/saral-poc-website && npm install --legacy-peer-deps
-cd /home/mongoose/Saral-poc/saral-poc-website/local-mock && npm install
+cd /home/mongoose/Saral-poc/metadata-server && npm install
 cd /home/mongoose/Saral-poc/tkey && npm install
 cd /home/mongoose/Saral-poc/tss-nodes && npm install
 ```
@@ -74,7 +74,7 @@ The default Compose project is `torus-saral-poc`. [Local script configuration](.
 | Component | Local ports | Role |
 |---|---|---|
 | Wallet UI | `3001` | Vue 2 TSS-only wallet UI with direct `@tkey/tss` imports, post-login **Create TSS Wallet**, transfers, and history. [saral-poc-website](./saral-poc-website/) |
-| Metadata service | `5051` / PG `5432` | Authenticated tKey metadata server backed by PostgreSQL (`metadata_entries`, `metadata_locks`). [Metadata server](./saral-poc-website/local-mock/metadata-server.js) |
+| Metadata service | `5051` / PG `5432` | Authenticated tKey metadata server backed by PostgreSQL (`metadata_entries`, `metadata_locks`). [Metadata server](./metadata-server/metadata-server.js) |
 | Ganache | `8545` | Local Ethereum RPC and 3 on-chain `NodeList` registries (Foundation, Public, Private). [Docker Compose](./saral-node/docker-compose.yml) |
 | Go DKG nodes | `18081–18085`, `18181–18185`, `18281–18285` | 3 clusters × 5 Go nodes for DKG, key assignment, commitments, and share retrieval. [saral-node](./saral-node/) |
 | Go node telemetry & P2P | `7001–7005`, `26657–26666`, `11081–11085` | Prometheus metrics, Tendermint P2P/RPC, and libp2p listeners. [Docker Compose](./saral-node/docker-compose.yml) |

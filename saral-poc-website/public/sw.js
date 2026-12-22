@@ -906,7 +906,7 @@ self.addEventListener('notificationclick', function (e) {
 
 self.__precacheManifest = [
   {
-    url: '/v1.9.11/js/app.js',
+    url: '/js/app.js',
   },
 ].concat(self.__WB_MANIFEST || self.__precacheManifest || [])
 
