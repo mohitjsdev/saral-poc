@@ -36,3 +36,4 @@ pdf/
 # OS junk
 .DS_Store
 Thumbs.db
+saral-node/cmd/localdeploy/main.go
