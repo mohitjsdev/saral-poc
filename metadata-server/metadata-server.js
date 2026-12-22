@@ -19,7 +19,7 @@ if (!DATABASE_URL) {
 }
 
 const LEGACY_DB_PATH = path.resolve(
-  process.env.METADATA_DB_PATH || path.join(__dirname, '../../.run/metadata-store.json')
+  process.env.METADATA_DB_PATH || path.join(__dirname, '../.run/metadata-store.json')
 )
 const LOCK_TTL_MS = 60 * 1000
 const REQUIRE_AUTH = process.env.METADATA_REQUIRE_AUTH !== 'false'

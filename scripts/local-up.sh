@@ -271,9 +271,9 @@ echo "[5/7] Starting PostgreSQL-backed metadata service on $METADATA_URL..."
 stop_pid_file "$RUN_DIR/metadata-mock.pid" "metadata-mock"
 (
   load_tss_node
-  cd "$WEB_DIR"
-  node -c local-mock/metadata-server.js
-  setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node local-mock/metadata-server.js \
+  cd "$ROOT_DIR/metadata-server"
+  node -c metadata-server.js
+  setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node metadata-server.js \
     </dev/null >"$RUN_DIR/metadata-mock.log" 2>&1 &
   echo $! >"$RUN_DIR/metadata-mock.pid"
 )

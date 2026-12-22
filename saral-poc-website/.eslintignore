@@ -2,7 +2,6 @@
 
 # dependencies
 /node_modules
-/local-mock/node_modules
 public/js/*.js
 
 # testing
