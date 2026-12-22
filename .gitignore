@@ -15,9 +15,6 @@ dist-browser/
 coverage/
 *.log
 
-scripts/manual/*.sh
-scripts/manual/
-
 # Local cluster node configs containing private keys (never commit)
 saral-node/config/config.local.*.json
 saral-node/config/config.cat2.*.json
