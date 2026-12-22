@@ -95,7 +95,7 @@ node /home/mongoose/Saral-poc/scripts/verify-chrome-ui.js --phase=full
 PGPASSWORD=saral_secret psql -h 127.0.0.1 -p 5432 -U saral -d saral-poc -c "TRUNCATE TABLE metadata_entries, metadata_locks;"
 ```
 
-The default Compose project is `torus-saral-poc`. [Local script configuration](./scripts/local-common.sh#L11)
+The default Compose project is `saral-poc`. [Local script configuration](./scripts/local-common.sh#L11)
 
 ## Production Deployment Summary
 
