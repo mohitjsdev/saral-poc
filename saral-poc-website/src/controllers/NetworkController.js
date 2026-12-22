@@ -20,43 +20,21 @@ import { createEventEmitterProxy, createSwappableProxy } from 'swappable-obj-pro
 
 import config from '../config'
 import {
-  BSC_MAINNET,
-  BSC_MAINNET_CODE,
-  BSC_MAINNET_DISPLAY_NAME,
-  BSC_MAINNET_URL,
-  BSC_TESTNET,
-  BSC_TESTNET_CODE,
-  BSC_TESTNET_DISPLAY_NAME,
-  BSC_TESTNET_URL,
-  BSC_TICKER,
   GOERLI,
-  KOVAN,
   LOCALHOST,
   LOCALHOST_DISPLAY_NAME,
   MAINNET,
-  MATIC,
-  MATIC_CODE,
-  MATIC_DISPLAY_NAME,
-  MATIC_TICKER,
-  MATIC_URL,
+  MST_CORAL_TESTNET,
+  MST_CORAL_TESTNET_CODE,
+  MST_CORAL_TESTNET_DISPLAY_NAME,
+  MST_CORAL_TESTNET_URL,
   MST_TESTNET,
   MST_TESTNET_CODE,
   MST_TESTNET_DISPLAY_NAME,
   MST_TESTNET_TICKER,
   MST_TESTNET_URL,
-  MUMBAI,
-  MUMBAI_CODE,
-  MUMBAI_DISPLAY_NAME,
-  MUMBAI_URL,
-  RINKEBY,
-  ROPSTEN,
   RPC,
   SUPPORTED_NETWORK_TYPES,
-  XDAI,
-  XDAI_CODE,
-  XDAI_DISPLAY_NAME,
-  XDAI_TICKER,
-  XDAI_URL,
 } from '../utils/enums'
 import createMetamaskMiddleware from './utils/createMetamaskMiddleware'
 
@@ -64,8 +42,8 @@ import createMetamaskMiddleware from './utils/createMetamaskMiddleware'
 const defaultProviderConfig = { type: 'mainnet' }
 const defaultNetworkConfig = { ticker: 'ETH' }
 const networks = { networkList: {} }
-const INFURA_PROVIDER_TYPES = new Set([ROPSTEN, RINKEBY, KOVAN, MAINNET, GOERLI])
-const TORUS_PROVIDER_TYPES = new Set([MATIC, MUMBAI, BSC_MAINNET, BSC_TESTNET, XDAI, MST_TESTNET])
+const INFURA_PROVIDER_TYPES = new Set([MAINNET, GOERLI])
+const TORUS_PROVIDER_TYPES = new Set([MST_TESTNET, MST_CORAL_TESTNET])
 
 export default class NetworkController extends EventEmitter {
   /**
@@ -259,22 +237,19 @@ export default class NetworkController extends EventEmitter {
     } else if (type === LOCALHOST) {
       this._configureLocalhostProvider()
       // url-based rpc endpoints
-    } else if (type === MATIC) {
-      this._configureStandardProvider({ rpcUrl: MATIC_URL, chainId: MATIC_CODE, ticker: MATIC_TICKER, nickname: MATIC_DISPLAY_NAME })
-    } else if (type === MUMBAI) {
-      this._configureStandardProvider({ rpcUrl: MUMBAI_URL, chainId: MUMBAI_CODE, ticker: MATIC_TICKER, nickname: MUMBAI_DISPLAY_NAME })
-    } else if (type === BSC_MAINNET) {
-      this._configureStandardProvider({ rpcUrl: BSC_MAINNET_URL, chainId: BSC_MAINNET_CODE, ticker: BSC_TICKER, nickname: BSC_MAINNET_DISPLAY_NAME })
-    } else if (type === BSC_TESTNET) {
-      this._configureStandardProvider({ rpcUrl: BSC_TESTNET_URL, chainId: BSC_TESTNET_CODE, ticker: BSC_TICKER, nickname: BSC_TESTNET_DISPLAY_NAME })
-    } else if (type === XDAI) {
-      this._configureStandardProvider({ rpcUrl: XDAI_URL, chainId: XDAI_CODE, ticker: XDAI_TICKER, nickname: XDAI_DISPLAY_NAME })
     } else if (type === MST_TESTNET) {
       this._configureStandardProvider({
         rpcUrl: MST_TESTNET_URL,
         chainId: MST_TESTNET_CODE,
         ticker: MST_TESTNET_TICKER,
         nickname: MST_TESTNET_DISPLAY_NAME,
+      })
+    } else if (type === MST_CORAL_TESTNET) {
+      this._configureStandardProvider({
+        rpcUrl: MST_CORAL_TESTNET_URL,
+        chainId: MST_CORAL_TESTNET_CODE,
+        ticker: MST_TESTNET_TICKER,
+        nickname: MST_CORAL_TESTNET_DISPLAY_NAME,
       })
     } else if (type === 'rpc') {
       this._configureStandardProvider({ rpcUrl: rpcTarget, chainId, ticker, nickname })

@@ -15,13 +15,8 @@ import SINGLE_CALL_BALANCES_ABI from 'single-call-balance-checker-abi'
 import Web3 from 'web3'
 import { toHex } from 'web3-utils'
 
-import {
-  SINGLE_CALL_BALANCES_ADDRESS,
-  SINGLE_CALL_BALANCES_ADDRESS_KOVAN,
-  SINGLE_CALL_BALANCES_ADDRESS_RINKEBY,
-  SINGLE_CALL_BALANCES_ADDRESS_ROPSTEN,
-} from '../utils/contractAddresses'
-import { KOVAN_CODE, MAINNET_CODE, RINKEBY_CODE, ROPSTEN_CODE, ZERO_ADDRESS } from '../utils/enums'
+import { SINGLE_CALL_BALANCES_ADDRESS } from '../utils/contractAddresses'
+import { MAINNET_CODE, ZERO_ADDRESS } from '../utils/enums'
 
 export default class AccountTracker {
   /**
@@ -177,15 +172,6 @@ export default class AccountTracker {
       switch (currentNetwork) {
         case MAINNET_CODE:
           await this._updateAccountsViaBalanceChecker(addresses, SINGLE_CALL_BALANCES_ADDRESS)
-          break
-        case RINKEBY_CODE:
-          await this._updateAccountsViaBalanceChecker(addresses, SINGLE_CALL_BALANCES_ADDRESS_RINKEBY)
-          break
-        case ROPSTEN_CODE:
-          await this._updateAccountsViaBalanceChecker(addresses, SINGLE_CALL_BALANCES_ADDRESS_ROPSTEN)
-          break
-        case KOVAN_CODE:
-          await this._updateAccountsViaBalanceChecker(addresses, SINGLE_CALL_BALANCES_ADDRESS_KOVAN)
           break
         default:
           await Promise.all(addresses.map((x) => this._updateAccount(x)))

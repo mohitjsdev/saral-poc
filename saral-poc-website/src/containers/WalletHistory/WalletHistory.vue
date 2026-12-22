@@ -1,6 +1,6 @@
 <template>
   <v-container class="wallet-activity pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2' : ''">
-    <div class="d-flex align-center flex-wrap mb-6">
+    <div class="d-flex flex-column flex-md-row align-start align-md-center mb-6">
       <div>
         <div class="text_1--text font-weight-bold page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletActivity.transactionActivities') }}
@@ -10,12 +10,12 @@
           <span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>
         </div>
       </div>
-      <div class="ml-auto d-flex align-center flex-wrap mt-3 mt-md-0" style="gap: 8px">
+      <div class="ml-md-auto d-flex align-center flex-nowrap flex-sm-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
         <v-menu offset-y>
           <template #activator="{ on }">
-            <div class="d-flex align-center filter-selector px-3" v-on="on">
-              <v-icon x-small class="text_3--text mr-2">$vuetify.icons.activities</v-icon>
-              <span class="text_1--text body-2 font-weight-medium mr-2">{{ t(selectedAction) }}</span>
+            <div class="d-flex align-center filter-selector px-2 px-sm-3" v-on="on">
+              <v-icon x-small class="text_3--text mr-1 mr-sm-2">$vuetify.icons.activities</v-icon>
+              <span class="text_1--text caption text-sm-body-2 font-weight-medium mr-1 mr-sm-2 text-truncate">{{ t(selectedAction) }}</span>
               <v-icon class="text_3--text" small>$vuetify.icons.select</v-icon>
             </div>
           </template>
@@ -39,9 +39,9 @@
 
         <v-menu offset-y>
           <template #activator="{ on }">
-            <div class="d-flex align-center filter-selector px-3" v-on="on">
-              <v-icon class="text_3--text mr-2" small>$vuetify.icons.calendar</v-icon>
-              <span class="text_1--text body-2 font-weight-medium mr-2">{{ t(selectedPeriod) }}</span>
+            <div class="d-flex align-center filter-selector px-2 px-sm-3" v-on="on">
+              <v-icon class="text_3--text mr-1 mr-sm-2" small>$vuetify.icons.calendar</v-icon>
+              <span class="text_1--text caption text-sm-body-2 font-weight-medium mr-1 mr-sm-2 text-truncate">{{ t(selectedPeriod) }}</span>
               <v-icon class="text_3--text" small>$vuetify.icons.select</v-icon>
             </div>
           </template>
@@ -63,9 +63,22 @@
           </v-card>
         </v-menu>
 
-        <v-btn id="refresh-activity-btn" outlined small class="torus-btn1 px-3" style="height: 36px" :loading="loadingTx" @click="fetchExplorerTx">
-          <v-icon left x-small>$vuetify.icons.refresh</v-icon>
-          Refresh
+        <v-btn
+          id="refresh-activity-btn"
+          outlined
+          small
+          :icon="$vuetify.breakpoint.xsOnly"
+          class="torus-btn1"
+          :class="$vuetify.breakpoint.xsOnly ? 'flex-shrink-0' : 'px-3'"
+          style="height: 36px; min-width: 36px"
+          :loading="loadingTx"
+          aria-label="Refresh"
+          @click="fetchExplorerTx"
+        >
+          <v-icon :left="!$vuetify.breakpoint.xsOnly" :small="$vuetify.breakpoint.xsOnly" :x-small="!$vuetify.breakpoint.xsOnly">
+            $vuetify.icons.refresh
+          </v-icon>
+          <span v-if="!$vuetify.breakpoint.xsOnly">Refresh</span>
         </v-btn>
       </div>
     </div>
@@ -83,7 +96,11 @@
         <div class="caption text_3--text">Loading transactions...</div>
       </div>
       <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="paginatedTx" />
-      <div v-if="calculatedFinalTx.length > pageSize" class="d-flex align-center justify-space-between flex-wrap px-4 py-3">
+      <div
+        v-if="calculatedFinalTx.length > pageSize"
+        class="d-flex flex-column flex-sm-row align-center justify-sm-space-between px-4 py-3"
+        style="gap: 8px"
+      >
         <span class="caption text_3--text">Showing {{ paginationStart }}–{{ paginationEnd }} of {{ calculatedFinalTx.length }}</span>
         <v-pagination v-model="currentPage" :length="totalPages" :total-visible="5" color="torusBrand1" circle />
       </div>
