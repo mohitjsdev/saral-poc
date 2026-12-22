@@ -225,7 +225,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   read -r -a svc_names <<<"$(cluster_service_names "$cluster")"
   ALL_GO_SERVICES+=("${svc_names[@]}")
 done
-compose_cmd up -d --force-recreate "${ALL_GO_SERVICES[@]}"
+compose_cmd up -d --force-recreate -V "${ALL_GO_SERVICES[@]}"
 
 ready=false
 for attempt in $(seq 1 180); do

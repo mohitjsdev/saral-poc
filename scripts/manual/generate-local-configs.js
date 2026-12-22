@@ -101,21 +101,24 @@ function generateNodeKeyPair() {
   }
 }
 
-function readEnvGoogleClientId() {
+function readEnvValue(key) {
   const envPath = path.join(ROOT_DIR, 'saral-poc-website/.env.development.local')
   if (!fs.existsSync(envPath)) return ''
-  const match = fs.readFileSync(envPath, 'utf8').match(/^VUE_APP_GOOGLE_CLIENT_ID=(.*)$/m)
+  const re = new RegExp(`^${key}=(.*)$`, 'm')
+  const match = fs.readFileSync(envPath, 'utf8').match(re)
   return match ? match[1].trim() : ''
 }
 
-function buildNodeConfig(cluster, nodeIndex, privHex, googleClientID) {
+function buildNodeConfig(cluster, nodeIndex, privHex, authEnv) {
   return {
     httpServerPort: '18080',
     managementRPCPort: '8081',
     useManagementRPC: false,
     ethconnection: 'http://ganache:8545',
     ethprivatekey: privHex,
-    googleClientID,
+    googleClientID: authEnv.googleClientID,
+    auth0Domain: authEnv.auth0Domain,
+    auth0ClientID: authEnv.auth0ClientID,
     bfturi: 'tcp://0.0.0.0:26657',
     abciserver: 'tcp://127.0.0.1:26658',
     tmp2plistenaddress: 'tcp://0.0.0.0:26656',
@@ -197,7 +200,11 @@ function main() {
     process.exit(1)
   }
 
-  const googleClientID = readEnvGoogleClientId()
+  const authEnv = {
+    googleClientID: readEnvValue('VUE_APP_GOOGLE_CLIENT_ID'),
+    auth0Domain: readEnvValue('VUE_APP_LOGIN_DOMAIN'),
+    auth0ClientID: readEnvValue('VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID'),
+  }
   const generatedByCluster = {}
   const plannedFiles = []
 
@@ -206,7 +213,7 @@ function main() {
     for (let i = 1; i <= 5; i++) {
       const { privHex, address } = generateNodeKeyPair()
       const filePath = path.join(CONFIG_DIR, `config.${cluster.prefix}.${i}.json`)
-      const configObj = buildNodeConfig(cluster, i, privHex, googleClientID)
+      const configObj = buildNodeConfig(cluster, i, privHex, authEnv)
       generatedByCluster[cluster.name].push({ nodeIndex: i, filePath, address, configObj })
       plannedFiles.push({ cluster: cluster.name, nodeIndex: i, filePath, address, ip: configObj.ipAddress })
     }
