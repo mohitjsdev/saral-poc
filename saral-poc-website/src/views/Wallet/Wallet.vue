@@ -2,12 +2,27 @@
   <div class="saral-shell">
     <Navbar :show-nav="true" :show-language-selector="true" :header-items="headerItems">
       <template #drawer>
-        <v-btn v-if="$vuetify.breakpoint.smAndDown" id="menu-dropdown-mobile-btn" icon aria-label="Open Account Menu" @click="drawer = !drawer">
-          <v-icon class="torusBrand1--text">$vuetify.icons.menu</v-icon>
+        <v-btn
+          v-if="$vuetify.breakpoint.smAndDown"
+          id="menu-dropdown-mobile-btn"
+          icon
+          :aria-label="drawer ? 'Close Account Menu' : 'Open Account Menu'"
+          @click="drawer = !drawer"
+        >
+          <v-icon class="torusBrand1--text">{{ drawer ? '$vuetify.icons.close' : '$vuetify.icons.menu' }}</v-icon>
         </v-btn>
       </template>
     </Navbar>
-    <v-navigation-drawer v-model="drawer" disable-resize-watcher app right :width="$vuetify.breakpoint.xsOnly ? '85%' : '360'">
+    <v-navigation-drawer
+      v-model="drawer"
+      disable-resize-watcher
+      app
+      right
+      clipped
+      :width="$vuetify.breakpoint.xsOnly ? 256 : 300"
+      style="top: 64px; height: calc(100% - 64px); max-width: 74vw; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1)"
+      :color="$vuetify.theme.dark ? '#181B1A' : '#FFFFFF'"
+    >
       <AccountMenu :show-nav="true" :show-language-selector="true" :header-items="headerItems"></AccountMenu>
     </v-navigation-drawer>
     <v-main class="saral-main">

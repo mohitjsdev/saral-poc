@@ -1,6 +1,7 @@
 <template>
   <v-card
     :flat="$vuetify.breakpoint.smAndDown"
+    :color="$vuetify.breakpoint.smAndDown ? ($vuetify.theme.dark ? '#181B1A' : '#FFFFFF') : undefined"
     :width="$vuetify.breakpoint.smAndDown ? '100%' : 380"
     style="max-width: 100vw"
     class="account-menu pa-1"
@@ -17,9 +18,8 @@
           />
         </v-list-item-avatar>
         <v-list-item-content>
-          <v-list-item-title class="font-weight-bold title text_1--text d-flex align-center">
-            <span id="account-name" class="torus-account--name mr-1">{{ userName }}</span>
-            <span>{{ t('accountMenu.account') }}</span>
+          <v-list-item-title class="font-weight-bold subtitle-1 text_1--text text-truncate">
+            <span id="account-name" class="torus-account--name">{{ userName }}</span>
           </v-list-item-title>
           <v-list-item-subtitle v-if="userInfo.verifierId" class="caption text_3--text text-truncate">
             {{ userInfo.verifierId }}
@@ -28,53 +28,67 @@
       </v-list-item>
     </v-list>
 
-    <div class="px-3 pb-3 account-list">
-      <div
-        v-for="(acc, index) in wallets"
-        :key="acc.address"
-        class="d-flex flex-column account-list__item mb-2 pa-3"
-        :class="{ active: acc.address === selectedAddress, 'theme--dark': $vuetify.theme.dark }"
-        @click="changeAccount(acc.address)"
-      >
-        <div class="d-flex align-center">
-          <div class="mr-2 d-flex align-center">
-            <v-icon :class="$vuetify.theme.dark ? 'torusGray1--text' : 'torusFont2--text'" size="16">
-              $vuetify.icons.{{ userIcon(acc.accountType) }}
-            </v-icon>
-          </div>
-          <div class="caption text_1--text font-weight-bold account-list__user-email">
-            <span>{{ userEmail() }}</span>
-          </div>
-          <div class="caption ml-auto text_1--text font-weight-bold tabular-nums text-right">
-            <span>{{ formatNativeBalance(acc) }}</span>
-          </div>
-        </div>
-        <div class="d-flex align-center mt-2">
-          <div class="account-list__address-container" :style="{ maxWidth: $vuetify.breakpoint.xsOnly ? '150px' : '195px' }">
-            <div v-if="userId && index === 0" class="account-list__address">{{ userId }}</div>
-            <div class="account-list__address saral-mono">{{ slicedAddress(acc.address) }}</div>
-          </div>
-          <div class="ml-auto d-flex align-center">
-            <ShowToolTip :is-btn="true" :address="acc.address" class="mr-1">
-              <v-icon size="13" class="torusFont2--text" v-text="'$vuetify.icons.copy'" />
-            </ShowToolTip>
-            <ExportQrCode :custom-address="acc.address" class="mr-1">
-              <v-icon class="torusFont2--text" x-small v-text="'$vuetify.icons.qr'" />
-            </ExportQrCode>
-            <v-btn
-              v-if="etherscanAddressLink(acc.address)"
-              icon
-              small
-              class="etherscan-lnk"
-              :href="etherscanAddressLink(acc.address)"
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              <v-icon class="torusFont2--text" x-small v-text="'$vuetify.icons.link'" />
-            </v-btn>
-          </div>
-        </div>
+    <div class="px-3 pb-2">
+      <div class="d-flex align-center px-2 py-2" style="cursor: pointer; border-radius: 8px" @click="showWallets = !showWallets">
+        <span class="caption font-weight-semibold text_2--text">TSS Wallet</span>
+        <v-icon
+          small
+          class="ml-auto text_3--text"
+          :style="{ transform: showWallets ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }"
+        >
+          $vuetify.icons.select
+        </v-icon>
       </div>
+      <v-expand-transition>
+        <div v-show="showWallets" class="account-list pt-1">
+          <div
+            v-for="(acc, index) in wallets"
+            :key="acc.address"
+            class="d-flex flex-column account-list__item mb-2 pa-3"
+            :class="{ active: acc.address === selectedAddress, 'theme--dark': $vuetify.theme.dark }"
+            @click="changeAccount(acc.address)"
+          >
+            <div class="d-flex align-center">
+              <div class="mr-2 d-flex align-center">
+                <v-icon :class="$vuetify.theme.dark ? 'torusGray1--text' : 'torusFont2--text'" size="16">
+                  $vuetify.icons.{{ userIcon(acc.accountType) }}
+                </v-icon>
+              </div>
+              <div class="caption text_1--text font-weight-bold account-list__user-email text-truncate">
+                <span>{{ userEmail() }}</span>
+              </div>
+              <div class="caption ml-auto text_1--text font-weight-bold tabular-nums text-right">
+                <span>{{ formatNativeBalance(acc) }}</span>
+              </div>
+            </div>
+            <div class="d-flex align-center mt-2">
+              <div class="account-list__address-container" :style="{ maxWidth: $vuetify.breakpoint.xsOnly ? '115px' : '195px' }">
+                <div v-if="userId && index === 0" class="account-list__address">{{ userId }}</div>
+                <div class="account-list__address saral-mono">{{ slicedAddress(acc.address) }}</div>
+              </div>
+              <div class="ml-auto d-flex align-center">
+                <ShowToolTip :is-btn="true" :address="acc.address" class="mr-1">
+                  <v-icon size="13" class="torusFont2--text" v-text="'$vuetify.icons.copy'" />
+                </ShowToolTip>
+                <ExportQrCode :custom-address="acc.address" class="mr-1">
+                  <v-icon class="torusFont2--text" x-small v-text="'$vuetify.icons.qr'" />
+                </ExportQrCode>
+                <v-btn
+                  v-if="etherscanAddressLink(acc.address)"
+                  icon
+                  small
+                  class="etherscan-lnk"
+                  :href="etherscanAddressLink(acc.address)"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <v-icon class="torusFont2--text" x-small v-text="'$vuetify.icons.link'" />
+                </v-btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      </v-expand-transition>
     </div>
 
     <v-divider></v-divider>
@@ -153,6 +167,11 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      showWallets: !this.$vuetify.breakpoint.smAndDown,
+    }
+  },
   computed: {
     ...mapState({
       userInfo: 'userInfo',
@@ -182,7 +201,7 @@ export default {
       if (!this.userInfo.name) return this.t('login.your')
       let userName = this.userInfo.name.charAt(0).toUpperCase() + this.userInfo.name.slice(1)
       userName = userName.length > 20 ? userName.split(' ')[0] : userName
-      return `${userName}'s`
+      return userName
     },
   },
   methods: {
