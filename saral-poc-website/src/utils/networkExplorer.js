@@ -1,4 +1,4 @@
-import { MST_TESTNET, MST_TESTNET_TICKER } from './enums'
+import { MST_CORAL_TESTNET, MST_CORAL_TESTNET_BLOCK_EXPLORER, MST_TESTNET, MST_TESTNET_TICKER } from './enums'
 
 /**
  * Config-driven block-explorer txlist API map for Activity history.
@@ -10,6 +10,11 @@ export const NETWORK_EXPLORER_API = {
     apiUrl: 'https://testnet.mstscan.com/api',
     ticker: MST_TESTNET_TICKER,
     network: MST_TESTNET,
+  },
+  [MST_CORAL_TESTNET]: {
+    apiUrl: `${MST_CORAL_TESTNET_BLOCK_EXPLORER}/api`,
+    ticker: MST_TESTNET_TICKER,
+    network: MST_CORAL_TESTNET,
   },
 }
 

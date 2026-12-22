@@ -1,5 +1,11 @@
 <template>
-  <v-card :flat="$vuetify.breakpoint.smAndDown" width="380" class="account-menu pa-1" :class="{ 'is-mobile': $vuetify.breakpoint.smAndDown }">
+  <v-card
+    :flat="$vuetify.breakpoint.smAndDown"
+    :width="$vuetify.breakpoint.smAndDown ? '100%' : 380"
+    style="max-width: 100vw"
+    class="account-menu pa-1"
+    :class="{ 'is-mobile': $vuetify.breakpoint.smAndDown }"
+  >
     <v-list class="pb-1">
       <v-list-item>
         <v-list-item-avatar class="ml-1 mr-3" size="40">

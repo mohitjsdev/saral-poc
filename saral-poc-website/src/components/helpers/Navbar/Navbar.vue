@@ -3,21 +3,22 @@
     <div class="header-inner d-flex align-center">
       <div v-if="!showNav" class="d-flex align-center">
         <img
-          v-if="!$vuetify.breakpoint.xsOnly"
           class="home-link mr-2"
           alt="Saral Logo"
           :width="$store.state.whiteLabel.isActive ? '' : 'auto'"
-          height="26"
+          :height="$vuetify.breakpoint.xsOnly ? '28' : '32'"
           :src="getLogo.logo"
         />
-        <img v-else src="../../../assets/img/icons/s-fill.svg" width="28" height="28" alt="Saral Logo" />
       </div>
       <div v-else class="d-flex align-center">
-        <router-link v-if="!$vuetify.breakpoint.xsOnly" :to="{ name: 'walletHome' }">
-          <img class="home-link mr-2" alt="Saral Logo" :width="$store.state.whiteLabel.isActive ? '' : 'auto'" height="26" :src="getLogo.logo" />
-        </router-link>
-        <router-link v-if="$vuetify.breakpoint.xsOnly" id="logo-home-lnk" :to="{ name: 'walletHome' }">
-          <img src="../../../assets/img/icons/s-fill.svg" width="28" height="28" alt="Saral Logo" />
+        <router-link id="logo-home-lnk" :to="{ name: 'walletHome' }">
+          <img
+            class="home-link mr-2"
+            alt="Saral Logo"
+            :width="$store.state.whiteLabel.isActive ? '' : 'auto'"
+            :height="$vuetify.breakpoint.xsOnly ? '28' : '32'"
+            :src="getLogo.logo"
+          />
         </router-link>
       </div>
 

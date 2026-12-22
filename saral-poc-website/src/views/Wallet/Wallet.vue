@@ -73,7 +73,7 @@ export default {
     },
     headerItems() {
       return [
-        { name: 'home', display: this.t('navBar.home'), route: '/wallet/home', icon: 'home' },
+        { name: 'home', display: this.t('navBar.home'), route: '/wallet/home', icon: 'wallet' },
         { name: 'transfer', display: this.t('navBar.transfer'), route: '/wallet/transfer', icon: 'transaction' },
         { name: 'activity', display: this.t('navBar.activity'), route: '/wallet/history', icon: 'activities' },
         { name: 'settings', display: this.t('navBar.settings'), route: '/wallet/settings', icon: 'settings' },
