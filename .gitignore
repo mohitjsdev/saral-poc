@@ -28,8 +28,7 @@ saral-node/config/config.cat3.*.json
 saral-website/
 
 # Local setup/run PDF guides (keep local only, never commit)
-Guide-With-Scripts.pdf
-Guide-Without-Scripts.pdf
+pdf/
 
 # OS junk
 .DS_Store

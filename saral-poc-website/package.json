@@ -14,7 +14,7 @@
     "build:alpha-branches": ". ./scripts/buildAlpha.sh",
     "dev": "cross-env NODE_ENV=development VUE_APP_TORUS_BUILD_ENV=development node server.js",
     "locale": "node ./scripts/importLocales.js",
-    "mock:metadata": "node local-mock/metadata-server.js",
+    "mock:metadata": "node ../metadata-server/metadata-server.js",
     "lint:js": "eslint --fix 'src/**/*.js'",
     "lint:vue": "eslint --fix 'src/**/*.vue'",
     "post-build": ". ./scripts/buildErrorPage.sh",
