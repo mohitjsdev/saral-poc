@@ -82,7 +82,11 @@
         <v-progress-circular indeterminate color="torusBrand1" size="28" width="2.5" class="mb-3" />
         <div class="caption text_3--text">Loading transactions...</div>
       </div>
-      <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="calculatedFinalTx" />
+      <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="paginatedTx" />
+      <div v-if="calculatedFinalTx.length > pageSize" class="d-flex align-center justify-space-between flex-wrap px-4 py-3">
+        <span class="caption text_3--text">Showing {{ paginationStart }}–{{ paginationEnd }} of {{ calculatedFinalTx.length }}</span>
+        <v-pagination v-model="currentPage" :length="totalPages" :total-visible="5" color="torusBrand1" circle />
+      </div>
     </v-card>
   </v-container>
 </template>
@@ -125,6 +129,8 @@ export default {
       explorerTx: [],
       loadingTx: false,
       explorerError: '',
+      currentPage: 1,
+      pageSize: 10,
     }
   },
   computed: {
@@ -165,12 +171,38 @@ export default {
       }, [])
       return finalTx.sort((a, b) => b.date - a.date) || []
     },
+    totalPages() {
+      return Math.max(1, Math.ceil(this.calculatedFinalTx.length / this.pageSize))
+    },
+    paginatedTx() {
+      const start = (this.currentPage - 1) * this.pageSize
+      return this.calculatedFinalTx.slice(start, start + this.pageSize)
+    },
+    paginationStart() {
+      if (this.calculatedFinalTx.length === 0) return 0
+      return (this.currentPage - 1) * this.pageSize + 1
+    },
+    paginationEnd() {
+      return Math.min(this.currentPage * this.pageSize, this.calculatedFinalTx.length)
+    },
   },
   watch: {
+    selectedAction() {
+      this.currentPage = 1
+    },
+    selectedPeriod() {
+      this.currentPage = 1
+    },
     'networkType.host': function onNetworkChange() {
+      this.currentPage = 1
+      this.fetchExplorerTx()
+    },
+    'networkType.blockExplorer': function onExplorerChange() {
+      this.currentPage = 1
       this.fetchExplorerTx()
     },
     selectedAddress() {
+      this.currentPage = 1
       this.fetchExplorerTx()
     },
   },
@@ -180,7 +212,7 @@ export default {
   },
   methods: {
     async fetchExplorerTx() {
-      const explorer = getExplorerApiConfig(this.networkType && this.networkType.host)
+      const explorer = getExplorerApiConfig(this.networkType)
       if (!explorer || !this.selectedAddress) {
         this.explorerTx = []
         this.explorerError = ''
