@@ -129,7 +129,7 @@ printf '{broken-json' >"$bad_meta_file"
 (
   load_tss_node
   cd "$ROOT_DIR/metadata-server"
-  PORT=5059 DATABASE_URL="postgres://torus:bad@127.0.0.1:5999/none" METADATA_DB_PATH="$bad_meta_file" node metadata-server.js >"$RUN_DIR/corrupt-meta-test.log" 2>&1 &
+  PORT=5059 DATABASE_URL="postgres://torus:bad@127.0.0.1:5999/none" METADATA_DB_PATH="$bad_meta_file" node src/server.js >"$RUN_DIR/corrupt-meta-test.log" 2>&1 &
   pid=$!
   sleep 1
   hcode="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:5059/healthz" || true)"
