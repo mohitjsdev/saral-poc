@@ -131,6 +131,9 @@ export default {
     resetStore(decryptMessageManager.store, unapprovedDecryptMsgsHandler)
     assetDetectionController.stopAssetDetection()
     localTssClient.reset()
+    if (typeof torus.clearLocalAuthCache === 'function') {
+      torus.clearLocalAuthCache()
+    }
     commit('setTssState', {
       initialized: false,
       tssAddress: '',

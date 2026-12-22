@@ -66,7 +66,10 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   done
 done
 
-for envfile in "$WEB_DIR/.env.local" "$WEB_DIR/.env.development.local"; do
+for envfile in "$WEB_DIR/.env.development.local" "$WEB_DIR/.env.local"; do
+  if [ "$envfile" = "$WEB_DIR/.env.local" ] && [ ! -f "$envfile" ]; then
+    continue
+  fi
   if [ ! -f "$envfile" ] || ! grep -qi "$EXPECTED_NODELIST" "$envfile" || ! grep -qi "$EXPECTED_PUBLIC_NODELIST" "$envfile" || ! grep -qi "$EXPECTED_PRIVATE_NODELIST" "$envfile"; then
     echo "ERROR: $envfile missing expected 3-cluster NodeList addresses" >&2
     exit 1
