@@ -90,6 +90,12 @@ class TorusExtended extends Torus {
     this._localRetrieveLock = Promise.resolve()
     this._pendingPublicAddress = new Map()
     this._lastLocalAuthByCluster = new Map()
+    this._lastOAuthTokenByUser = new Map()
+  }
+
+  clearLocalAuthCache() {
+    this._lastLocalAuthByCluster.clear()
+    this._lastOAuthTokenByUser.clear()
   }
 
   async getPublicAddress(endpoints, torusNodePub, verifierParams, isExtended) {
@@ -143,13 +149,19 @@ class TorusExtended extends Torus {
     return super.getPublicAddress(endpoints, torusNodePub, verifierParams, isExtended)
   }
 
-  async getLocalAuthSignatures(endpoints, verifier, verifierId, baseIdToken = 'blublu') {
+  async getLocalAuthSignatures(endpoints, verifier, verifierId, baseIdToken) {
+    const resolvedVerifierId = String(verifierId)
+    const effectiveToken = baseIdToken || (verifier === 'test' ? 'blublu' : this._lastOAuthTokenByUser.get(`${verifier}:${resolvedVerifierId}`) || '')
+    if (!effectiveToken) {
+      throw new Error('OAuth session token missing. Please log out and sign in again.')
+    }
     const clusterKey = endpoints.join('|')
     const cached = this._lastLocalAuthByCluster.get(clusterKey)
     if (
       cached &&
       cached.verifier === verifier &&
-      cached.verifierId === String(verifierId) &&
+      cached.verifierId === resolvedVerifierId &&
+      (verifier === 'test' || cached.idToken === effectiveToken) &&
       Array.isArray(cached.nodeSigs) &&
       cached.nodeSigs.length >= 3 &&
       Date.now() - cached.updatedAt < 60000
@@ -157,7 +169,7 @@ class TorusExtended extends Torus {
       return [
         JSON.stringify({
           verifier,
-          verifierId: String(verifierId),
+          verifierId: resolvedVerifierId,
           idToken: cached.idToken,
           nodeSigs: cached.nodeSigs,
         }),
@@ -167,7 +179,8 @@ class TorusExtended extends Torus {
     const pubHex = ephem.getPublic(false, 'hex')
     const temppubx = pubHex.slice(2, 66)
     const temppuby = pubHex.slice(66)
-    const scopedToken = baseIdToken.includes(':') ? baseIdToken : `${baseIdToken}:${Date.now()}-${randomId()}`
+    // Only append a nonce suffix for the local debug "test" verifier; real OAuth/JWT tokens must stay unmodified.
+    const scopedToken = verifier === 'test' && !effectiveToken.includes(':') ? `${effectiveToken}:${Date.now()}-${randomId()}` : effectiveToken
     const tokenCommitment = keccak256(scopedToken).slice(2)
     const commitResponses = await Promise.all(
       endpoints.map((ep) =>
@@ -189,7 +202,7 @@ class TorusExtended extends Torus {
     }
     this._lastLocalAuthByCluster.set(clusterKey, {
       verifier,
-      verifierId: String(verifierId),
+      verifierId: resolvedVerifierId,
       idToken: scopedToken,
       nodeSigs,
       updatedAt: Date.now(),
@@ -197,14 +210,14 @@ class TorusExtended extends Torus {
     return [
       JSON.stringify({
         verifier,
-        verifierId: String(verifierId),
+        verifierId: resolvedVerifierId,
         idToken: scopedToken,
         nodeSigs,
       }),
     ]
   }
 
-  async getLocalAuthSignaturesByCluster(multiDetails, verifier, verifierId, baseIdToken = 'blublu') {
+  async getLocalAuthSignaturesByCluster(multiDetails, verifier, verifierId, baseIdToken) {
     const clusters = ['foundation', 'public', 'private']
     const entries = await Promise.all(
       clusters.map(async (cluster) => {
@@ -255,9 +268,13 @@ class TorusExtended extends Torus {
     if (nodeSigs.length < minCommits) {
       throw new Error(`Insufficient commitment signatures (${nodeSigs.length}/${minCommits})`)
     }
+    const resolvedVerifierId = String(verifierParams?.verifier_id || verifierParams?.id || '')
+    if (resolvedVerifierId && idToken) {
+      this._lastOAuthTokenByUser.set(`${verifier}:${resolvedVerifierId}`, idToken)
+    }
     this._lastLocalAuthByCluster.set(endpoints.join('|'), {
       verifier,
-      verifierId: String(verifierParams?.verifier_id || verifierParams?.id || ''),
+      verifierId: resolvedVerifierId,
       idToken,
       nodeSigs,
       updatedAt: Date.now(),

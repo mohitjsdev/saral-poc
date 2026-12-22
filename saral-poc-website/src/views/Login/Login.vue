@@ -47,12 +47,12 @@
         <div class="saral-login__grid">
           <section class="saral-login__editorial">
             <h1 class="saral-login__headline">
-              Your wallet.
+              {{ t('login.headlineLine1') }}
               <br />
-              Your
-              <span class="saral-login__headline-accent">control.</span>
+              {{ t('login.headlineLine2') }}
+              <span class="saral-login__headline-accent">{{ t('login.headlineAccent') }}</span>
             </h1>
-            <p class="saral-login__subtitle">Secure access to your digital assets.</p>
+            <p class="saral-login__subtitle">{{ t('login.subtitle') }}</p>
 
             <div class="saral-login__schematic" aria-hidden="true">
               <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -90,8 +90,8 @@
           <section class="saral-login__auth">
             <v-card v-if="!isLogout" class="saral-login__card">
               <div class="mb-6">
-                <h2 class="saral-login__card-title">Welcome to Saral</h2>
-                <p class="saral-login__card-sub mb-0">Sign in to access your wallet</p>
+                <h2 class="saral-login__card-title">{{ t('login.cardTitle') }}</h2>
+                <p class="saral-login__card-sub mb-0">{{ t('login.cardSub') }}</p>
               </div>
 
               <v-btn
@@ -103,13 +103,13 @@
                 @click="startLogin(GOOGLE_VERIFIER)"
               >
                 <img class="mr-3" width="18" height="18" src="../../assets/img/icons/login-google.svg" alt="Google Icon" />
-                Continue with Google
+                {{ t('login.continueWithGoogle') }}
               </v-btn>
 
               <template v-if="localDevButtons.length > 0">
                 <div class="saral-login__divider my-4">
                   <v-divider />
-                  <span class="caption text_3--text px-3">OR</span>
+                  <span class="caption text_3--text px-3">{{ t('login.or') }}</span>
                   <v-divider />
                 </div>
                 <div v-for="verifier in localDevButtons" :key="verifier.verifier" class="mb-2">
@@ -158,7 +158,7 @@
 
             <v-card v-else class="saral-login__card">
               <h2 class="saral-login__card-title mb-2">{{ t('login.beenLoggedOut') }}</h2>
-              <p class="saral-login__card-sub mb-6">Your session has been cleared safely from this browser tab.</p>
+              <p class="saral-login__card-sub mb-6">{{ t('login.loggedOutSub') }}</p>
               <v-btn block large color="torusBrand1" class="white--text" @click="returnHome">
                 {{ t('login.returnHome') }}
               </v-btn>

@@ -257,18 +257,22 @@ export async function multiClusterRefresh(opts: {
     threshold: round2Cluster.serverThreshold,
   };
 
-  const round1Promises: Promise<Round1ServerResponse>[] = [];
-  for (const clusterName of CLUSTER_ORDER) {
+  // Run clusters in parallel (separate Go tokenCaches), but serialize requests within each cluster
+  // so real OAuth tokens (which cannot carry a random nonce suffix) never overwrite each other's
+  // ephemeral CommitmentRequest pubkey mid-flight.
+  const clusterPromises = CLUSTER_ORDER.map(async (clusterName): Promise<Round1ServerResponse[]> => {
     const cluster = clusters[clusterName];
     const clusterServersInfo = {
       pubkeys: cluster.serverPubKeys,
       selected: cluster.selectedServers,
       threshold: cluster.serverThreshold,
     };
+    const results: Round1ServerResponse[] = [];
     for (const ind of cluster.selectedServers) {
       const serverEndpoint = cluster.serverEndpoints[ind - 1]!;
-      round1Promises.push(
-        postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
+      // eslint-disable-next-line no-await-in-loop
+      results.push(
+        await postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
           round_name: "rss_round_1",
           server_set: "old",
           server_index: ind,
@@ -286,8 +290,9 @@ export async function multiClusterRefresh(opts: {
           key_type: keyType,
         })
       );
-      round1Promises.push(
-        postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
+      // eslint-disable-next-line no-await-in-loop
+      results.push(
+        await postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
           round_name: "rss_round_1",
           server_set: "new",
           server_index: ind,
@@ -306,25 +311,25 @@ export async function multiClusterRefresh(opts: {
         })
       );
     }
-  }
+    return results;
+  });
 
   const userMasterLc = getLagrangeCoeff([1, inputIndex], inputIndex, 0, modulus);
-  round1Promises.push(
-    buildFrontendContributor({
-      ecCurve,
-      modulus,
-      tempPubHex,
-      round2PubKeys: round2Cluster.serverPubKeys,
-      round2Threshold: round2Cluster.serverThreshold,
-      targetIndexes,
-      interceptFn: (target) => {
-        const targetLc = getLagrangeCoeff([0, 1], 0, target, modulus);
-        return userMasterLc.mul(targetLc).umod(modulus).mul(inputShare).umod(modulus);
-      },
-    })
-  );
+  const frontendPromise = buildFrontendContributor({
+    ecCurve,
+    modulus,
+    tempPubHex,
+    round2PubKeys: round2Cluster.serverPubKeys,
+    round2Threshold: round2Cluster.serverThreshold,
+    targetIndexes,
+    interceptFn: (target) => {
+      const targetLc = getLagrangeCoeff([0, 1], 0, target, modulus);
+      return userMasterLc.mul(targetLc).umod(modulus).mul(inputShare).umod(modulus);
+    },
+  });
 
-  const round1Responses = await Promise.all(round1Promises);
+  const [clusterResults, frontendResp] = await Promise.all([Promise.all(clusterPromises), frontendPromise]);
+  const round1Responses = [...clusterResults.flat(), frontendResp];
   return finalizeMultiClusterRound2({
     ecCurve,
     modulus,
@@ -368,13 +373,14 @@ export async function multiClusterImport(opts: {
     threshold: round2Cluster.serverThreshold,
   };
 
-  const round1Promises: Promise<Round1ServerResponse>[] = [];
-  for (const clusterName of CLUSTER_ORDER) {
+  const clusterPromises = CLUSTER_ORDER.map(async (clusterName): Promise<Round1ServerResponse[]> => {
     const cluster = clusters[clusterName];
+    const results: Round1ServerResponse[] = [];
     for (const ind of cluster.selectedServers) {
       const serverEndpoint = cluster.serverEndpoints[ind - 1]!;
-      round1Promises.push(
-        postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
+      // eslint-disable-next-line no-await-in-loop
+      results.push(
+        await postEndpoint<Round1ServerResponse>(serverEndpoint, "/rss_round_1", {
           round_name: "rss_round_1",
           server_set: "new",
           server_index: ind,
@@ -391,24 +397,24 @@ export async function multiClusterImport(opts: {
         })
       );
     }
-  }
+    return results;
+  });
 
-  round1Promises.push(
-    buildFrontendContributor({
-      ecCurve,
-      modulus,
-      tempPubHex,
-      round2PubKeys: round2Cluster.serverPubKeys,
-      round2Threshold: round2Cluster.serverThreshold,
-      targetIndexes,
-      interceptFn: (target) => {
-        const targetLc = getLagrangeCoeff([0, 1], 0, target, modulus);
-        return targetLc.mul(importKey).umod(modulus);
-      },
-    })
-  );
+  const frontendPromise = buildFrontendContributor({
+    ecCurve,
+    modulus,
+    tempPubHex,
+    round2PubKeys: round2Cluster.serverPubKeys,
+    round2Threshold: round2Cluster.serverThreshold,
+    targetIndexes,
+    interceptFn: (target) => {
+      const targetLc = getLagrangeCoeff([0, 1], 0, target, modulus);
+      return targetLc.mul(importKey).umod(modulus);
+    },
+  });
 
-  const round1Responses = await Promise.all(round1Promises);
+  const [clusterResults, frontendResp] = await Promise.all([Promise.all(clusterPromises), frontendPromise]);
+  const round1Responses = [...clusterResults.flat(), frontendResp];
   return finalizeMultiClusterRound2({
     ecCurve,
     modulus,
