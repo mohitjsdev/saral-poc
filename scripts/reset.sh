@@ -57,10 +57,10 @@ for proj in "$COMPOSE_PROJECT" "saral-node" "torus-node"; do
   (cd "$NODE_DIR" && docker compose -p "$proj" down -v --remove-orphans >/dev/null 2>&1 || true)
   for vol in \
     "${proj}_torus_metadata_pg_data" \
-    "${proj}_torus_ganache_data" \
-    "${proj}_torus_node1_data" "${proj}_torus_node2_data" "${proj}_torus_node3_data" "${proj}_torus_node4_data" "${proj}_torus_node5_data" \
-    "${proj}_torus_pub_node1_data" "${proj}_torus_pub_node2_data" "${proj}_torus_pub_node3_data" "${proj}_torus_pub_node4_data" "${proj}_torus_pub_node5_data" \
-    "${proj}_torus_priv_node1_data" "${proj}_torus_priv_node2_data" "${proj}_torus_priv_node3_data" "${proj}_torus_priv_node4_data" "${proj}_torus_priv_node5_data"; do
+    "${proj}_saral_ganache_data" \
+    "${proj}_saral_node1_data" "${proj}_saral_node2_data" "${proj}_saral_node3_data" "${proj}_saral_node4_data" "${proj}_saral_node5_data" \
+    "${proj}_saral_pub_node1_data" "${proj}_saral_pub_node2_data" "${proj}_saral_pub_node3_data" "${proj}_saral_pub_node4_data" "${proj}_saral_pub_node5_data" \
+    "${proj}_saral_priv_node1_data" "${proj}_saral_priv_node2_data" "${proj}_saral_priv_node3_data" "${proj}_saral_priv_node4_data" "${proj}_saral_priv_node5_data"; do
     docker volume rm -f "$vol" >/dev/null 2>&1 || true
   done
 done

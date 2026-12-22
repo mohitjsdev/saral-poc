@@ -13,8 +13,22 @@ export const NETWORK_EXPLORER_API = {
   },
 }
 
-export function getExplorerApiConfig(networkHost) {
-  const entry = NETWORK_EXPLORER_API[networkHost]
-  if (!entry || !entry.apiUrl) return null
-  return entry
+export function getExplorerApiConfig(networkOrHost) {
+  const isObj = networkOrHost && typeof networkOrHost === 'object'
+  const host = isObj ? networkOrHost.host : networkOrHost
+  const entry = NETWORK_EXPLORER_API[host]
+  if (entry && entry.apiUrl) return entry
+
+  // Dynamic fallback for custom RPC networks (e.g. MST Coral Testnet) that specify a blockExplorer URL
+  if (isObj && networkOrHost.blockExplorer) {
+    const base = String(networkOrHost.blockExplorer).trim().replace(/\/+$/, '')
+    if (/^https?:\/\//i.test(base)) {
+      return {
+        apiUrl: base.endsWith('/api') ? base : `${base}/api`,
+        ticker: networkOrHost.ticker || 'ETH',
+        network: host,
+      }
+    }
+  }
+  return null
 }
