@@ -1,16 +1,19 @@
 <template>
   <v-container class="saral-home pt-4" :class="$vuetify.breakpoint.xsOnly ? 'px-2' : ''">
-    <div class="d-flex align-center flex-wrap mb-6">
-      <div>
-        <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
+    <div class="mb-6">
+      <div class="d-flex align-center justify-space-between" style="gap: 8px">
+        <div
+          class="font-weight-bold text_1--text page-title"
+          :class="$vuetify.breakpoint.width > 420 ? 'display-1' : $vuetify.breakpoint.width > 360 ? 'title' : 'subtitle-1'"
+        >
           {{ tssState.initialized ? t('walletHome.walletHome') : t('walletHome.welcomeTitle') }}
         </div>
-        <div class="caption text_3--text mt-1">
-          {{ tssState.initialized ? t('walletHome.overviewSubtitle') : t('walletHome.onboardingSubtitle') }}
+        <div v-if="tssState.initialized" class="ml-auto flex-shrink-0">
+          <QuickAddress />
         </div>
       </div>
-      <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
-        <QuickAddress />
+      <div class="caption text_3--text mt-1">
+        {{ tssState.initialized ? t('walletHome.overviewSubtitle') : t('walletHome.onboardingSubtitle') }}
       </div>
     </div>
 
@@ -125,8 +128,8 @@
             </div>
 
             <v-divider />
-            <div class="d-flex flex-wrap align-center px-6 py-4 saral-hero-actions">
-              <v-btn color="torusBrand1" class="white--text px-5 gtm-transfer-cta" height="40" @click="initiateTransfer">
+            <div class="d-flex flex-wrap align-center px-4 px-sm-6 py-4 saral-hero-actions" style="gap: 8px">
+              <v-btn color="torusBrand1" class="white--text px-4 px-sm-5 gtm-transfer-cta" height="40" @click="initiateTransfer">
                 <v-icon left x-small>$vuetify.icons.send</v-icon>
                 {{ t('walletHome.transfer') }}
               </v-btn>
@@ -140,9 +143,19 @@
                 </ExportQrCode>
                 <span class="caption font-weight-bold text_1--text ml-1">{{ t('walletHome.receive') }}</span>
               </div>
-              <v-btn text class="text_2--text ml-auto px-3" height="40" :loading="refreshing" @click="refreshBalances">
-                <v-icon left x-small>$vuetify.icons.refresh</v-icon>
-                {{ t('walletHome.refresh') }}
+              <v-btn
+                :icon="$vuetify.breakpoint.xsOnly"
+                :text="!$vuetify.breakpoint.xsOnly"
+                class="text_2--text ml-auto px-sm-3"
+                height="40"
+                :loading="refreshing"
+                :aria-label="t('walletHome.refresh')"
+                @click="refreshBalances"
+              >
+                <v-icon :left="!$vuetify.breakpoint.xsOnly" :small="$vuetify.breakpoint.xsOnly" :x-small="!$vuetify.breakpoint.xsOnly">
+                  $vuetify.icons.refresh
+                </v-icon>
+                <span v-if="!$vuetify.breakpoint.xsOnly">{{ t('walletHome.refresh') }}</span>
               </v-btn>
             </div>
           </v-card>

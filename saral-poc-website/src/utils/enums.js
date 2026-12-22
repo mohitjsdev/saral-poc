@@ -13,80 +13,37 @@ export const ENVIRONMENT_TYPE_NOTIFICATION = 'notification'
 export const ENVIRONMENT_TYPE_FULLSCREEN = 'fullscreen'
 export const ENVIRONMENT_TYPE_BACKGROUND = 'background'
 
-export const ROPSTEN = 'ropsten'
-export const RINKEBY = 'rinkeby'
-export const KOVAN = 'kovan'
 export const MAINNET = 'mainnet'
 export const LOCALHOST = 'localhost'
 export const GOERLI = 'goerli'
 export const RPC = 'rpc'
-export const MATIC = 'matic'
-export const MUMBAI = 'mumbai'
-export const BSC_MAINNET = 'bsc_mainnet'
-export const BSC_TESTNET = 'bsc_testnet'
-export const XDAI = 'xdai'
 export const MST_TESTNET = 'mst_testnet'
+export const MST_CORAL_TESTNET = 'mst_coral_testnet'
 
 export const MAINNET_CODE = 1
-export const ROPSTEN_CODE = 3
-export const RINKEBY_CODE = 4
-export const KOVAN_CODE = 42
 export const GOERLI_CODE = 5
-export const MATIC_CODE = 137
-export const MUMBAI_CODE = 80001
 export const LOCALHOST_CODE = 5777
-export const BSC_MAINNET_CODE = 56
-export const BSC_TESTNET_CODE = 97
-export const XDAI_CODE = 100
 export const MST_TESTNET_CODE = 91562037
+export const MST_CORAL_TESTNET_CODE = 54635
 
 export const MAINNET_CHAIN_ID = '0x1'
-export const ROPSTEN_CHAIN_ID = '0x3'
-export const RINKEBY_CHAIN_ID = '0x4'
-export const KOVAN_CHAIN_ID = '0x2a'
 export const GOERLI_CHAIN_ID = '0x5'
-export const MATIC_CHAIN_ID = '0x89'
-export const MUMBAI_CHAIN_ID = '0x13881'
-export const BSC_MAINNET_CHAIN_ID = '0x38'
-export const BSC_TESTNET_CHAIN_ID = '0x61'
-export const XDAI_CHAIN_ID = '0x64'
 export const MST_TESTNET_CHAIN_ID = '0x5752035'
+export const MST_CORAL_TESTNET_CHAIN_ID = '0xd56b'
 
-export const ROPSTEN_DISPLAY_NAME = 'Ropsten Test Network'
-export const RINKEBY_DISPLAY_NAME = 'Rinkeby Test Network'
-export const KOVAN_DISPLAY_NAME = 'Kovan Test Network'
 export const MAINNET_DISPLAY_NAME = 'Main Ethereum Network'
 export const GOERLI_DISPLAY_NAME = 'Goerli Test Network'
 export const RPC_DISPLAY_NAME = 'RPC'
 export const LOCALHOST_DISPLAY_NAME = resolveLocalOriginUrl('/local-rpc', process.env.VUE_APP_PROXY_NETWORK || 'https://localhost:8545')
-export const MATIC_DISPLAY_NAME = 'Matic Network'
-export const MUMBAI_DISPLAY_NAME = 'Mumbai Matic-Testnet'
-export const BSC_MAINNET_DISPLAY_NAME = 'Binance Smart Chain Mainnet'
-export const BSC_TESTNET_DISPLAY_NAME = 'Binance Smart Chain Testnet'
-export const XDAI_DISPLAY_NAME = 'xDai'
 export const MST_TESTNET_DISPLAY_NAME = 'MST Testnet'
-
-export const MATIC_URL = 'https://rpc-mainnet.matic.network'
-export const MATIC_BLOCK_EXPLORER = 'https://explorer.matic.network'
-
-export const MUMBAI_URL = 'https://rpc-mumbai.matic.today'
-export const MUMBAI_BLOCK_EXPLORER = 'https://mumbai-explorer.matic.today'
-
-export const XDAI_URL = 'https://rpc.xdaichain.com'
-export const XDAI_BLOCK_EXPLORER = 'https://blockscout.com/poa/xdai'
-
-export const BSC_MAINNET_URL = 'https://bsc-dataseed.binance.org'
-export const BSC_MAINNET_BLOCK_EXPLORER = 'https://bscscan.com'
-
-export const BSC_TESTNET_URL = 'https://data-seed-prebsc-1-s1.binance.org:8545'
-export const BSC_TESTNET_BLOCK_EXPLORER = 'https://testnet.bscscan.com'
+export const MST_CORAL_TESTNET_DISPLAY_NAME = 'MST Coral Testnet'
 
 export const MST_TESTNET_URL = 'https://testnetrpc.mstblockchain.com'
 export const MST_TESTNET_BLOCK_EXPLORER = 'https://testnet.mstscan.com'
 
-export const MATIC_TICKER = 'MATIC'
-export const BSC_TICKER = 'BNB'
-export const XDAI_TICKER = 'DAI'
+export const MST_CORAL_TESTNET_URL = 'https://coralrpc.mstblockchain.com'
+export const MST_CORAL_TESTNET_BLOCK_EXPLORER = 'https://coral.mstscan.com'
+
 export const MST_TESTNET_TICKER = 'tMSTC'
 
 export const TX_MESSAGE = 'message'
@@ -154,6 +111,15 @@ export const SUPPORTED_NETWORK_TYPES = {
     MST_TESTNET_BLOCK_EXPLORER,
     MST_TESTNET_TICKER,
     'MST Testnet Coin',
+    'eth.svg'
+  ),
+  [MST_CORAL_TESTNET]: createNetwork(
+    MST_CORAL_TESTNET,
+    MST_CORAL_TESTNET_DISPLAY_NAME,
+    MST_CORAL_TESTNET_CODE,
+    MST_CORAL_TESTNET_BLOCK_EXPLORER,
+    MST_TESTNET_TICKER,
+    'MST Coral Testnet Coin',
     'eth.svg'
   ),
 }
