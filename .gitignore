@@ -27,6 +27,10 @@ saral-node/config/config.cat3.*.json
 # Disconnected legacy frontend backup (keep local only, never commit)
 saral-website/
 
+# Local setup/run PDF guides (keep local only, never commit)
+Guide-With-Scripts.pdf
+Guide-Without-Scripts.pdf
+
 # OS junk
 .DS_Store
 Thumbs.db
