@@ -41,6 +41,9 @@ import {
   MOONPAY,
   MST_CORAL_TESTNET_CHAIN_ID,
   MST_CORAL_TESTNET_CODE,
+  MST_MAINNET,
+  MST_MAINNET_CHAIN_ID,
+  MST_MAINNET_CODE,
   MST_TESTNET_CHAIN_ID,
   MST_TESTNET_CODE,
   PASSWORDLESS,
@@ -503,6 +506,7 @@ export function capitalizeFirstLetter(string) {
 export const standardNetworkId = {
   [MAINNET_CODE.toString()]: MAINNET_CHAIN_ID,
   [GOERLI_CODE.toString()]: GOERLI_CHAIN_ID,
+  [MST_MAINNET_CODE.toString()]: MST_MAINNET_CHAIN_ID,
   [MST_TESTNET_CODE.toString()]: MST_TESTNET_CHAIN_ID,
   [MST_CORAL_TESTNET_CODE.toString()]: MST_CORAL_TESTNET_CHAIN_ID,
 }
@@ -760,9 +764,11 @@ export function isValidHttpUrl(value) {
 }
 
 export function sanitizeNetworkType(networkType) {
-  const defaultKey = process.env.VUE_APP_DEFAULT_NETWORK === LOCALHOST ? LOCALHOST : MAINNET
+  const envDefault = process.env.VUE_APP_DEFAULT_NETWORK
+  const defaultKey = envDefault && SUPPORTED_NETWORK_TYPES[envDefault] ? envDefault : MST_MAINNET
   const defaultNetwork = SUPPORTED_NETWORK_TYPES[defaultKey]
   if (!networkType || !networkType.host) return defaultNetwork
+  if (defaultKey === MST_MAINNET && (networkType.host === MAINNET || networkType.host === LOCALHOST)) return defaultNetwork
   if (SUPPORTED_NETWORK_TYPES[networkType.host]) return SUPPORTED_NETWORK_TYPES[networkType.host]
   if (isValidHttpUrl(networkType.host)) return { ...networkType, host: networkType.host.trim() }
   return defaultNetwork

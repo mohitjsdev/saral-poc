@@ -13,8 +13,8 @@
     </div>
 
     <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" class="pa-6 pa-sm-7" style="max-width: 560px">
-      <div class="headline font-weight-bold text_1--text mb-2">No Saral Wallet Found</div>
-      <p class="body-2 text_2--text mb-5">Create or recover your Saral wallet first to view account balances and send transfers.</p>
+      <div class="headline font-weight-bold text_1--text mb-2">No Wallet Found</div>
+      <p class="body-2 text_2--text mb-5">Create or recover your wallet first to view account balances and send transfers.</p>
       <v-btn id="transfer-go-home-btn" color="torusBrand1" class="white--text px-6" @click="$router.push({ name: 'walletHome' }).catch(() => {})">
         Go to Home
       </v-btn>
@@ -352,7 +352,7 @@
           </div>
           <div class="d-flex align-center justify-space-between caption">
             <span class="text_3--text">Signing Mode</span>
-            <span class="font-weight-medium text_1--text">Threshold (TSS)</span>
+            <span class="font-weight-medium text_1--text">Wallet</span>
           </div>
         </v-card>
       </v-col>
@@ -361,9 +361,7 @@
       <v-card id="transfer-sending-modal" class="pa-8 text-center">
         <v-progress-circular indeterminate color="torusBrand1" size="52" width="4" class="mb-5" />
         <div class="headline font-weight-bold text_1--text mb-2">Sending Transaction...</div>
-        <p class="body-2 text_2--text mb-0">
-          Signing with Threshold (TSS) and broadcasting to {{ networkType.networkName || 'the network' }}. Please wait...
-        </p>
+        <p class="body-2 text_2--text mb-0">Signing with Wallet and broadcasting to {{ networkType.networkName || 'the network' }}. Please wait...</p>
       </v-card>
     </v-dialog>
     <v-dialog v-model="messageModalShow" max-width="375" persistent>

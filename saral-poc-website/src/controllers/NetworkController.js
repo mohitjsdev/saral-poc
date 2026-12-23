@@ -28,6 +28,11 @@ import {
   MST_CORAL_TESTNET_CODE,
   MST_CORAL_TESTNET_DISPLAY_NAME,
   MST_CORAL_TESTNET_URL,
+  MST_MAINNET,
+  MST_MAINNET_CODE,
+  MST_MAINNET_DISPLAY_NAME,
+  MST_MAINNET_TICKER,
+  MST_MAINNET_URL,
   MST_TESTNET,
   MST_TESTNET_CODE,
   MST_TESTNET_DISPLAY_NAME,
@@ -39,11 +44,11 @@ import {
 import createMetamaskMiddleware from './utils/createMetamaskMiddleware'
 
 // defaults and constants
-const defaultProviderConfig = { type: 'mainnet' }
-const defaultNetworkConfig = { ticker: 'ETH' }
+const defaultProviderConfig = { type: MST_MAINNET }
+const defaultNetworkConfig = { ticker: MST_MAINNET_TICKER }
 const networks = { networkList: {} }
 const INFURA_PROVIDER_TYPES = new Set([MAINNET, GOERLI])
-const TORUS_PROVIDER_TYPES = new Set([MST_TESTNET, MST_CORAL_TESTNET])
+const TORUS_PROVIDER_TYPES = new Set([MST_MAINNET, MST_TESTNET, MST_CORAL_TESTNET])
 
 export default class NetworkController extends EventEmitter {
   /**
@@ -237,6 +242,13 @@ export default class NetworkController extends EventEmitter {
     } else if (type === LOCALHOST) {
       this._configureLocalhostProvider()
       // url-based rpc endpoints
+    } else if (type === MST_MAINNET) {
+      this._configureStandardProvider({
+        rpcUrl: MST_MAINNET_URL,
+        chainId: MST_MAINNET_CODE,
+        ticker: MST_MAINNET_TICKER,
+        nickname: MST_MAINNET_DISPLAY_NAME,
+      })
     } else if (type === MST_TESTNET) {
       this._configureStandardProvider({
         rpcUrl: MST_TESTNET_URL,

@@ -30,7 +30,7 @@
 
     <div class="px-3 pb-2">
       <div class="d-flex align-center px-2 py-2" style="cursor: pointer; border-radius: 8px" @click="showWallets = !showWallets">
-        <span class="caption font-weight-semibold text_2--text">Saral Wallet</span>
+        <span class="caption font-weight-semibold text_2--text">Wallet</span>
         <v-icon
           small
           class="ml-auto text_3--text"
@@ -249,7 +249,7 @@ export default {
       return getUserIcon(accountType, this.userInfo.typeOfLogin)
     },
     userEmail() {
-      return 'TSS Threshold Wallet'
+      return 'Wallet'
     },
   },
 }

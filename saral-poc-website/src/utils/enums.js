@@ -17,17 +17,20 @@ export const MAINNET = 'mainnet'
 export const LOCALHOST = 'localhost'
 export const GOERLI = 'goerli'
 export const RPC = 'rpc'
+export const MST_MAINNET = 'mst_mainnet'
 export const MST_TESTNET = 'mst_testnet'
 export const MST_CORAL_TESTNET = 'mst_coral_testnet'
 
 export const MAINNET_CODE = 1
 export const GOERLI_CODE = 5
 export const LOCALHOST_CODE = 5777
+export const MST_MAINNET_CODE = 4646
 export const MST_TESTNET_CODE = 91562037
 export const MST_CORAL_TESTNET_CODE = 54635
 
 export const MAINNET_CHAIN_ID = '0x1'
 export const GOERLI_CHAIN_ID = '0x5'
+export const MST_MAINNET_CHAIN_ID = '0x1226'
 export const MST_TESTNET_CHAIN_ID = '0x5752035'
 export const MST_CORAL_TESTNET_CHAIN_ID = '0xd56b'
 
@@ -35,8 +38,12 @@ export const MAINNET_DISPLAY_NAME = 'Main Ethereum Network'
 export const GOERLI_DISPLAY_NAME = 'Goerli Test Network'
 export const RPC_DISPLAY_NAME = 'RPC'
 export const LOCALHOST_DISPLAY_NAME = resolveLocalOriginUrl('/local-rpc', process.env.VUE_APP_PROXY_NETWORK || 'https://localhost:8545')
+export const MST_MAINNET_DISPLAY_NAME = 'MST Mainnet'
 export const MST_TESTNET_DISPLAY_NAME = 'MST Testnet'
 export const MST_CORAL_TESTNET_DISPLAY_NAME = 'MST Coral Testnet'
+
+export const MST_MAINNET_URL = 'https://mariorpc.mstblockchain.com'
+export const MST_MAINNET_BLOCK_EXPLORER = 'https://mstscan.com'
 
 export const MST_TESTNET_URL = 'https://testnetrpc.mstblockchain.com'
 export const MST_TESTNET_BLOCK_EXPLORER = 'https://testnet.mstscan.com'
@@ -44,6 +51,7 @@ export const MST_TESTNET_BLOCK_EXPLORER = 'https://testnet.mstscan.com'
 export const MST_CORAL_TESTNET_URL = 'https://coralrpc.mstblockchain.com'
 export const MST_CORAL_TESTNET_BLOCK_EXPLORER = 'https://coral.mstscan.com'
 
+export const MST_MAINNET_TICKER = 'MSTC'
 export const MST_TESTNET_TICKER = 'tMSTC'
 
 export const TX_MESSAGE = 'message'
@@ -104,6 +112,15 @@ export const createNetwork = (host, networkName, chainId, blockExplorer, ticker,
 export const SUPPORTED_NETWORK_TYPES = {
   [MAINNET]: createNetwork(MAINNET, MAINNET_DISPLAY_NAME, MAINNET_CODE, getInfuraBlockExplorerUrl(MAINNET), 'ETH', 'Ethereum', 'eth.svg'),
   [LOCALHOST]: createNetwork(LOCALHOST, LOCALHOST_DISPLAY_NAME, LOCALHOST_CODE, '', 'ETH', 'Ethereum', 'eth.svg'),
+  [MST_MAINNET]: createNetwork(
+    MST_MAINNET,
+    MST_MAINNET_DISPLAY_NAME,
+    MST_MAINNET_CODE,
+    MST_MAINNET_BLOCK_EXPLORER,
+    MST_MAINNET_TICKER,
+    'MST Mainnet Coin',
+    'eth.svg'
+  ),
   [MST_TESTNET]: createNetwork(
     MST_TESTNET,
     MST_TESTNET_DISPLAY_NAME,
