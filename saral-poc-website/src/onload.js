@@ -5,6 +5,7 @@ import Web3 from 'web3'
 
 import TorusController from './controllers/TorusController'
 import setupMultiplex from './controllers/utils/setupMultiplex'
+import { DEFAULT_NETWORK_VERSION } from './utils/enums'
 import createLocalNodeDetailManager from './utils/localNodeDetails'
 import { resolveLocalOriginUrl } from './utils/localOrigin'
 import { getIFrameOrigin, isMain, isPwa, sanitizeNetworkType, storageAvailable } from './utils/utils'
@@ -44,7 +45,8 @@ function onloadTorus(torus) {
 
   let parsedSessionNetwork
   try {
-    parsedSessionNetwork = sessionData && JSON.parse(sessionData).networkType
+    const parsedSession = sessionData ? JSON.parse(sessionData) : null
+    parsedSessionNetwork = parsedSession && parsedSession.defaultNetworkVersion === DEFAULT_NETWORK_VERSION ? parsedSession.networkType : undefined
   } catch {
     parsedSessionNetwork = undefined
   }

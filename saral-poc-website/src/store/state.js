@@ -1,7 +1,7 @@
 import clone from 'clone'
 
 import config from '../config'
-import { LOCALE_EN, SUPPORTED_NETWORK_TYPES, THEME_LIGHT_BLUE_NAME, USER_INFO_REQUEST_NEW } from '../utils/enums'
+import { DEFAULT_NETWORK_VERSION, LOCALE_EN, SUPPORTED_NETWORK_TYPES, THEME_LIGHT_BLUE_NAME, USER_INFO_REQUEST_NEW } from '../utils/enums'
 import { sanitizeNetworkType } from '../utils/utils'
 
 const defaultNetworkType = sanitizeNetworkType()
@@ -27,6 +27,7 @@ const initialState = {
   weiBalance: {}, // Account specific object
   networkId: 0,
   networkType: defaultNetworkType,
+  defaultNetworkVersion: DEFAULT_NETWORK_VERSION,
   currencyData: {},
   tokenData: {}, // Account specific object
   assets: {}, // Account specific object

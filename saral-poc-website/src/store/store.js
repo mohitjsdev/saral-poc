@@ -9,6 +9,7 @@ import config from '../config'
 import PopupWithBcHandler from '../handlers/Popup/PopupWithBcHandler'
 import torus from '../torus'
 import {
+  DEFAULT_NETWORK_VERSION,
   FEATURES_CONFIRM_WINDOW,
   TX_ETH_DECRYPT,
   TX_GET_ENCRYPTION_KEY,
@@ -33,9 +34,21 @@ Vue.use(Vuex)
 let vuexPersist
 
 if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
+  const storage = isPwa ? window.localStorage : window.sessionStorage
+  try {
+    const saved = JSON.parse(storage.getItem('saral-poc-app') || 'null')
+    if (saved && saved.defaultNetworkVersion !== DEFAULT_NETWORK_VERSION) {
+      saved.networkType = defaultState.networkType
+      saved.selectedCurrency = defaultState.selectedCurrency
+      saved.defaultNetworkVersion = DEFAULT_NETWORK_VERSION
+      storage.setItem('saral-poc-app', JSON.stringify(saved))
+    }
+  } catch {
+    // ignore invalid persisted state
+  }
   vuexPersist = new VuexPersistence({
     key: 'saral-poc-app',
-    storage: isPwa ? window.localStorage : window.sessionStorage,
+    storage,
     reducer: (state) => ({
       userInfo: state.userInfo,
       userInfoAccess: state.userInfoAccess,
@@ -43,6 +56,7 @@ if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
       // weiBalance: state.weiBalance,
       selectedAddress: state.selectedAddress,
       networkType: state.networkType,
+      defaultNetworkVersion: state.defaultNetworkVersion,
       networkId: state.networkId,
       currencyData: state.currencyData,
       // tokenData: state.tokenData,
