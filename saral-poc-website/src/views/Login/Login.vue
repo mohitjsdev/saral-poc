@@ -359,7 +359,8 @@ export default {
       }
       const { access_token: accessToken, id_token: idToken } = hashParameters
       const currentVeriferConfig = this.loginConfig[returnedVerifier]
-      const { typeOfLogin, clientId, jwtParameters } = currentVeriferConfig
+      const { typeOfLogin, clientId, jwtParameters, targetVerifier } = currentVeriferConfig
+      const effectiveVerifier = targetVerifier || returnedVerifier
       const loginHandler = createHandler({
         typeOfLogin,
         clientId,
@@ -375,7 +376,7 @@ export default {
         name,
         email,
         verifierId,
-        verifier: returnedVerifier,
+        verifier: effectiveVerifier,
         verifierParams: { verifier_id: verifierId },
         typeOfLogin: returnTypeOfLogin,
       })

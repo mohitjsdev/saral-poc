@@ -85,6 +85,8 @@ if (VUE_APP_BYPASS_OAUTH === 'true' && isProduction && !isLocalCluster) {
   log.error('Security guard: VUE_APP_BYPASS_OAUTH=true is ignored in production builds.')
 }
 
+const useAuth0ForGoogle = Boolean(HOSTED_EMAIL_PASSWORDLESS_VERIFIER && VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID && LOGIN_DOMAIN)
+
 // In Modal, show 6 by default (view more)
 export default {
   baseUrl,
@@ -113,10 +115,19 @@ export default {
   loginConfig: {
     ...(GOOGLE_VERIFIER && {
       [GOOGLE_VERIFIER]: {
-        typeOfLogin: GOOGLE,
+        typeOfLogin: useAuth0ForGoogle ? JWT : GOOGLE,
+        ...(useAuth0ForGoogle && { targetVerifier: HOSTED_EMAIL_PASSWORDLESS_VERIFIER }),
         name: GOOGLE,
         description: 'dappLogin.continue',
-        clientId: VUE_APP_GOOGLE_CLIENT_ID,
+        clientId: useAuth0ForGoogle ? VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID : VUE_APP_GOOGLE_CLIENT_ID,
+        ...(useAuth0ForGoogle && {
+          jwtParameters: {
+            domain: LOGIN_DOMAIN,
+            verifierIdField: 'email',
+            connection: 'google-oauth2',
+            isVerifierIdCaseSensitive: false,
+          },
+        }),
         logoHover: '',
         logoLight: '',
         logoDark: '',

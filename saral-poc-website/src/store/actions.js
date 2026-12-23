@@ -314,14 +314,15 @@ export default {
       const currentVeriferConfig = state.embedState.loginConfig[verifier]
       const locale = vuetify.framework.lang.current
       if (!currentVeriferConfig) throw new Error('Invalid verifier')
-      const { typeOfLogin, clientId, jwtParameters } = currentVeriferConfig
+      const { typeOfLogin, clientId, jwtParameters, targetVerifier } = currentVeriferConfig
       const useLocalBypass = config.bypassOAuth
-      const effectiveVerifier = useLocalBypass ? 'test' : verifier
+      const handlerVerifier = useLocalBypass ? 'test' : verifier
+      const effectiveVerifier = useLocalBypass ? 'test' : targetVerifier || verifier
       const effectiveTypeOfLogin = useLocalBypass ? LOCAL_TEST : typeOfLogin
       const loginHandler = createHandler({
         typeOfLogin: effectiveTypeOfLogin,
         clientId: clientId || 'local-test',
-        verifier: effectiveVerifier,
+        verifier: handlerVerifier,
         redirect_uri: config.redirect_uri,
         preopenInstanceId,
         jwtParameters: deepmerge(

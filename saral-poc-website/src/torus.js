@@ -372,7 +372,9 @@ class TorusExtended extends Torus {
       }
     }
     if (rawShares.length < threshold || !expectedPub) {
-      throw new Error(`Insufficient valid shares (${rawShares.length}/${threshold})`)
+      const nodeErrors = shareResponses.map((r) => r?.error?.data || r?.error?.message).filter(Boolean)
+      const detail = nodeErrors.length > 0 ? `: ${nodeErrors[0]}` : ''
+      throw new Error(`Insufficient valid shares (${rawShares.length}/${threshold})${detail}`)
     }
 
     let reconstructedPriv
