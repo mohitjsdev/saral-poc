@@ -4,7 +4,8 @@
 #          - Creates .run/tss-nodes/{foundation,public,private} directories
 #          - Verifies required CLI tools (docker, docker compose v2, curl, setsid, python3)
 #          - Checks Node.js / npm availability (recommends Node >=24.22.0 / 26)
-#          - Checks node_modules for all 4 JS packages and @tkey/tss/dist build output
+#          - Installs missing node_modules for all 4 JS packages and builds missing tkey dist/ outputs
+#            (pass --no-install to check without installing/building)
 #          - Verifies all 15 Go node config files contain expected NodeList addresses
 #          - Verifies saral-poc-website/.env.development.local (and .env.local if present)
 #          - Checks required local ports are not occupied by conflicting processes
@@ -16,16 +17,31 @@ METADATA_PG_URL="${METADATA_PG_URL:-postgresql://torus:torus_local@127.0.0.1:543
 # shellcheck source=../local-common.sh
 . "$SCRIPT_DIR/../local-common.sh"
 
-if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-  cat <<EOF
-Usage: ./scripts/manual/00-step-zero.sh
+INSTALL_DEPS=true
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --no-install)
+      INSTALL_DEPS=false
+      ;;
+    -h|--help)
+      cat <<EOF
+Usage: ./scripts/manual/00-step-zero.sh [--no-install]
 
 Purpose:
   Runs all Step 0 (pre-flight) checks required before Steps 1/7..7/7.
-  Starts no services; reports every PASS/WARN/FAIL item together.
+  Automatically installs missing node_modules (tkey -> tss-nodes -> metadata-server ->
+  saral-poc-website --legacy-peer-deps) and builds missing tkey package dist/ bundles.
+  Pass --no-install for check-only mode. Starts no services; reports all PASS/WARN/FAIL items.
 EOF
-  exit 0
-fi
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1 (use --help for usage)" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 FAIL_COUNT=0
 PASS_COUNT=0
@@ -68,7 +84,9 @@ else
   fail "'docker compose' (v2) is required"
 fi
 
+NODE_AVAILABLE=false
 if load_nvm_node; then
+  NODE_AVAILABLE=true
   node_ver="$(node -v)"
   npm_ver="$(npm -v)"
   pass "Node $node_ver, npm $npm_ver"
@@ -94,32 +112,86 @@ else
 fi
 
 echo ""
-echo "[0.3] Checking dependencies (node_modules) & @tkey/tss build..."
-for pkg_dir in "$WEB_DIR" "$ROOT_DIR/metadata-server" "$TKEY_DIR" "$TSS_DIR"; do
-  name="$(basename "$pkg_dir")"
-  if [ -d "$pkg_dir/node_modules" ]; then
-    pass "$name/node_modules present"
-  else
-    fail "$name/node_modules missing (run npm install in $pkg_dir)"
-  fi
-done
+echo "[0.3] Checking / installing dependencies (node_modules) & tkey dist/ builds..."
+REQUIRED_TKEY_PKGS=(common-types core service-provider-torus storage-layer-torus web-storage tss)
 
-if [ -x "$WEB_DIR/node_modules/.bin/vue-cli-service" ]; then
-  pass "saral-poc-website vue-cli-service executable present"
-else
-  fail "Missing $WEB_DIR/node_modules/.bin/vue-cli-service (run npm install --legacy-peer-deps in saral-poc-website)"
-fi
+ensure_npm_install() {
+  local pkg_dir="$1"
+  local extra_flag="${2:-}"
+  local name
+  name="$(basename "$pkg_dir")"
+
+  if [ -d "$pkg_dir/node_modules" ] && { [ "$name" != "saral-poc-website" ] || [ -x "$pkg_dir/node_modules/.bin/vue-cli-service" ]; }; then
+    pass "$name/node_modules present"
+    return 0
+  fi
+
+  if [ "$INSTALL_DEPS" != true ]; then
+    fail "$name/node_modules missing (run npm install${extra_flag:+ $extra_flag} in $pkg_dir)"
+    return 1
+  fi
+  if [ "$NODE_AVAILABLE" != true ]; then
+    fail "$name/node_modules missing (cannot auto-install without Node.js)"
+    return 1
+  fi
+
+  echo "  [INFO] Installing dependencies in $name (npm install${extra_flag:+ $extra_flag})..."
+  if [ -n "$extra_flag" ]; then
+    if (cd "$pkg_dir" && npm install "$extra_flag"); then
+      pass "$name dependencies installed"
+      return 0
+    fi
+  else
+    if (cd "$pkg_dir" && npm install); then
+      pass "$name dependencies installed"
+      return 0
+    fi
+  fi
+  fail "Failed to install dependencies in $name (run: cd $pkg_dir && npm install${extra_flag:+ $extra_flag})"
+  return 1
+}
+
+# 1. Install and build tkey first (saral-poc-website depends on file:../tkey/packages/tss)
+ensure_npm_install "$TKEY_DIR" || true
 
 missing_tkey_dist=()
-for tkey_pkg in common-types core service-provider-torus storage-layer-torus web-storage tss; do
+for tkey_pkg in "${REQUIRED_TKEY_PKGS[@]}"; do
   if [ ! -d "$TKEY_DIR/packages/$tkey_pkg/dist" ]; then
     missing_tkey_dist+=("$tkey_pkg")
   fi
 done
 if [ "${#missing_tkey_dist[@]}" -eq 0 ]; then
-  pass "All required tkey package dist/ builds present (common-types, core, service-provider-torus, storage-layer-torus, web-storage, tss)"
+  pass "All required tkey package dist/ builds present (${REQUIRED_TKEY_PKGS[*]})"
+elif [ "$INSTALL_DEPS" = true ] && [ "$NODE_AVAILABLE" = true ] && [ -d "$TKEY_DIR/node_modules" ]; then
+  echo "  [INFO] Building missing tkey dist/ packages: ${missing_tkey_dist[*]} (cd tkey && npm run build)..."
+  if (cd "$TKEY_DIR" && npm run build); then
+    still_missing=()
+    for tkey_pkg in "${REQUIRED_TKEY_PKGS[@]}"; do
+      if [ ! -d "$TKEY_DIR/packages/$tkey_pkg/dist" ]; then
+        still_missing+=("$tkey_pkg")
+      fi
+    done
+    if [ "${#still_missing[@]}" -eq 0 ]; then
+      pass "Built all required tkey package dist/ outputs (${REQUIRED_TKEY_PKGS[*]})"
+    else
+      fail "tkey build completed, still missing dist/: ${still_missing[*]}"
+    fi
+  else
+    fail "tkey build failed (run: cd $TKEY_DIR && npm run build)"
+  fi
 else
   fail "Missing tkey dist/ builds: ${missing_tkey_dist[*]} (run: cd $TKEY_DIR && npm run build)"
+fi
+
+# 2. Install remaining JS packages
+ensure_npm_install "$TSS_DIR" || true
+ensure_npm_install "$ROOT_DIR/metadata-server" || true
+ensure_npm_install "$WEB_DIR" "--legacy-peer-deps" || true
+
+if [ -x "$WEB_DIR/node_modules/.bin/vue-cli-service" ]; then
+  pass "saral-poc-website vue-cli-service executable present"
+else
+  fail "Missing $WEB_DIR/node_modules/.bin/vue-cli-service (run npm install --legacy-peer-deps in saral-poc-website)"
 fi
 
 missing_locales=()
