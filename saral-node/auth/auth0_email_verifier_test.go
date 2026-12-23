@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -26,18 +27,18 @@ func mustGenerateTestRSAKey(t *testing.T) *rsa.PrivateKey {
 	return priv
 }
 
-func startMockJWKSServer(t *testing.T, kid string, pub *rsa.PublicKey) *httptest.Server {
+func startMockJWKSServer(t *testing.T, kid string, pub *rsa.PublicKey, hits *int32) *httptest.Server {
 	t.Helper()
 	eBytes := big.NewInt(int64(pub.E)).Bytes()
-	jwks := auth0JWKS{
-		Keys: []auth0JWK{
+	jwks := map[string]interface{}{
+		"keys": []map[string]string{
 			{
-				Kty: "RSA",
-				Use: "sig",
-				Kid: kid,
-				Alg: "RS256",
-				N:   base64.RawURLEncoding.EncodeToString(pub.N.Bytes()),
-				E:   base64.RawURLEncoding.EncodeToString(eBytes),
+				"kty": "RSA",
+				"use": "sig",
+				"kid": kid,
+				"alg": "RS256",
+				"n":   base64.RawURLEncoding.EncodeToString(pub.N.Bytes()),
+				"e":   base64.RawURLEncoding.EncodeToString(eBytes),
 			},
 		},
 	}
@@ -45,6 +46,9 @@ func startMockJWKSServer(t *testing.T, kid string, pub *rsa.PublicKey) *httptest
 		if r.URL.Path != "/.well-known/jwks.json" {
 			http.NotFound(w, r)
 			return
+		}
+		if hits != nil {
+			atomic.AddInt32(hits, 1)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(jwks)
@@ -72,7 +76,7 @@ func signTestJWT(t *testing.T, priv *rsa.PrivateKey, header map[string]interface
 
 func makeRawAuth0Payload(t *testing.T, verifierID, idToken string) *bijson.RawMessage {
 	t.Helper()
-	b, err := bijson.Marshal(Auth0VerifierParams{
+	b, err := bijson.Marshal(auth0VerifierParams{
 		VerifierID: verifierID,
 		IDToken:    idToken,
 	})
@@ -84,18 +88,17 @@ func makeRawAuth0Payload(t *testing.T, verifierID, idToken string) *bijson.RawMe
 }
 
 func newTestAuth0Verifier(domain, clientID string) *Auth0EmailVerifier {
-	return &Auth0EmailVerifier{
-		Identifier: "saral-auth0-email-passwordless",
-		Domain:     domain,
-		ClientID:   clientID,
-		HTTPClient: &http.Client{Timeout: 5 * time.Second},
-		keys:       make(map[string]*rsa.PublicKey),
-	}
+	v := NewAuth0EmailVerifier()
+	v.Domain = domain
+	v.ClientID = clientID
+	v.HTTPClient = &http.Client{Timeout: 5 * time.Second}
+	return v
 }
 
 func TestAuth0EmailVerifier_ValidAndAudFormats(t *testing.T) {
 	priv := mustGenerateTestRSAKey(t)
-	srv := startMockJWKSServer(t, "kid-1", &priv.PublicKey)
+	var hits int32
+	srv := startMockJWKSServer(t, "kid-1", &priv.PublicKey, &hits)
 	defer srv.Close()
 
 	clientID := "test-client-id"
@@ -105,9 +108,10 @@ func TestAuth0EmailVerifier_ValidAndAudFormats(t *testing.T) {
 	tests := []struct {
 		name string
 		aud  interface{}
+		iat  int64
 	}{
-		{name: "string audience", aud: clientID},
-		{name: "array audience", aud: []string{"other-aud", clientID}},
+		{name: "string audience", aud: clientID, iat: time.Now().Unix()},
+		{name: "array audience after 10 minutes", aud: []string{"other-aud", clientID}, iat: time.Now().Add(-10 * time.Minute).Unix()},
 	}
 
 	for _, tc := range tests {
@@ -118,6 +122,7 @@ func TestAuth0EmailVerifier_ValidAndAudFormats(t *testing.T) {
 				"email":          "User@Example.com",
 				"email_verified": true,
 				"name":           "Different Name",
+				"iat":            tc.iat,
 				"exp":            time.Now().Add(10 * time.Minute).Unix(),
 			})
 			ok, vid, err := verifier.VerifyRequestIdentity(makeRawAuth0Payload(t, "user@example.com", token))
@@ -129,24 +134,31 @@ func TestAuth0EmailVerifier_ValidAndAudFormats(t *testing.T) {
 			}
 		})
 	}
+
+	if got := atomic.LoadInt32(&hits); got != 1 {
+		t.Fatalf("expected JWKS to be cached (1 fetch), got %d", got)
+	}
 }
 
-func TestAuth0EmailVerifier_Rejections(t *testing.T) {
+func TestAuth0EmailVerifier_RejectionsAndThrottle(t *testing.T) {
 	priv := mustGenerateTestRSAKey(t)
 	wrongPriv := mustGenerateTestRSAKey(t)
-	srv := startMockJWKSServer(t, "kid-1", &priv.PublicKey)
+	var hits int32
+	srv := startMockJWKSServer(t, "kid-1", &priv.PublicKey, &hits)
 	defer srv.Close()
 
 	clientID := "test-client-id"
 	validHeader := map[string]interface{}{"alg": "RS256", "kid": "kid-1", "typ": "JWT"}
 	baseClaims := func() map[string]interface{} {
+		now := time.Now()
 		return map[string]interface{}{
 			"iss":            srv.URL + "/",
 			"aud":            clientID,
 			"email":          "alice@example.com",
 			"email_verified": true,
 			"name":           "victim@example.com",
-			"exp":            time.Now().Add(10 * time.Minute).Unix(),
+			"iat":            now.Unix(),
+			"exp":            now.Add(10 * time.Minute).Unix(),
 		}
 	}
 
@@ -192,6 +204,39 @@ func TestAuth0EmailVerifier_Rejections(t *testing.T) {
 				return signTestJWT(t, priv, validHeader, c)
 			}(),
 			wantSubstr: "expired",
+		},
+		{
+			name:       "rejects missing iat",
+			verifier:   newTestAuth0Verifier(srv.URL, clientID),
+			verifierID: "alice@example.com",
+			token: func() string {
+				c := baseClaims()
+				delete(c, "iat")
+				return signTestJWT(t, priv, validHeader, c)
+			}(),
+			wantSubstr: "missing iat",
+		},
+		{
+			name:       "rejects future iat",
+			verifier:   newTestAuth0Verifier(srv.URL, clientID),
+			verifierID: "alice@example.com",
+			token: func() string {
+				c := baseClaims()
+				c["iat"] = time.Now().Add(5 * time.Minute).Unix()
+				return signTestJWT(t, priv, validHeader, c)
+			}(),
+			wantSubstr: "issued in the future",
+		},
+		{
+			name:       "rejects stale iat beyond timeout",
+			verifier:   newTestAuth0Verifier(srv.URL, clientID),
+			verifierID: "alice@example.com",
+			token: func() string {
+				c := baseClaims()
+				c["iat"] = time.Now().Add(-2 * time.Hour).Unix()
+				return signTestJWT(t, priv, validHeader, c)
+			}(),
+			wantSubstr: "exceeded freshness window",
 		},
 		{
 			name:       "rejects wrong issuer",
@@ -259,5 +304,17 @@ func TestAuth0EmailVerifier_Rejections(t *testing.T) {
 			}
 		})
 	}
-}
 
+	// Verify JWKS refresh throttling on repeated unknown kids.
+	throttleVerifier := newTestAuth0Verifier(srv.URL, clientID)
+	atomic.StoreInt32(&hits, 0)
+	badKidToken := signTestJWT(t, priv, map[string]interface{}{"alg": "RS256", "kid": "unknown-1"}, baseClaims())
+	_, _, _ = throttleVerifier.VerifyRequestIdentity(makeRawAuth0Payload(t, "alice@example.com", badKidToken))
+	_, _, err := throttleVerifier.VerifyRequestIdentity(makeRawAuth0Payload(t, "alice@example.com", badKidToken))
+	if err == nil || !strings.Contains(err.Error(), "refresh throttled") {
+		t.Fatalf("expected throttled error on second unknown kid lookup, got: %v", err)
+	}
+	if got := atomic.LoadInt32(&hits); got != 1 {
+		t.Fatalf("expected 1 JWKS fetch due to throttling, got %d", got)
+	}
+}

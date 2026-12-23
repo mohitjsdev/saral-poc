@@ -1,20 +1,18 @@
 import log from 'loglevel'
-import { keccak256 } from 'web3-utils'
 
 import config from '../config'
 import localTssClient from '../handlers/Tkey/LocalTssClient'
 import torus from '../torus'
-import { ACCOUNT_TYPE, LINKED_VERIFIER_SUBIDENTIFIER } from '../utils/enums'
+import { ACCOUNT_TYPE } from '../utils/enums'
 
 const { torusController } = torus || {}
 
 export default {
   async calculatePostboxKey({ state, commit, dispatch }, payload) {
     try {
-      const { userInfo, embedState } = state
+      const { userInfo } = state
       const { oAuthToken: idToken } = payload
-      const currentVeriferConfig = embedState.loginConfig[userInfo.verifier]
-      if (config.localCluster && currentVeriferConfig?.linkedVerifier === 'test') {
+      if (config.localCluster && userInfo.verifier === 'test') {
         const postboxVerifierId = `${userInfo.verifierId}:tkey`
         const postboxKey = await dispatch('getTorusKey', {
           verifier: 'test',
@@ -29,36 +27,13 @@ export default {
         })
         return
       }
-      if (config.localCluster) {
-        const postboxKey = await dispatch('getTorusKey', {
-          verifier: userInfo.verifier,
-          verifierId: userInfo.verifierId,
-          verifierParams: { verifier_id: userInfo.verifierId },
-          oAuthToken: idToken,
-        })
-        commit('setPostboxKey', {
-          privateKey: postboxKey.privKey,
-          ethAddress: postboxKey.ethAddress,
-          metadataNonceHex: postboxKey.metadataNonce.toString(16),
-        })
-        return
-      }
-      const aggregateVerifierParams = { verify_params: [], sub_verifier_ids: [], verifier_id: '' }
-      const aggregateIdTokenSeeds = []
-      let aggregateVerifierId = ''
-
-      aggregateVerifierParams.verify_params.push({ verifier_id: userInfo.verifierId, idtoken: idToken })
-      aggregateVerifierParams.sub_verifier_ids.push(LINKED_VERIFIER_SUBIDENTIFIER)
-      aggregateIdTokenSeeds.push(idToken)
-      aggregateVerifierId = userInfo.verifierId // using last because idk
-      aggregateIdTokenSeeds.sort()
-      const aggregateIdToken = keccak256(aggregateIdTokenSeeds.join(String.fromCharCode(29))).slice(2)
-      aggregateVerifierParams.verifier_id = aggregateVerifierId
+      // Single direct verifier (TSS-only): used for both local and staging/production
+      // without aggregate/linked Torus verifiers.
       const postboxKey = await dispatch('getTorusKey', {
-        verifier: currentVeriferConfig.linkedVerifier,
-        verifierId: aggregateVerifierId,
-        verifierParams: aggregateVerifierParams,
-        oAuthToken: aggregateIdToken,
+        verifier: userInfo.verifier,
+        verifierId: userInfo.verifierId,
+        verifierParams: { verifier_id: userInfo.verifierId },
+        oAuthToken: idToken,
       })
       commit('setPostboxKey', {
         privateKey: postboxKey.privKey,

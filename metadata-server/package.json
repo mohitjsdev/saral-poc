@@ -4,6 +4,9 @@
   "private": true,
   "description": "PostgreSQL-backed metadata service for Saral-poc",
   "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js"
+  },
   "dependencies": {
     "@noble/curves": "^1.9.7",
     "@noble/hashes": "^1.8.2",

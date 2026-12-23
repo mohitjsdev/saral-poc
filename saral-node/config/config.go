@@ -88,6 +88,8 @@ type Config struct {
 
 	// IDs used for oauth verification.
 	GoogleClientID       string `json:"googleClientID" env:"GOOGLE_CLIENT_ID" mutable:"yes"`
+	Auth0Domain          string `json:"auth0Domain" env:"AUTH0_DOMAIN" mutable:"yes"`
+	Auth0ClientID        string `json:"auth0ClientID" env:"AUTH0_CLIENT_ID" mutable:"yes"`
 	FacebookAppID        string `json:"facebookAppID" env:"FACEBOOK_APP_ID" mutable:"yes"`
 	FacebookAppSecret    string `json:"facebookAppSecret" env:"FACEBOOK_APP_SECRET" mutable:"yes"`
 	TwitchClientID       string `json:"twitchClientID" env:"TWITCH_CLIENT_ID" mutable:"yes"`
