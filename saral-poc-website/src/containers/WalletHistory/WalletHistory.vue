@@ -258,7 +258,7 @@ export default {
               to: tx.to || '',
               transaction_hash: tx.hash || '',
               network: explorer.network,
-              status: tx.isError === '0' ? 'confirmed' : 'failed',
+              status: tx.isError === '0' && tx.txreceipt_status !== '0' ? 'confirmed' : 'failed',
               isEtherscan: true,
               input: tx.input || '',
               contract_address: tx.contractAddress || '',

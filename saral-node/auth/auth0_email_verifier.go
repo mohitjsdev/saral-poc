@@ -19,11 +19,6 @@ import (
 	"github.com/torusresearch/bijson"
 )
 
-const (
-	defaultAuth0Domain   = "https://dev-6z2hieuv8nm1hzy6.us.auth0.com"
-	defaultAuth0ClientID = "eouZUCg0kaVQeu1UVISXoDDrQVvAFOAd"
-)
-
 // Auth0EmailVerifier verifies Auth0 Passwordless Email RS256 ID tokens via JWKS.
 type Auth0EmailVerifier struct {
 	Identifier string
@@ -165,7 +160,7 @@ func (a *Auth0EmailVerifier) getPublicKey(kid string) (*rsa.PublicKey, error) {
 
 func audMatches(aud interface{}, expected string) bool {
 	if expected == "" {
-		return true
+		return false
 	}
 	switch v := aud.(type) {
 	case string:
@@ -182,6 +177,10 @@ func audMatches(aud interface{}, expected string) bool {
 
 // VerifyRequestIdentity cryptographically verifies an Auth0 RS256 ID token.
 func (a *Auth0EmailVerifier) VerifyRequestIdentity(rawPayload *bijson.RawMessage) (bool, string, error) {
+	if strings.TrimSpace(a.Domain) == "" || strings.TrimSpace(a.ClientID) == "" {
+		return false, "", errors.New("Auth0 email verifier is not configured (AUTH0_DOMAIN and AUTH0_CLIENT_ID are required)")
+	}
+
 	var p Auth0VerifierParams
 	if err := bijson.Unmarshal(*rawPayload, &p); err != nil {
 		return false, "", err
@@ -255,28 +254,21 @@ func (a *Auth0EmailVerifier) VerifyRequestIdentity(rawPayload *bijson.RawMessage
 
 	vidLower := strings.ToLower(p.VerifierID)
 	emailLower := strings.ToLower(strings.TrimSpace(claims.Email))
-	nameLower := strings.ToLower(strings.TrimSpace(claims.Name))
-	if vidLower != emailLower && vidLower != nameLower {
+	if emailLower == "" || vidLower != emailLower {
 		return false, "", fmt.Errorf("verifier_id %q does not match Auth0 token email %q", p.VerifierID, claims.Email)
 	}
 
-	return true, vidLower, nil
+	return true, emailLower, nil
 }
 
 // NewAuth0EmailVerifier constructs the Auth0 Email Passwordless verifier.
+// AUTH0_DOMAIN and AUTH0_CLIENT_ID must be provided via environment variables;
+// otherwise verification fails closed.
 func NewAuth0EmailVerifier() *Auth0EmailVerifier {
-	domain := strings.TrimSpace(os.Getenv("AUTH0_DOMAIN"))
-	if domain == "" {
-		domain = defaultAuth0Domain
-	}
-	clientID := strings.TrimSpace(os.Getenv("AUTH0_CLIENT_ID"))
-	if clientID == "" {
-		clientID = defaultAuth0ClientID
-	}
 	return &Auth0EmailVerifier{
 		Identifier: "saral-auth0-email-passwordless",
-		Domain:     domain,
-		ClientID:   clientID,
+		Domain:     strings.TrimSpace(os.Getenv("AUTH0_DOMAIN")),
+		ClientID:   strings.TrimSpace(os.Getenv("AUTH0_CLIENT_ID")),
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 		keys:       make(map[string]*rsa.PublicKey),
 	}

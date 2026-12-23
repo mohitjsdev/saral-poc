@@ -1,5 +1,9 @@
 version: '3'
 
+x-auth0-env: &auth0-env
+  AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+  AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -35,6 +39,8 @@ services:
   node_one:
     build: .
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -54,6 +60,8 @@ services:
   node_two:
     build: .
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -73,6 +81,8 @@ services:
   node_three:
     build: .
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -92,6 +102,8 @@ services:
   node_four:
     build: .
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -111,6 +123,8 @@ services:
   node_five:
     build: .
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -130,6 +144,8 @@ services:
   # ---------------- Public Cluster (192.167.10.21..25) ----------------
   pub_node_one:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -146,6 +162,8 @@ services:
 
   pub_node_two:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -162,6 +180,8 @@ services:
 
   pub_node_three:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -178,6 +198,8 @@ services:
 
   pub_node_four:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -194,6 +216,8 @@ services:
 
   pub_node_five:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -211,6 +235,8 @@ services:
   # ---------------- Private Cluster (192.167.10.31..35) ----------------
   priv_node_one:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -227,6 +253,8 @@ services:
 
   priv_node_two:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -243,6 +271,8 @@ services:
 
   priv_node_three:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -259,6 +289,8 @@ services:
 
   priv_node_four:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:
@@ -275,6 +307,8 @@ services:
 
   priv_node_five:
     image: torus:latest
+    environment:
+      <<: *auth0-env
     depends_on:
       - ganache
     ports:

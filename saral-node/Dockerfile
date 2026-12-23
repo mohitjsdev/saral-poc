@@ -29,5 +29,5 @@ COPY --from=node-build /src/cmd/localdeploy/localdeploy /torus/localdeploy
 ENV GODEBUG=madvdontneed=1
 
 EXPOSE 80 443 1080 6060 8080 18080 26656 26657 26660
-VOLUME ["/torus", "/root/https"]
+VOLUME ["/torus/data", "/root/https"]
 CMD ["/torus/dkgnode"]

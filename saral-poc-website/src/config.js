@@ -390,7 +390,7 @@ export default {
         showOnMobile: true,
         jwtParameters: {
           domain: LOGIN_DOMAIN,
-          verifierIdField: 'name',
+          verifierIdField: 'email',
           connection: 'email',
           isVerifierIdCaseSensitive: false,
         },
