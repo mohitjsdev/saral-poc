@@ -391,7 +391,7 @@ export default {
         jwtParameters: {
           domain: LOGIN_DOMAIN,
           verifierIdField: 'name',
-          connection: '',
+          connection: 'email',
           isVerifierIdCaseSensitive: false,
         },
         // For torus only

@@ -273,11 +273,12 @@
                   block
                   depressed
                   color="torusBrand1"
-                  :disabled="!formValid || speedSelected === '' || selectedVerifier === ''"
+                  :loading="isPreparingTransfer || isSendingTransfer"
+                  :disabled="!formValid || speedSelected === '' || selectedVerifier === '' || isPreparingTransfer || isSendingTransfer"
                   class="white--text gmt-wallet-transfer"
                   @click="onTransferClick"
                 >
-                  {{ t('walletTransfer.transfer') }}
+                  {{ isSendingTransfer ? 'Sending...' : t('walletTransfer.transfer') }}
                 </v-btn>
                 <v-dialog v-model="confirmDialog" max-width="375" persistent>
                   <TransferConfirm
@@ -356,6 +357,15 @@
         </v-card>
       </v-col>
     </v-row>
+    <v-dialog v-model="isSendingTransfer" max-width="375" persistent>
+      <v-card id="transfer-sending-modal" class="pa-8 text-center">
+        <v-progress-circular indeterminate color="torusBrand1" size="52" width="4" class="mb-5" />
+        <div class="headline font-weight-bold text_1--text mb-2">Sending Transaction...</div>
+        <p class="body-2 text_2--text mb-0">
+          Signing with Threshold (TSS) and broadcasting to {{ networkType.networkName || 'the network' }}. Please wait...
+        </p>
+      </v-card>
+    </v-dialog>
     <v-dialog v-model="messageModalShow" max-width="375" persistent>
       <MessageModal
         :detail-text="messageModalDetails.replace(/\{time\}/gi, timeTaken)"
@@ -480,6 +490,8 @@ export default {
       nonce: -1,
       camera: 'off',
       showQrScanner: false,
+      isPreparingTransfer: false,
+      isSendingTransfer: false,
     }
   },
   computed: {
@@ -917,23 +929,29 @@ export default {
       return toAddress
     },
     async onTransferClick() {
+      if (this.isPreparingTransfer || this.isSendingTransfer) return
       if (this.$refs.form.validate()) {
-        const toAddress = await this.calculateEthAddress()
-        if (!isAddress(toAddress)) {
-          // Show error body
-          this.messageModalShow = true
-          this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-          this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-          this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-          log.error('Invalid to Address')
-          return
+        this.isPreparingTransfer = true
+        try {
+          const toAddress = await this.calculateEthAddress()
+          if (!isAddress(toAddress)) {
+            // Show error body
+            this.messageModalShow = true
+            this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
+            this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
+            this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
+            log.error('Invalid to Address')
+            return
+          }
+          this.toEthAddress = toAddress
+          if (!this.hasCustomGasLimit) {
+            this.gas = await this.calculateGas(toAddress)
+          }
+          this.updateTotalCost()
+          this.confirmDialog = true
+        } finally {
+          this.isPreparingTransfer = false
         }
-        this.toEthAddress = toAddress
-        if (!this.hasCustomGasLimit) {
-          this.gas = await this.calculateGas(toAddress)
-        }
-        this.updateTotalCost()
-        this.confirmDialog = true
       }
     },
     changeSelectedToCurrency(value) {
@@ -971,110 +989,93 @@ export default {
       this.isSendAll = false
       this.changeSelectedToCurrency(0)
     },
+    handleTransferCallback(error, transactionHash, emailSymbol) {
+      this.isSendingTransfer = false
+      if (error) {
+        const regEx = /user denied transaction signature/i
+        const errorMessage = (error && error.message) || ''
+        if (!errorMessage.match(regEx)) {
+          this.messageModalShow = true
+          this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
+          if (/oauth session/i.test(errorMessage)) {
+            this.messageModalTitle = 'Session Expired'
+            this.messageModalDetails = 'Your login session expired. Please log out and sign in again to complete this transfer.'
+          } else {
+            this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
+            this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
+          }
+        }
+        log.error(error)
+      } else {
+        // Send email to the user
+        this.sendEmail(emailSymbol, transactionHash)
+        this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
+
+        this.messageModalShow = true
+        this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
+        this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
+        this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
+      }
+    },
     async sendCoin() {
+      if (this.isSendingTransfer) return
       const toAddress = this.toEthAddress
       const fastGasPrice = `0x${this.activeGasPrice.times(new BigNumber(10).pow(new BigNumber(9))).toString(16)}`
       const customNonceValue = this.nonce >= 0 ? `0x${this.nonce.toString(16)}` : undefined
-      if (this.contractType === CONTRACT_TYPE_ETH) {
-        const value = `0x${this.amount
-          .times(new BigNumber(10).pow(new BigNumber(18)))
-          .dp(0, BigNumber.ROUND_DOWN)
-          .toString(16)}`
-        log.info(this.gas.toString())
-        torus.web3.eth.sendTransaction(
-          {
-            from: this.selectedAddress,
-            to: toAddress,
-            value,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.selectedItem.symbol, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
-      } else if (this.contractType === CONTRACT_TYPE_ERC20) {
-        const value = `0x${this.amount
-          .times(new BigNumber(10).pow(new BigNumber(this.selectedItem.decimals)))
-          .dp(0, BigNumber.ROUND_DOWN)
-          .toString(16)}`
-        this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, value).send(
-          {
-            from: this.selectedAddress,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.selectedItem.symbol, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
-      } else if (this.contractType === CONTRACT_TYPE_ERC721) {
-        this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, this.assetSelected.tokenId).send(
-          {
-            from: this.selectedAddress,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.assetSelected.name, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
+      this.isSendingTransfer = true
+      try {
+        let txPromiEvent = null
+        if (this.contractType === CONTRACT_TYPE_ETH) {
+          const value = `0x${this.amount
+            .times(new BigNumber(10).pow(new BigNumber(18)))
+            .dp(0, BigNumber.ROUND_DOWN)
+            .toString(16)}`
+          log.info(this.gas.toString())
+          txPromiEvent = torus.web3.eth.sendTransaction(
+            {
+              from: this.selectedAddress,
+              to: toAddress,
+              value,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.selectedItem.symbol)
+          )
+        } else if (this.contractType === CONTRACT_TYPE_ERC20) {
+          const value = `0x${this.amount
+            .times(new BigNumber(10).pow(new BigNumber(this.selectedItem.decimals)))
+            .dp(0, BigNumber.ROUND_DOWN)
+            .toString(16)}`
+          txPromiEvent = this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, value).send(
+            {
+              from: this.selectedAddress,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.selectedItem.symbol)
+          )
+        } else if (this.contractType === CONTRACT_TYPE_ERC721) {
+          txPromiEvent = this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, this.assetSelected.tokenId).send(
+            {
+              from: this.selectedAddress,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.assetSelected.name)
+          )
+        } else {
+          this.isSendingTransfer = false
+        }
+        // Prevent web3 PromiEvent rejections from triggering unhandled runtime overlays
+        // (errors are already handled by handleTransferCallback).
+        if (txPromiEvent && typeof txPromiEvent.catch === 'function') {
+          txPromiEvent.catch(() => {})
+        }
+      } catch (error) {
+        this.handleTransferCallback(error, null, '')
       }
     },
     getEthAmount(gas, gasPrice) {

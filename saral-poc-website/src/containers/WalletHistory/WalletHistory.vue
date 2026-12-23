@@ -175,15 +175,17 @@ export default {
     calculatedFinalTx() {
       const currentHost = this.networkType && this.networkType.host
       const scopedPastTx = (this.pastTx || []).filter((tx) => !tx.networkType || !currentHost || tx.networkType === currentHost)
-      let finalTx = [...scopedPastTx, ...this.etherscanTx, ...this.explorerTx]
+      let finalTx = [...this.explorerTx, ...this.etherscanTx, ...scopedPastTx]
       finalTx = finalTx.reduce((accumulator, x) => {
         x.actionIcon = this.getIcon(x)
         x.actionText = this.getActionText(x)
         x.statusText = this.getStatusText(x.status)
         x.dateFormatted = formatDate(x.date)
         x.timeFormatted = this.formatTime(x.date)
-        const dedupeKey = x.transaction_hash || x.etherscanLink
-        if (!dedupeKey || accumulator.findIndex((y) => (y.transaction_hash || y.etherscanLink) === dedupeKey) === -1) accumulator.push(x)
+        const dedupeKey = (x.transaction_hash || x.etherscanLink || '').toLowerCase()
+        if (!dedupeKey || accumulator.findIndex((y) => (y.transaction_hash || y.etherscanLink || '').toLowerCase() === dedupeKey) === -1) {
+          accumulator.push(x)
+        }
         return accumulator
       }, [])
       return finalTx.sort((a, b) => b.date - a.date) || []

@@ -96,6 +96,69 @@ class TorusExtended extends Torus {
   clearLocalAuthCache() {
     this._lastLocalAuthByCluster.clear()
     this._lastOAuthTokenByUser.clear()
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        const prefix = 'saral_oauth_token:'
+        Object.keys(window.sessionStorage).forEach((key) => {
+          if (key.startsWith(prefix)) window.sessionStorage.removeItem(key)
+        })
+      }
+    } catch {
+      // ignore storage access errors in restricted contexts
+    }
+  }
+
+  _isJwtExpired(token) {
+    if (!token || typeof token !== 'string') return false
+    const parts = token.split('.')
+    if (parts.length !== 3) return false
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+      const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+      const payload = JSON.parse(window.atob(padded))
+      return typeof payload.exp === 'number' && Date.now() >= payload.exp * 1000
+    } catch {
+      return false
+    }
+  }
+
+  _setSessionToken(userKey, token) {
+    if (!userKey || !token) return
+    this._lastOAuthTokenByUser.set(userKey, token)
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        window.sessionStorage.setItem(`saral_oauth_token:${userKey}`, token)
+      }
+    } catch {
+      // ignore storage quota / privacy mode errors
+    }
+  }
+
+  _getSessionToken(userKey) {
+    if (!userKey) return ''
+    let token = this._lastOAuthTokenByUser.get(userKey) || ''
+    if (!token) {
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          token = window.sessionStorage.getItem(`saral_oauth_token:${userKey}`) || ''
+        }
+      } catch {
+        token = ''
+      }
+    }
+    if (token && this._isJwtExpired(token)) {
+      this._lastOAuthTokenByUser.delete(userKey)
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          window.sessionStorage.removeItem(`saral_oauth_token:${userKey}`)
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return ''
+    }
+    if (token) this._lastOAuthTokenByUser.set(userKey, token)
+    return token
   }
 
   async getPublicAddress(endpoints, torusNodePub, verifierParams, isExtended) {
@@ -151,9 +214,10 @@ class TorusExtended extends Torus {
 
   async getLocalAuthSignatures(endpoints, verifier, verifierId, baseIdToken) {
     const resolvedVerifierId = String(verifierId)
-    const effectiveToken = baseIdToken || (verifier === 'test' ? 'blublu' : this._lastOAuthTokenByUser.get(`${verifier}:${resolvedVerifierId}`) || '')
+    const userKey = `${verifier}:${resolvedVerifierId}`
+    const effectiveToken = baseIdToken || (verifier === 'test' ? 'blublu' : this._getSessionToken(userKey))
     if (!effectiveToken) {
-      throw new Error('OAuth session token missing. Please log out and sign in again.')
+      throw new Error('OAuth session expired. Please log out and sign in again.')
     }
     const clusterKey = endpoints.join('|')
     const cached = this._lastLocalAuthByCluster.get(clusterKey)
@@ -270,7 +334,7 @@ class TorusExtended extends Torus {
     }
     const resolvedVerifierId = String(verifierParams?.verifier_id || verifierParams?.id || '')
     if (resolvedVerifierId && idToken) {
-      this._lastOAuthTokenByUser.set(`${verifier}:${resolvedVerifierId}`, idToken)
+      this._setSessionToken(`${verifier}:${resolvedVerifierId}`, idToken)
     }
     this._lastLocalAuthByCluster.set(endpoints.join('|'), {
       verifier,
