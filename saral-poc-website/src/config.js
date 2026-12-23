@@ -54,6 +54,7 @@ const {
   VUE_APP_TWITTER_CLIENT_ID,
   VUE_APP_LOGIN_DOMAIN,
   VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID,
+  VUE_APP_USE_AUTH0_FOR_GOOGLE,
   VUE_APP_WECHAT_CLIENT_ID,
   VUE_APP_KAKAO_CLIENT_ID,
   VUE_APP_LOCAL_CLUSTER,
@@ -85,7 +86,9 @@ if (VUE_APP_BYPASS_OAUTH === 'true' && isProduction && !isLocalCluster) {
   log.error('Security guard: VUE_APP_BYPASS_OAUTH=true is ignored in production builds.')
 }
 
-const useAuth0ForGoogle = Boolean(HOSTED_EMAIL_PASSWORDLESS_VERIFIER && VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID && LOGIN_DOMAIN)
+const useAuth0ForGoogle =
+  VUE_APP_USE_AUTH0_FOR_GOOGLE === 'true' &&
+  Boolean(HOSTED_EMAIL_PASSWORDLESS_VERIFIER && VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID && LOGIN_DOMAIN)
 
 // In Modal, show 6 by default (view more)
 export default {
