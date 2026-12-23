@@ -264,11 +264,11 @@ for attempt in $(seq 1 180); do
 done
 
 if [ "$ready" != true ]; then
-  echo "ERROR: 3-cluster Torus Go nodes did not become ready within 180s." >&2
+  echo "ERROR: 3-cluster Saral Go nodes did not become ready within 180s." >&2
   "$SCRIPT_DIR/local-status.sh" || true
   exit 1
 fi
-echo "All 3 Torus clusters ready (15/15 Go nodes BFT + DKG active)."
+echo "All 3 Saral clusters ready (15/15 Go nodes BFT + DKG active)."
 
 echo "[5/7] Starting PostgreSQL-backed metadata service on $METADATA_URL..."
 stop_pid_file "$RUN_DIR/metadata-mock.pid" "metadata-mock"

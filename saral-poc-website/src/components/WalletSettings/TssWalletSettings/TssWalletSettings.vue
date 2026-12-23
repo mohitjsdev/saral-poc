@@ -21,12 +21,12 @@
     <div v-if="!tssState.initialized">
       <div class="mb-4">
         <v-btn id="create-tss-wallet-btn" color="torusBrand1" class="white--text px-5" :loading="busy" @click="createTssWallet">
-          Create TSS Wallet
+          Create Saral Wallet
         </v-btn>
       </div>
 
       <v-divider class="my-4" />
-      <div class="caption font-weight-bold text_1--text mb-2">Recover Existing TSS Wallet with Backup Factor Key</div>
+      <div class="caption font-weight-bold text_1--text mb-2">Recover Existing Saral Wallet with Backup Factor Key</div>
       <v-text-field
         id="recover-tss-factor-input"
         v-model="factorInput"
@@ -70,14 +70,14 @@
         :disabled="!isValidHex64(importKeyInput)"
         @click="importPrivateKeyIntoTss"
       >
-        Import Key as TSS Wallet
+        Import Key as Saral Wallet
       </v-btn>
     </div>
 
     <div v-else>
       <div class="saral-tss-box pa-4 mb-4">
         <div class="d-flex align-center justify-space-between mb-1">
-          <span class="caption text_3--text font-weight-medium">TSS Wallet Address</span>
+          <span class="caption text_3--text font-weight-medium">Saral Wallet Address</span>
           <v-btn
             v-if="selectedAddress.toLowerCase() !== tssState.tssAddress.toLowerCase()"
             id="use-tss-account-btn"
@@ -280,10 +280,10 @@ export default {
       this.busy = true
       try {
         const status = await this.enableTssWallet({ makeDefault: true })
-        this.successMsg = `TSS wallet created: ${status.tssAddress}`
+        this.successMsg = `Saral wallet created: ${status.tssAddress}`
       } catch (error) {
         log.error('createTssWallet error:', error)
-        this.errorMsg = error.message || 'Failed to create TSS wallet'
+        this.errorMsg = error.message || 'Failed to create Saral wallet'
       } finally {
         this.busy = false
       }
@@ -294,10 +294,10 @@ export default {
       try {
         const status = await this.enableTssWallet({ factorKeyHex: this.factorInput.trim(), makeDefault: true })
         this.factorInput = ''
-        this.successMsg = `Recovered TSS wallet: ${status.tssAddress}`
+        this.successMsg = `Recovered Saral wallet: ${status.tssAddress}`
       } catch (error) {
         log.error('recoverTssWallet error:', error)
-        this.errorMsg = error.message || 'Failed to recover TSS wallet'
+        this.errorMsg = error.message || 'Failed to recover Saral wallet'
       } finally {
         this.busy = false
       }
@@ -308,7 +308,7 @@ export default {
       try {
         const status = await this.enableTssWallet({ importKeyHex: this.importKeyInput.trim(), makeDefault: true })
         this.importKeyInput = ''
-        this.successMsg = `Imported key as TSS wallet: ${status.tssAddress}`
+        this.successMsg = `Imported key as Saral wallet: ${status.tssAddress}`
       } catch (error) {
         log.error('importPrivateKeyIntoTss error:', error)
         this.errorMsg = error.message || 'Failed to import key into TSS'

@@ -217,7 +217,7 @@ export default class AccountTracker {
       })
       return this.store.updateState({ accounts })
     } catch (error) {
-      log.warn('Torus - Account Tracker single call balance fetch failed', error)
+      log.warn('Saral - Account Tracker single call balance fetch failed', error)
       return Promise.all(addresses.map((x) => this._updateAccount(x)))
     }
   }

@@ -41,7 +41,7 @@ if [ "$CONFIRMED" != true ]; then
     echo "ERROR: Refusing destructive reset in non-interactive mode without --yes." >&2
     exit 1
   fi
-  echo "WARNING: This permanently deletes Ganache blockchain state, 3-cluster Torus DKG shares, metadata, and tx history."
+  echo "WARNING: This permanently deletes Ganache blockchain state, 3-cluster Saral DKG shares, metadata, and tx history."
   printf 'Type RESET to continue: '
   read -r reply
   if [ "$reply" != "RESET" ]; then
@@ -77,4 +77,4 @@ rm -rf \
   "$RUN_DIR"/*.log
 
 mkdir -p "$RUN_DIR" "$RUN_DIR/tss-nodes/foundation" "$RUN_DIR/tss-nodes/public" "$RUN_DIR/tss-nodes/private"
-echo "Clean slate ready. Run ./scripts/local-up.sh to initialize a fresh 3-cluster Torus stack."
+echo "Clean slate ready. Run ./scripts/local-up.sh to initialize a fresh 3-cluster Saral stack."

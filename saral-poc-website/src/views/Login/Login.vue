@@ -179,16 +179,16 @@
 
     <v-dialog id="tss-create-dialog" v-model="createDialog" persistent max-width="440">
       <v-card class="pa-6">
-        <div class="headline font-weight-bold text_1--text mb-2">Create TSS Wallet</div>
+        <div class="headline font-weight-bold text_1--text mb-2">Create Saral Wallet</div>
         <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">Signed in as: {{ userInfo.verifierId }}</div>
-        <div class="body-2 text_2--text mb-4">No TSS wallet exists for this account yet. Click below to initialize your TSS wallet.</div>
+        <div class="body-2 text_2--text mb-4">No Saral wallet exists for this account yet. Click below to initialize your Saral wallet.</div>
         <v-alert v-if="createError" id="login-create-error" type="error" dense text class="caption mb-3">
           {{ createError }}
         </v-alert>
         <div class="d-flex justify-end">
           <v-btn text class="mr-2" :disabled="createBusy" @click="cancelTssCreate">Cancel</v-btn>
           <v-btn id="login-create-tss-wallet-btn" color="torusBrand1" class="white--text" :loading="createBusy" @click="submitTssCreate">
-            Create TSS Wallet
+            Create Saral Wallet
           </v-btn>
         </div>
       </v-card>
@@ -196,10 +196,10 @@
 
     <v-dialog id="tss-recovery-dialog" v-model="recoveryDialog" persistent max-width="440">
       <v-card class="pa-6">
-        <div class="headline font-weight-bold text_1--text mb-2">Recover TSS Wallet</div>
+        <div class="headline font-weight-bold text_1--text mb-2">Recover Saral Wallet</div>
         <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">Account: {{ userInfo.verifierId }}</div>
         <div class="body-2 text_2--text mb-3">
-          This account already has a TSS wallet. Enter a saved 64-hex backup factor private key to recover it on this device.
+          This account already has a Saral wallet. Enter a saved 64-hex backup factor private key to recover it on this device.
         </div>
         <v-alert v-if="recoveryError" id="login-recovery-error" type="error" dense text class="caption mb-3">
           {{ recoveryError }}
@@ -348,7 +348,7 @@ export default {
         if (!this.isLogout && this.selectedAddress === '' && this.postboxKey?.privateKey && this.userInfo?.verifier && this.userInfo?.verifierId) {
           const probe = await this.checkPendingTssSetup()
           if (probe && probe.hasExistingTss) {
-            this.recoveryError = 'TSS wallet already exists for this account. Enter your backup factor key to recover it on this device.'
+            this.recoveryError = 'Saral wallet already exists for this account. Enter your backup factor key to recover it on this device.'
             this.recoveryDialog = true
           } else if (probe) {
             this.createError = ''
@@ -458,7 +458,7 @@ export default {
         this.createDialog = false
       } catch (error) {
         log.error('TSS create error:', error)
-        this.createError = error.message || 'Failed to create TSS wallet'
+        this.createError = error.message || 'Failed to create Saral wallet'
       } finally {
         this.createBusy = false
       }
@@ -479,7 +479,7 @@ export default {
         this.recoveryFactorKey = ''
       } catch (error) {
         log.error('TSS recovery error:', error)
-        this.recoveryError = error.message || 'Failed to recover TSS wallet with the provided factor key'
+        this.recoveryError = error.message || 'Failed to recover Saral wallet with the provided factor key'
       } finally {
         this.recoveryBusy = false
       }

@@ -12,7 +12,7 @@ usage() {
   cat <<'EOF'
 Usage: ./scripts/setup.sh [--rebuild-docker] [--offline]
 
-Prepares and builds all local Torus components without modifying persisted runtime data:
+Prepares and builds all local Saral components without modifying persisted runtime data:
   1. Verifies local prerequisites (Docker, Docker Compose, Node.js, curl, python3)
   2. Ensures local torus:latest and trufflesuite/ganache-cli:v6.4.3 Docker images exist
   3. Runs saral-poc-website offline pre-build asset/locale generation

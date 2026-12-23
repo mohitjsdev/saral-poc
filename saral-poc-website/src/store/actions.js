@@ -451,7 +451,7 @@ export default {
 
     const postboxKeyHex = state.postboxKey?.privateKey || ''
     if (!postboxKeyHex) {
-      throw new Error('Missing user postbox key for TSS wallet setup')
+      throw new Error('Missing user postbox key for Saral wallet setup')
     }
     const { hasExistingTss } = await localTssClient.probeExistingTssWallet({
       postboxKeyHex,

@@ -182,7 +182,7 @@ class CurrencyController {
       }
     } catch (error) {
       // reset current conversion rate
-      log.warn('Torus - Failed to query currency conversion:', nativeCurrency, currentCurrency, error)
+      log.warn('Saral - Failed to query currency conversion:', nativeCurrency, currentCurrency, error)
       this.setConversionRate(0)
       this.setConversionDate('N/A')
       // throw error

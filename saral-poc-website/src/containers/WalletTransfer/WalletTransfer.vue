@@ -13,8 +13,8 @@
     </div>
 
     <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" class="pa-6 pa-sm-7" style="max-width: 560px">
-      <div class="headline font-weight-bold text_1--text mb-2">No TSS Wallet Found</div>
-      <p class="body-2 text_2--text mb-5">Create or recover your TSS wallet first to view account balances and send transfers.</p>
+      <div class="headline font-weight-bold text_1--text mb-2">No Saral Wallet Found</div>
+      <p class="body-2 text_2--text mb-5">Create or recover your Saral wallet first to view account balances and send transfers.</p>
       <v-btn id="transfer-go-home-btn" color="torusBrand1" class="white--text px-6" @click="$router.push({ name: 'walletHome' }).catch(() => {})">
         Go to Home
       </v-btn>

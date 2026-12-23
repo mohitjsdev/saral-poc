@@ -31,7 +31,7 @@ fi
 load_nvm_node
 
 echo ""
-echo "--- [1. Torus & TSS Clusters] 5 Torus nodes JRPC/Metrics + 5 TSS nodes /healthz ---"
+echo "--- [1. Saral & TSS Clusters] 5 Saral nodes JRPC/Metrics + 5 TSS nodes /healthz ---"
 a1_ok=true
 for idx in 0 1 2 3 4; do
   jport="${NODE_JRPC_PORTS[$idx]}"
@@ -45,9 +45,9 @@ for idx in 0 1 2 3 4; do
   fi
 done
 if [ "$a1_ok" = true ]; then
-  record_result "Nodes: 5 Torus + 5 TSS nodes ready" "PASS" "18081..18085 Ping OK, 7001..7005 OK, 19011..19015 /healthz OK"
+  record_result "Nodes: 5 Saral + 5 TSS nodes ready" "PASS" "18081..18085 Ping OK, 7001..7005 OK, 19011..19015 /healthz OK"
 else
-  record_result "Nodes: 5 Torus + 5 TSS nodes ready" "FAIL" "One or more Torus or TSS nodes unreachable"
+  record_result "Nodes: 5 Saral + 5 TSS nodes ready" "FAIL" "One or more Saral or TSS nodes unreachable"
 fi
 
 echo ""
@@ -281,10 +281,10 @@ else
 fi
 
 echo ""
-echo "--- Restoring full local Torus stack ---"
+echo "--- Restoring full local Saral stack ---"
 "$SCRIPT_DIR/local-up.sh" >/dev/null
 if "$SCRIPT_DIR/local-status.sh"; then
-  record_result "Final Stack: local-status.sh" "PASS" "All Torus local services UP"
+  record_result "Final Stack: local-status.sh" "PASS" "All Saral local services UP"
 else
   record_result "Final Stack: local-status.sh" "FAIL" "One or more services down after restore"
 fi

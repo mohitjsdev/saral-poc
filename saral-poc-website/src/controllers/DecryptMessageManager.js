@@ -87,7 +87,7 @@ export default class DecryptMessageManager extends EventEmitter {
           case 'decrypted':
             return resolve(data.rawData)
           case 'rejected':
-            return reject(ethErrors.provider.userRejectedRequest('Torus Decryption: User denied message Ddecryption.'))
+            return reject(ethErrors.provider.userRejectedRequest('Saral Decryption: User denied message decryption.'))
           case 'errored':
             return reject(new Error(`Torus Decryption: ${data.error}`))
           default:

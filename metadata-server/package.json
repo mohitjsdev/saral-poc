@@ -1,5 +1,5 @@
 {
-  "name": "torus-local-metadata-service",
+  "name": "saral-metadata-service",
   "version": "1.0.0",
   "private": true,
   "description": "PostgreSQL-backed metadata service for Saral-poc",
