@@ -73,15 +73,15 @@ function onloadTorus(torus) {
   torus.web3 = new Web3(torusController.provider)
 
   const proxyNetwork = resolveLocalOriginUrl('/local-rpc', process.env.VUE_APP_PROXY_NETWORK)
-  torus.nodeDetailManager =
-    proxyNetwork && proxyNetwork.startsWith('http://')
-      ? createLocalNodeDetailManager({
-          rpcUrl: proxyNetwork,
-          proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
-          publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
-          privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
-        })
-      : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
+  const useLocalNodeDetailManager = Boolean(proxyNetwork) && (process.env.VUE_APP_LOCAL_CLUSTER === 'true' || proxyNetwork.startsWith('http://'))
+  torus.nodeDetailManager = useLocalNodeDetailManager
+    ? createLocalNodeDetailManager({
+      rpcUrl: proxyNetwork,
+      proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
+      publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
+      privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
+    })
+    : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
   torus.nodeDetailManager
     .getNodeDetails()
     .then((nodeDetails) => log.info(nodeDetails))
