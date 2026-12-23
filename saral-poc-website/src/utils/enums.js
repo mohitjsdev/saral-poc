@@ -18,6 +18,7 @@ export const LOCALHOST = 'localhost'
 export const GOERLI = 'goerli'
 export const RPC = 'rpc'
 export const MST_MAINNET = 'mst_mainnet'
+export const DEFAULT_NETWORK_VERSION = 2
 export const MST_TESTNET = 'mst_testnet'
 export const MST_CORAL_TESTNET = 'mst_coral_testnet'
 

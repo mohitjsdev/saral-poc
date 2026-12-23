@@ -106,9 +106,9 @@ function resetStore(store, handler, initState) {
 }
 
 export default {
-  async logOut({ commit, state }, _) {
+  async logOut({ commit }, _) {
     controllersSubscribed = false
-    commit('logOut', { ...initialState, networkType: state.networkType, networkId: state.networkId })
+    commit('logOut', { ...initialState, networkType: sanitizeNetworkType(), networkId: 0 })
     // commit('setTheme', THEME_LIGHT_BLUE_NAME)
     // if (storageAvailable('sessionStorage')) window.sessionStorage.clear()
     statusStream.write({ loggedIn: false })
