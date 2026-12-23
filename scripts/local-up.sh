@@ -300,6 +300,7 @@ if [ ! -d "$TSS_DIR/node_modules" ]; then
   echo "ERROR: $TSS_DIR/node_modules missing. Run 'cd $TSS_DIR && npm install'." >&2
   exit 1
 fi
+load_env_defaults "$TSS_DIR/.env"
 for cluster in "${CLUSTER_NAMES[@]}"; do
   mkdir -p "$RUN_DIR/tss-nodes/$cluster"
   jbase="$(cluster_jrpc_base "$cluster")"
@@ -326,7 +327,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
         ALL_TORUS_JRPC_URLS="$all_jrpc" \
         DATA_DIR="$RUN_DIR/tss-nodes/$cluster" \
         ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" \
-        node src/server.js </dev/null >"$RUN_DIR/tss-node-${cluster}-${i}.log" 2>&1 &
+        node --env-file-if-exists=.env src/server.js </dev/null >"$RUN_DIR/tss-node-${cluster}-${i}.log" 2>&1 &
       echo $! >"$RUN_DIR/tss-node-${cluster}-${i}.pid"
     )
   done
