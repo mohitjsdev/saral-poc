@@ -228,7 +228,7 @@ export default {
       }
     },
     userEmail() {
-      return 'TSS Threshold Wallet'
+      return 'Wallet'
     },
     userIcon() {
       return getUserIcon(this.accountType, this.userInfo.typeOfLogin)

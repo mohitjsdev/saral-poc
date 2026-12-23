@@ -33,6 +33,7 @@
   }
 
   &.network-chip--mainnet,
+  &.network-chip--mst_mainnet,
   &.network-chip--xdai {
     .network-chip__dot {
       background: var(--v-success-base);

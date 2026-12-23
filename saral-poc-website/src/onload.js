@@ -76,11 +76,11 @@ function onloadTorus(torus) {
   const useLocalNodeDetailManager = Boolean(proxyNetwork) && (process.env.VUE_APP_LOCAL_CLUSTER === 'true' || proxyNetwork.startsWith('http://'))
   torus.nodeDetailManager = useLocalNodeDetailManager
     ? createLocalNodeDetailManager({
-      rpcUrl: proxyNetwork,
-      proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
-      publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
-      privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
-    })
+        rpcUrl: proxyNetwork,
+        proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
+        publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
+        privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
+      })
     : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
   torus.nodeDetailManager
     .getNodeDetails()

@@ -275,7 +275,7 @@ export default {
         if (error.code === 'TSS_RECOVERY_REQUIRED' || /already exists/i.test(error.message || '')) {
           this.hasExistingTss = true
         }
-        this.tssCreateError = error.message || 'Failed to create Saral wallet'
+        this.tssCreateError = error.message || 'Failed to create wallet'
       } finally {
         this.creatingTss = false
       }
@@ -292,7 +292,7 @@ export default {
         this.factorInput = ''
         this.hasExistingTss = false
       } catch (error) {
-        this.tssCreateError = error.message || 'Failed to recover Saral wallet'
+        this.tssCreateError = error.message || 'Failed to recover wallet'
       } finally {
         this.recoveringTss = false
       }

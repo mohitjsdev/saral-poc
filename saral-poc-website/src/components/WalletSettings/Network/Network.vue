@@ -87,8 +87,7 @@ import { BroadcastChannel } from 'broadcast-channel'
 import log from 'loglevel'
 import { mapState } from 'vuex'
 
-import config from '../../../config'
-import { LOCALHOST, RPC, RPC_DISPLAY_NAME, SUPPORTED_NETWORK_TYPES } from '../../../utils/enums'
+import { LOCALHOST, MAINNET, RPC, RPC_DISPLAY_NAME, SUPPORTED_NETWORK_TYPES } from '../../../utils/enums'
 import { broadcastChannelOptions, isValidHttpUrl } from '../../../utils/utils'
 
 export default {
@@ -110,7 +109,7 @@ export default {
       const customRpcs = Object.values(this.supportedNetworks).filter(
         (n) => n && n.host && /^https?:\/\//i.test(n.host) && !SUPPORTED_NETWORK_TYPES[n.host]
       )
-      const list = [...Object.values(SUPPORTED_NETWORK_TYPES), ...customRpcs].filter((n) => config.localCluster || n.host !== LOCALHOST)
+      const list = [...Object.values(SUPPORTED_NETWORK_TYPES), ...customRpcs].filter((n) => n.host !== MAINNET && n.host !== LOCALHOST)
       return [
         ...list,
         {

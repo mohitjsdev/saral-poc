@@ -1,10 +1,7 @@
 <template>
   <div class="tss-wallet-settings pa-4">
     <div class="d-flex align-center justify-space-between mb-4">
-      <div>
-        <div class="body-2 font-weight-semibold text_1--text">Threshold Signature Scheme</div>
-        <div class="caption text_3--text">Manage device &amp; backup factor keys</div>
-      </div>
+      <div class="caption text_3--text">Manage device &amp; backup factor keys</div>
       <span id="tss-status-badge" class="saral-status-badge" :class="tssState.initialized ? 'is-active' : 'is-muted'">
         <span class="saral-status-dot" />
         {{ tssState.initialized ? 'Active' : 'Not Enabled' }}
@@ -20,13 +17,11 @@
 
     <div v-if="!tssState.initialized">
       <div class="mb-4">
-        <v-btn id="create-tss-wallet-btn" color="torusBrand1" class="white--text px-5" :loading="busy" @click="createTssWallet">
-          Create Saral Wallet
-        </v-btn>
+        <v-btn id="create-tss-wallet-btn" color="torusBrand1" class="white--text px-5" :loading="busy" @click="createTssWallet">Create Wallet</v-btn>
       </div>
 
       <v-divider class="my-4" />
-      <div class="caption font-weight-bold text_1--text mb-2">Recover Existing Saral Wallet with Backup Factor Key</div>
+      <div class="caption font-weight-bold text_1--text mb-2">Recover Existing Wallet with Backup Factor Key</div>
       <v-text-field
         id="recover-tss-factor-input"
         v-model="factorInput"
@@ -50,7 +45,7 @@
       </v-btn>
 
       <v-divider class="my-4" />
-      <div class="caption font-weight-bold text_1--text mb-2">Import Existing ECDSA Private Key into TSS</div>
+      <div class="caption font-weight-bold text_1--text mb-2">Import Existing Private Key into Wallet</div>
       <v-text-field
         id="import-tss-key-input"
         v-model="importKeyInput"
@@ -58,7 +53,7 @@
         outlined
         hide-details="auto"
         :rules="[factorKeyRule]"
-        placeholder="64-hex private key to split into TSS"
+        placeholder="64-hex private key to import into wallet"
         class="mb-2 caption saral-mono"
       />
       <v-btn
@@ -70,14 +65,14 @@
         :disabled="!isValidHex64(importKeyInput)"
         @click="importPrivateKeyIntoTss"
       >
-        Import Key as Saral Wallet
+        Import Key as Wallet
       </v-btn>
     </div>
 
     <div v-else>
       <div class="saral-tss-box pa-4 mb-4">
         <div class="d-flex align-center justify-space-between mb-1">
-          <span class="caption text_3--text font-weight-medium">Saral Wallet Address</span>
+          <span class="caption text_3--text font-weight-medium">Wallet Address</span>
           <v-btn
             v-if="selectedAddress.toLowerCase() !== tssState.tssAddress.toLowerCase()"
             id="use-tss-account-btn"
@@ -104,14 +99,14 @@
             <strong class="ml-1">{{ tssState.tssTag }}</strong>
           </v-chip>
           <v-chip x-small label class="caption tabular-nums">
-            RSS Nonce:
+            Wallet Nonce:
             <strong id="tss-nonce-value" class="ml-1">{{ tssState.tssNonce }}</strong>
           </v-chip>
         </div>
       </div>
 
       <div class="d-flex align-center justify-space-between mb-2">
-        <div class="caption font-weight-bold text_1--text">TSS Factors ({{ tssState.factors.length }})</div>
+        <div class="caption font-weight-bold text_1--text">Wallet Factors ({{ tssState.factors.length }})</div>
         <v-chip v-if="tssState.factors.length < 2" x-small color="warning" text-color="white" class="font-weight-bold">Add Backup</v-chip>
       </div>
 
@@ -199,7 +194,7 @@
         <div v-if="pendingDeleteFactor" class="body-2 text_2--text mb-4">
           This will permanently revoke
           <strong>{{ pendingDeleteFactor.label }} (#{{ pendingDeleteFactor.tssIndex }})</strong>
-          and rotate TSS shares across all 3 clusters.
+          and rotate wallet shares across all 3 clusters.
         </div>
         <div class="d-flex justify-end" style="gap: 8px">
           <v-btn text :disabled="busy" @click="deleteDialog = false">Cancel</v-btn>
@@ -257,7 +252,7 @@ export default {
     downloadBackupFile() {
       if (!this.lastGeneratedFactorKey) return
       const payload = {
-        wallet: 'Saral TSS Threshold Wallet',
+        wallet: 'Wallet',
         tssAddress: this.tssState.tssAddress,
         tssTag: this.tssState.tssTag,
         tssNonce: this.tssState.tssNonce,
@@ -268,7 +263,7 @@ export default {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `saral-tss-backup-${(this.tssState.tssAddress || 'wallet').slice(0, 10)}.json`
+      link.download = `saral-wallet-backup-${(this.tssState.tssAddress || 'wallet').slice(0, 10)}.json`
       document.body.append(link)
       link.click()
       link.remove()
@@ -280,10 +275,10 @@ export default {
       this.busy = true
       try {
         const status = await this.enableTssWallet({ makeDefault: true })
-        this.successMsg = `Saral wallet created: ${status.tssAddress}`
+        this.successMsg = `Wallet created: ${status.tssAddress}`
       } catch (error) {
         log.error('createTssWallet error:', error)
-        this.errorMsg = error.message || 'Failed to create Saral wallet'
+        this.errorMsg = error.message || 'Failed to create wallet'
       } finally {
         this.busy = false
       }
@@ -294,10 +289,10 @@ export default {
       try {
         const status = await this.enableTssWallet({ factorKeyHex: this.factorInput.trim(), makeDefault: true })
         this.factorInput = ''
-        this.successMsg = `Recovered Saral wallet: ${status.tssAddress}`
+        this.successMsg = `Recovered wallet: ${status.tssAddress}`
       } catch (error) {
         log.error('recoverTssWallet error:', error)
-        this.errorMsg = error.message || 'Failed to recover Saral wallet'
+        this.errorMsg = error.message || 'Failed to recover wallet'
       } finally {
         this.busy = false
       }
@@ -308,10 +303,10 @@ export default {
       try {
         const status = await this.enableTssWallet({ importKeyHex: this.importKeyInput.trim(), makeDefault: true })
         this.importKeyInput = ''
-        this.successMsg = `Imported key as Saral wallet: ${status.tssAddress}`
+        this.successMsg = `Imported key as wallet: ${status.tssAddress}`
       } catch (error) {
         log.error('importPrivateKeyIntoTss error:', error)
-        this.errorMsg = error.message || 'Failed to import key into TSS'
+        this.errorMsg = error.message || 'Failed to import key into wallet'
       } finally {
         this.busy = false
       }
@@ -322,7 +317,7 @@ export default {
       try {
         const result = await this.addTssFactor({ label: `Backup Factor ${this.tssState.factors.length + 1}` })
         this.lastGeneratedFactorKey = result.newFactorKeyHex
-        this.successMsg = `Added TSS factor #${result.tssIndex} (RSS nonce ${result.status.tssNonce})`
+        this.successMsg = `Added wallet factor #${result.tssIndex} (nonce ${result.status.tssNonce})`
       } catch (error) {
         log.error('addFactor error:', error)
         if (error && typeof error.text === 'function') {
@@ -330,9 +325,9 @@ export default {
             .clone()
             .text()
             .catch(() => '')
-          this.errorMsg = body || `HTTP ${error.status || 500} ${error.statusText || 'Failed to add TSS factor'}`
+          this.errorMsg = body || `HTTP ${error.status || 500} ${error.statusText || 'Failed to add wallet factor'}`
         } else {
-          this.errorMsg = (error && error.message) || 'Failed to add TSS factor'
+          this.errorMsg = (error && error.message) || 'Failed to add wallet factor'
         }
       } finally {
         this.busy = false
@@ -343,10 +338,10 @@ export default {
       this.busy = true
       try {
         const status = await this.refreshTssShares()
-        this.successMsg = `Refreshed all TSS shares (RSS nonce ${status.tssNonce})`
+        this.successMsg = `Refreshed all wallet shares (nonce ${status.tssNonce})`
       } catch (error) {
         log.error('refreshShares error:', error)
-        this.errorMsg = error.message || 'Failed to refresh TSS shares'
+        this.errorMsg = error.message || 'Failed to refresh wallet shares'
       } finally {
         this.busy = false
       }
@@ -367,10 +362,10 @@ export default {
       this.busy = true
       try {
         const status = await this.deleteTssFactor({ factorPubX })
-        this.successMsg = `Deleted TSS factor; remaining=${status.factors.length} (RSS nonce ${status.tssNonce})`
+        this.successMsg = `Deleted wallet factor; remaining=${status.factors.length} (nonce ${status.tssNonce})`
       } catch (error) {
         log.error('deleteFactor error:', error)
-        this.errorMsg = error.message || 'Failed to delete TSS factor'
+        this.errorMsg = error.message || 'Failed to delete wallet factor'
       } finally {
         this.busy = false
       }
@@ -386,7 +381,7 @@ export default {
       try {
         await this.switchTssFactor({ factorKeyHex: this.factorInput.trim() })
         this.factorInput = ''
-        this.successMsg = 'Switched active device TSS factor key'
+        this.successMsg = 'Switched active device wallet factor key'
       } catch (error) {
         log.error('switchFactor error:', error)
         this.errorMsg = error.message || 'Invalid factor key'
