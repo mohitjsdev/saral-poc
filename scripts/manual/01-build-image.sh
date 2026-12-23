@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Purpose: Step 1/7 — Check/build the local torus:latest Docker image.
+# Purpose: Step 1/7 — Check/build the local saral-node:latest Docker image.
 #          Compiles /torus/dkgnode and /torus/localdeploy from saral-node/ source.
 #          Rebuilds automatically if missing or older than *.go / Dockerfile, or with --build.
 set -euo pipefail
@@ -17,7 +17,7 @@ for arg in "$@"; do
 Usage: ./scripts/manual/01-build-image.sh [--build]
 
 Purpose:
-  Step 1/7 — Ensures the local torus:latest Docker image exists and is up to date.
+  Step 1/7 — Ensures the local saral-node:latest Docker image exists and is up to date.
   Pass --build (-b) to force a rebuild from saral-node/.
 EOF
       exit 0
@@ -29,13 +29,13 @@ EOF
   esac
 done
 
-echo "[1/7] Checking torus:latest Docker image..."
+echo "[1/7] Checking saral-node:latest Docker image..."
 need_torus_build="$FORCE_BUILD"
 if [ "$need_torus_build" != true ]; then
-  if ! docker image inspect torus:latest >/dev/null 2>&1; then
+  if ! docker image inspect saral-node:latest >/dev/null 2>&1; then
     need_torus_build=true
   else
-    img_ts="$(docker image inspect -f '{{.Created}}' torus:latest 2>/dev/null || true)"
+    img_ts="$(docker image inspect -f '{{.Created}}' saral-node:latest 2>/dev/null || true)"
     if [ -n "$img_ts" ]; then
       img_epoch="$(python3 -c '
 import datetime, sys
@@ -44,7 +44,7 @@ print(int(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()))
 ' "$img_ts" 2>/dev/null || echo 0)"
       latest_src_epoch="$(find "$NODE_DIR" -maxdepth 3 \( -name '*.go' -o -name 'Dockerfile' \) -printf '%T@\n' | sort -nr | head -n1 | cut -d. -f1)"
       if [ "${latest_src_epoch:-0}" -gt "${img_epoch:-0}" ]; then
-        echo "saral-node source is newer than cached torus:latest; rebuilding image..."
+        echo "saral-node source is newer than cached saral-node:latest; rebuilding image..."
         need_torus_build=true
       fi
     fi
@@ -52,10 +52,10 @@ print(int(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()))
 fi
 
 if [ "$need_torus_build" = true ]; then
-  echo "Building torus:latest via docker compose -p $COMPOSE_PROJECT build node_one..."
+  echo "Building saral-node:latest via docker compose -p $COMPOSE_PROJECT build node_one..."
   compose_cmd build node_one
 else
-  echo "Found up-to-date local image torus:latest (pass --build to force rebuild)."
+  echo "Found up-to-date local image saral-node:latest (pass --build to force rebuild)."
 fi
 
 echo "Step 1/7 complete! Next: ./scripts/manual/02-start-db-ganache.sh"

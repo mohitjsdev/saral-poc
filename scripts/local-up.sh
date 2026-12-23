@@ -22,7 +22,7 @@ Starts the Saral-poc 3-cluster local wallet stack (Share 1 = Foundation + Public
   - saral-poc-website Vue wallet UI (127.0.0.1:3001)
 
 Options:
-  --build, -b    Rebuild torus:latest Docker image from local torus-node source
+  --build, -b    Rebuild saral-node:latest Docker image from local torus-node source
 EOF
       exit 0
       ;;
@@ -121,13 +121,13 @@ done
 check_foreign_port 5051 "metadata-mock" "$RUN_DIR/metadata-mock.pid"
 check_foreign_port 3001 "saral-poc-website" "$RUN_DIR/saral-poc-website.pid"
 
-echo "[1/7] Checking torus:latest Docker image..."
+echo "[1/7] Checking saral-node:latest Docker image..."
 need_torus_build="$FORCE_BUILD"
 if [ "$need_torus_build" != true ]; then
-  if ! docker image inspect torus:latest >/dev/null 2>&1; then
+  if ! docker image inspect saral-node:latest >/dev/null 2>&1; then
     need_torus_build=true
   else
-    img_ts="$(docker image inspect -f '{{.Created}}' torus:latest 2>/dev/null || true)"
+    img_ts="$(docker image inspect -f '{{.Created}}' saral-node:latest 2>/dev/null || true)"
     if [ -n "$img_ts" ]; then
       img_epoch="$(python3 -c '
 import datetime, sys
@@ -136,17 +136,17 @@ print(int(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()))
 ' "$img_ts" 2>/dev/null || echo 0)"
       latest_src_epoch="$(find "$NODE_DIR" -maxdepth 3 \( -name '*.go' -o -name 'Dockerfile' \) -printf '%T@\n' | sort -nr | head -n1 | cut -d. -f1)"
       if [ "${latest_src_epoch:-0}" -gt "${img_epoch:-0}" ]; then
-        echo "torus-node source is newer than cached torus:latest; rebuilding image..."
+        echo "torus-node source is newer than cached saral-node:latest; rebuilding image..."
         need_torus_build=true
       fi
     fi
   fi
 fi
 if [ "$need_torus_build" = true ]; then
-  echo "Building torus:latest via docker compose build node_one..."
+  echo "Building saral-node:latest via docker compose build node_one..."
   compose_cmd build node_one
 else
-  echo "Found up-to-date local image torus:latest (pass --build to force rebuild)."
+  echo "Found up-to-date local image saral-node:latest (pass --build to force rebuild)."
 fi
 
 echo "[2/7] Checking PostgreSQL ($METADATA_PG_URL) & starting Ganache (127.0.0.1:8545)..."

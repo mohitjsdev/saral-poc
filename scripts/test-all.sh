@@ -215,11 +215,11 @@ tn_out_file="$RUN_DIR/torus-node-gotest.log"
 set +e
 (
   cd "$NODE_DIR"
-  docker build --target node-build -t torus-test-build:local . >/dev/null 2>&1 && \
-  docker run --rm --network=none -w /src torus-test-build:local go test -mod=vendor ./...
+  docker build --target node-build -t saral-test-build:local . >/dev/null 2>&1 && \
+  docker run --rm --network=none -w /src saral-test-build:local go test -mod=vendor ./...
 ) >"$tn_out_file" 2>&1
 tn_rc=$?
-docker rmi torus-test-build:local >/dev/null 2>&1 || true
+docker rmi saral-test-build:local >/dev/null 2>&1 || true
 set -e
 cat "$tn_out_file"
 if [ "$tn_rc" -eq 0 ]; then

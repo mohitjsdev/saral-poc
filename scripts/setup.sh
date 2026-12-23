@@ -14,7 +14,7 @@ Usage: ./scripts/setup.sh [--rebuild-docker] [--offline]
 
 Prepares and builds all local Saral components without modifying persisted runtime data:
   1. Verifies local prerequisites (Docker, Docker Compose, Node.js, curl, python3)
-  2. Ensures local torus:latest and trufflesuite/ganache-cli:v6.4.3 Docker images exist
+  2. Ensures local saral-node:latest and trufflesuite/ganache-cli:v6.4.3 Docker images exist
   3. Runs saral-poc-website offline pre-build asset/locale generation
   4. Ensures torus-node/solidity NodeList contract artifacts are compiled
   5. Creates .run/ directory for local runtime state
@@ -65,10 +65,10 @@ fi
 need_torus_build=false
 if [ "$REBUILD_DOCKER" = true ]; then
   need_torus_build=true
-elif ! docker image inspect torus:latest >/dev/null 2>&1; then
+elif ! docker image inspect saral-node:latest >/dev/null 2>&1; then
   need_torus_build=true
 else
-  img_ts="$(docker image inspect -f '{{.Created}}' torus:latest 2>/dev/null || true)"
+  img_ts="$(docker image inspect -f '{{.Created}}' saral-node:latest 2>/dev/null || true)"
   if [ -n "$img_ts" ]; then
     img_epoch="$(python3 -c '
 import datetime, sys
@@ -77,7 +77,7 @@ print(int(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()))
 ' "$img_ts" 2>/dev/null || echo 0)"
     latest_src_epoch="$(find "$NODE_DIR" -maxdepth 3 \( -name '*.go' -o -name 'Dockerfile' \) -printf '%T@\n' | sort -nr | head -n1 | cut -d. -f1)"
     if [ "${latest_src_epoch:-0}" -gt "${img_epoch:-0}" ]; then
-      echo "torus-node source is newer than cached torus:latest; rebuilding image..."
+      echo "torus-node source is newer than cached saral-node:latest; rebuilding image..."
       need_torus_build=true
     fi
   fi
@@ -86,7 +86,7 @@ fi
 if [ "$need_torus_build" = true ]; then
   compose_cmd build node_one
 fi
-echo "Docker images ready: torus:latest, trufflesuite/ganache-cli:v6.4.3"
+echo "Docker images ready: saral-node:latest, trufflesuite/ganache-cli:v6.4.3"
 
 echo "=== [3/5] Building @tkey/tss browser bundle & preparing saral-poc-website ==="
 (
