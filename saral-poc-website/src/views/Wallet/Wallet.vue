@@ -6,7 +6,7 @@
           v-if="$vuetify.breakpoint.smAndDown"
           id="menu-dropdown-mobile-btn"
           icon
-          :aria-label="drawer ? 'Close Account Menu' : 'Open Account Menu'"
+          :aria-label="drawer ? t('saral.nav.closeAccountMenu') : t('saral.nav.openAccountMenu')"
           @click="drawer = !drawer"
         >
           <v-icon class="torusBrand1--text">{{ drawer ? '$vuetify.icons.close' : '$vuetify.icons.menu' }}</v-icon>
@@ -46,26 +46,22 @@
     <v-dialog id="session-warning-dialog" v-model="sessionWarningOpen" persistent max-width="420">
       <v-card class="pa-6">
         <div class="headline font-weight-bold text_1--text mb-2">
-          {{ sessionWarningReason === 'expired' ? 'Session Expiring Soon' : 'Still There?' }}
+          {{ sessionWarningReason === 'expired' ? t('saral.session.expiringTitle') : t('saral.session.idleTitle') }}
         </div>
+        <!-- prettier-ignore -->
         <p class="body-2 text_2--text mb-4">
-          <template v-if="sessionWarningReason === 'expired'">
-            Your login token will expire in
-            <strong>{{ sessionCountdownText }}</strong>
-            . You will be signed out automatically and can sign in again to continue.
-          </template>
-          <template v-else>
-            No activity detected. For your security, you will be signed out automatically in
-            <strong>{{ sessionCountdownText }}</strong>
-            .
-          </template>
+          {{ sessionWarningParts[0] }}<strong>{{ sessionCountdownText }}</strong>{{ sessionWarningParts[1] }}
         </p>
         <div class="d-flex justify-end" style="gap: 8px">
           <v-btn text color="error" @click="forceSessionLogout(sessionWarningReason || 'idle')">
-            {{ sessionWarningReason === 'expired' ? 'Re-login Now' : 'Log Out' }}
+            {{ sessionWarningReason === 'expired' ? t('saral.session.reloginNow') : t('saral.common.logOut') }}
           </v-btn>
-          <v-btn v-if="sessionWarningReason === 'expired'" color="torusBrand1" class="white--text" @click="dismissTokenWarning">Got It</v-btn>
-          <v-btn v-else id="session-stay-logged-in-btn" color="torusBrand1" class="white--text" @click="stayLoggedIn">Stay Logged In</v-btn>
+          <v-btn v-if="sessionWarningReason === 'expired'" color="torusBrand1" class="white--text" @click="dismissTokenWarning">
+            {{ t('saral.session.gotIt') }}
+          </v-btn>
+          <v-btn v-else id="session-stay-logged-in-btn" color="torusBrand1" class="white--text" @click="stayLoggedIn">
+            {{ t('saral.session.stayLoggedIn') }}
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>
@@ -120,6 +116,9 @@ export default {
     }),
     sessionCountdownText() {
       return formatRemainingTime(this.sessionRemainingMs)
+    },
+    sessionWarningParts() {
+      return this.tParts(this.sessionWarningReason === 'expired' ? 'saral.session.expiringDesc' : 'saral.session.idleDesc')
     },
     showConfirmDialog() {
       return !!this.currentConfirmModal

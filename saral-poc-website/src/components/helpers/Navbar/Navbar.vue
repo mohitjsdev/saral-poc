@@ -44,14 +44,14 @@
         id="navbar-theme-toggle"
         class="saral-theme-switch saral-nav-theme mr-2"
         role="group"
-        aria-label="Theme"
+        :aria-label="t('saral.common.theme')"
       >
         <button
           type="button"
           class="saral-theme-switch__btn"
           :class="{ 'is-active': !$vuetify.theme.dark }"
-          title="Light mode"
-          aria-label="Switch to Light Mode"
+          :title="t('saral.common.lightMode')"
+          :aria-label="t('saral.common.switchToLight')"
           :aria-pressed="!$vuetify.theme.dark"
           @click="setThemeMode(false)"
         >
@@ -71,8 +71,8 @@
           type="button"
           class="saral-theme-switch__btn"
           :class="{ 'is-active': $vuetify.theme.dark }"
-          title="Dark mode"
-          aria-label="Switch to Dark Mode"
+          :title="t('saral.common.darkMode')"
+          :aria-label="t('saral.common.switchToDark')"
           :aria-pressed="$vuetify.theme.dark"
           @click="setThemeMode(true)"
         >
@@ -86,7 +86,7 @@
 
       <v-menu v-if="!$vuetify.breakpoint.smAndDown" offset-y bottom left z-index="20" :close-on-content-click="false">
         <template #activator="{ on }">
-          <v-btn id="menu-dropdown-btn" text class="saral-account-pill ml-2" aria-label="View Account Menu" v-on="on">
+          <v-btn id="menu-dropdown-btn" text class="saral-account-pill ml-2" :aria-label="t('saral.nav.viewAccountMenu')" v-on="on">
             <img
               v-if="showProfileImage"
               :src="userInfo.profileImage"

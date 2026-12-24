@@ -2,7 +2,7 @@
   <div v-if="selectedAddress" class="quick-address d-flex align-center">
     <div class="ml-auto">
       <ShowToolTip :address="selectedAddress">
-        <v-btn small class="address-btn" aria-label="Copy Address">
+        <v-btn small class="address-btn" :aria-label="t('saral.common.copyAddress')">
           <v-icon left size="9" v-text="'$vuetify.icons.address'" />
           <span>{{ slicedAddress }}</span>
         </v-btn>

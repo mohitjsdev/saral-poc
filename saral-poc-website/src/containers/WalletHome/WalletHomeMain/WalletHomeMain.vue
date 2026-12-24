@@ -65,10 +65,10 @@
         <div v-if="hasExistingTss">
           <div class="saral-recover-tabs d-inline-flex mb-5">
             <button type="button" class="saral-recover-tab" :class="{ 'is-active': recoverMode === 'key' }" @click="setRecoverMode('key')">
-              Enter Factor Key
+              {{ t('saral.home.enterFactorKey') }}
             </button>
             <button type="button" class="saral-recover-tab" :class="{ 'is-active': recoverMode === 'file' }" @click="setRecoverMode('file')">
-              Upload Backup JSON
+              {{ t('saral.home.uploadBackupJson') }}
             </button>
           </div>
 
@@ -119,10 +119,12 @@
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               <div class="body-2 font-weight-medium text_1--text mb-1">
-                {{ uploadedBackupName ? uploadedBackupName : 'Click to upload or drag & drop backup JSON' }}
+                {{ uploadedBackupName ? uploadedBackupName : t('saral.home.uploadPrompt') }}
               </div>
-              <div v-if="uploadedWalletAddress" class="caption text_2--text saral-mono">Wallet: {{ uploadedWalletAddress }}</div>
-              <div v-else class="caption text_3--text">Select your downloaded saral-wallet-backup-*.json file</div>
+              <div v-if="uploadedWalletAddress" class="caption text_2--text saral-mono">
+                {{ t('saral.home.uploadedWallet', uploadedWalletAddress) }}
+              </div>
+              <div v-else class="caption text_3--text">{{ t('saral.home.uploadHint') }}</div>
             </div>
           </div>
 
@@ -224,7 +226,7 @@
                   <line x1="22" y1="2" x2="11" y2="13" />
                   <polygon points="22 2 15 22 11 13 2 9 22 2" />
                 </svg>
-                Send {{ nativeSymbol }}
+                {{ t('saral.common.sendSymbol', nativeSymbol) }}
               </v-btn>
               <div
                 class="saral-receive-btn d-flex align-center px-3"
@@ -361,7 +363,7 @@ export default {
     factorKeyRule(value) {
       if (!value) return true
       const cleaned = value.trim().replace(/^0x/i, '')
-      return /^[\dA-Fa-f]{64}$/.test(cleaned) || 'Enter a valid 64-character hex factor key'
+      return /^[\dA-Fa-f]{64}$/.test(cleaned) || this.t('saral.home.invalidFactorKey')
     },
     setRecoverMode(mode) {
       this.recoverMode = mode
@@ -383,7 +385,7 @@ export default {
         const parsed = JSON.parse(text)
         const rawKey = typeof parsed.backupFactorKey === 'string' ? parsed.backupFactorKey.trim().replace(/^0x/i, '') : ''
         if (!/^[\dA-Fa-f]{64}$/.test(rawKey)) {
-          throw new Error('Backup JSON does not contain a valid 64-character backupFactorKey')
+          throw new Error(this.t('saral.home.backupJsonNoKey'))
         }
         this.factorInput = rawKey
         this.uploadedBackupName = file.name
@@ -392,7 +394,8 @@ export default {
         this.factorInput = ''
         this.uploadedBackupName = ''
         this.uploadedWalletAddress = ''
-        this.tssCreateError = error.message || 'Invalid backup JSON file'
+        this.tssCreateError =
+          error instanceof SyntaxError ? this.t('saral.home.invalidBackupJson') : error.message || this.t('saral.home.invalidBackupJson')
       }
     },
     async onCreateTssWallet() {
@@ -404,14 +407,14 @@ export default {
         if (error.code === 'TSS_RECOVERY_REQUIRED' || /already exists/i.test(error.message || '')) {
           this.hasExistingTss = true
         }
-        this.tssCreateError = error.message || 'Failed to create wallet'
+        this.tssCreateError = error.message || this.t('saral.home.createFailed')
       } finally {
         this.creatingTss = false
       }
     },
     async onRecoverTssWallet() {
       if (!this.isValidFactorInput) {
-        this.tssCreateError = 'Enter a valid 64-character hex backup factor key'
+        this.tssCreateError = this.t('saral.home.invalidFactorKey')
         return
       }
       this.tssCreateError = ''
@@ -423,7 +426,7 @@ export default {
         this.uploadedWalletAddress = ''
         this.hasExistingTss = false
       } catch (error) {
-        this.tssCreateError = error.message || 'Failed to recover wallet'
+        this.tssCreateError = error.message || this.t('saral.home.recoverFailed')
       } finally {
         this.recoveringTss = false
       }

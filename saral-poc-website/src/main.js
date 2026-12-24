@@ -33,10 +33,16 @@ log.setLevel(logLevel)
 
 Vue.mixin({
   methods: {
-    t(data) {
+    // t('saral.history.showing', 1, 10, 42) fills {0}, {1}, {2} in the translated text
+    t(data, ...params) {
       if (data === '') return data
-      const translated = vuetify.framework.lang.t(`$vuetify.${data}`)
+      const translated = vuetify.framework.lang.t(`$vuetify.${data}`, ...params)
       return translated.replace('$vuetify.', '')
+    },
+    // Splits a translation around its {0} placeholder, so markup (e.g. <strong>) can sit in between
+    tParts(data) {
+      const marker = '\u0000'
+      return this.t(data, marker).split(marker)
     },
   },
 })

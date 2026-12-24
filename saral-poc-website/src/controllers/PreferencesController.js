@@ -510,10 +510,13 @@ class PreferencesController extends EventEmitter {
   }
 
   async setUserLocale(payload) {
+    if (!this.store.getState().selectedAddress) return
     if (payload === this.state()?.locale) return
+    // Update locally first: every later preferences update re-commits this locale to the UI,
+    // so it must not stay on the old value when the backend call fails.
+    this.updateStore({ locale: payload })
     try {
       await this.api.patch(`${config.api}/user/locale`, { locale: payload }, this.headers(), { useAPIKey: true })
-      this.updateStore({ locale: payload })
       // this.handleSuccess('navBar.snackSuccessLocale')
     } catch (error) {
       // this.handleError('navBar.snackFailLocale')

@@ -1,5 +1,5 @@
 <template>
-  <div class="saral-vault-loader" role="status" aria-live="polite" aria-label="Loading wallet">
+  <div class="saral-vault-loader" role="status" aria-live="polite" :aria-label="t('saral.loader.ariaLabel')">
     <div class="vault-stage">
       <!-- Ambient emerald glow underneath the floating 3D vault -->
       <div class="vault-floor-glow" />
@@ -42,7 +42,7 @@
     </div>
 
     <div class="vault-meta">
-      <div class="vault-title text_1--text">{{ title }}</div>
+      <div class="vault-title text_1--text">{{ title || t('saral.loader.title') }}</div>
       <div class="vault-progress">
         <div class="vault-progress-bar" />
       </div>
@@ -59,11 +59,11 @@ export default {
   props: {
     title: {
       type: String,
-      default: 'Unlocking Wallet',
+      default: '',
     },
     subtitles: {
       type: Array,
-      default: () => ['Restoring secure session...', 'Verifying device keys...', 'Syncing security layers...'],
+      default: () => [],
     },
   },
   data() {
@@ -73,15 +73,19 @@ export default {
     }
   },
   computed: {
+    displaySubtitles() {
+      if (this.subtitles && this.subtitles.length > 0) return this.subtitles
+      return [this.t('saral.loader.step1'), this.t('saral.loader.step2'), this.t('saral.loader.step3')]
+    },
     activeSubtitle() {
-      if (!this.subtitles || this.subtitles.length === 0) return 'Loading...'
-      return this.subtitles[this.statusIndex % this.subtitles.length]
+      if (this.displaySubtitles.length === 0) return this.t('saral.common.loading')
+      return this.displaySubtitles[this.statusIndex % this.displaySubtitles.length]
     },
   },
   mounted() {
-    if (this.subtitles && this.subtitles.length > 1) {
+    if (this.displaySubtitles.length > 1) {
       this.statusTimer = window.setInterval(() => {
-        this.statusIndex = (this.statusIndex + 1) % this.subtitles.length
+        this.statusIndex = (this.statusIndex + 1) % this.displaySubtitles.length
       }, 1800)
     }
   },

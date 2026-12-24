@@ -5,7 +5,7 @@
         <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletTransfer.transferDetails') }}
         </div>
-        <div class="caption text_3--text mt-1">Send native funds securely</div>
+        <div class="caption text_3--text mt-1">{{ t('saral.transfer.subtitle') }}</div>
       </div>
       <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
         <QuickAddress />
@@ -13,9 +13,9 @@
     </div>
 
     <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" flat class="saral-no-wallet-card pa-6 pa-sm-7">
-      <div class="title font-weight-bold text_1--text mb-2">No Wallet Found</div>
+      <div class="title font-weight-bold text_1--text mb-2">{{ t('saral.transfer.noWalletTitle') }}</div>
       <p class="body-2 text_2--text mb-6" style="line-height: 1.5">
-        Create or recover your wallet first to view account balances and send transfers.
+        {{ t('saral.transfer.noWalletDesc') }}
       </p>
       <v-btn
         id="transfer-go-home-btn"
@@ -24,7 +24,7 @@
         class="saral-go-home-btn px-7"
         @click="$router.push({ name: 'walletHome' }).catch(() => {})"
       >
-        Go to Home
+        {{ t('saral.transfer.goHome') }}
       </v-btn>
     </v-card>
 
@@ -155,12 +155,20 @@
                       outlined
                       item-text="name"
                       item-value="value"
-                      aria-label="Recipient Address"
+                      :aria-label="t('saral.transfer.recipientAddress')"
                       :return-object="false"
                       @input="contactChanged"
                     >
                       <template v-if="apiStreamSupported" #append>
-                        <v-btn icon small color="torusBrand1" title="Capture QR" tabindex="-1" aria-label="Capture QR" @click="startQrScanning">
+                        <v-btn
+                          icon
+                          small
+                          color="torusBrand1"
+                          :title="t('saral.common.scanQr')"
+                          tabindex="-1"
+                          :aria-label="t('saral.common.scanQr')"
+                          @click="startQrScanning"
+                        >
                           <v-icon small>$vuetify.icons.scan</v-icon>
                         </v-btn>
                       </template>
@@ -171,7 +179,13 @@
                     <v-dialog v-model="showQrScanner" width="600" @click:outside="closeQRScanner">
                       <div v-if="showQrScanner" class="qr-scan-container">
                         <QrcodeStream :camera="camera" :style="camera === 'off' && { display: 'none' }" @decode="onDecodeQr" @init="onInit" />
-                        <v-btn class="close-btn" icon aria-label="Close QR Scanner" title="Close QR Scanner" @click="closeQRScanner">
+                        <v-btn
+                          class="close-btn"
+                          icon
+                          :aria-label="t('saral.common.closeQrScanner')"
+                          :title="t('saral.common.closeQrScanner')"
+                          @click="closeQRScanner"
+                        >
                           <v-icon>$vuetify.icons.close</v-icon>
                         </v-btn>
                       </div>
@@ -194,7 +208,7 @@
                       item-text="name"
                       item-value="value"
                       :rules="[rules.contactRequired]"
-                      aria-label="Recipient Selector"
+                      :aria-label="t('saral.transfer.recipientType')"
                       @blur="verifierChangedManual"
                     >
                       <template #selection="{ item }">
@@ -233,7 +247,7 @@
                   item-text="name"
                   append-icon="$vuetify.icons.select"
                   return-object
-                  aria-label="Asset selector"
+                  :aria-label="t('saral.transfer.assetSelector')"
                 >
                   <template #prepend-inner>
                     <img :src="assetSelected.image" height="24px" :alt="assetSelected.name" />
@@ -253,7 +267,7 @@
                   :value="displayAmount"
                   :readonly="isSendAll"
                   :rules="[rules.required, lesserThan, moreThanZero]"
-                  aria-label="Amount you send"
+                  :aria-label="t('saral.transfer.amountYouSend')"
                   :error-messages="sendAmountError"
                   class="tabular-nums"
                   @change="onChangeDisplayAmount"
@@ -368,18 +382,18 @@
           </div>
           <v-divider class="mb-4" />
           <div class="d-flex align-center justify-space-between caption mb-2">
-            <span class="text_3--text">Network</span>
+            <span class="text_3--text">{{ t('saral.transfer.network') }}</span>
             <span class="font-weight-medium text_1--text">{{ networkType.networkName }}</span>
           </div>
           <div class="d-flex align-center justify-space-between caption mb-2">
-            <span class="text_3--text">Estimated Fee</span>
+            <span class="text_3--text">{{ t('saral.transfer.estimatedFee') }}</span>
             <span class="font-weight-medium text_1--text tabular-nums">
               {{ getEthAmount(gas, activeGasPrice).toString() }} {{ networkType.ticker }}
             </span>
           </div>
           <div class="d-flex align-center justify-space-between caption">
-            <span class="text_3--text">Signing Mode</span>
-            <span class="font-weight-medium text_1--text">Wallet</span>
+            <span class="text_3--text">{{ t('saral.transfer.signingMode') }}</span>
+            <span class="font-weight-medium text_1--text">{{ t('saral.common.wallet') }}</span>
           </div>
         </v-card>
       </v-col>
@@ -387,8 +401,8 @@
     <v-dialog v-model="isSendingTransfer" max-width="375" persistent>
       <v-card id="transfer-sending-modal" class="pa-8 text-center">
         <v-progress-circular indeterminate color="torusBrand1" size="52" width="4" class="mb-5" />
-        <div class="headline font-weight-bold text_1--text mb-2">Sending Transaction...</div>
-        <p class="body-2 text_2--text mb-0">Signing with Wallet and broadcasting to {{ networkType.networkName || 'the network' }}. Please wait...</p>
+        <div class="headline font-weight-bold text_1--text mb-2">{{ t('saral.transfer.sendingTitle') }}</div>
+        <p class="body-2 text_2--text mb-0">{{ t('saral.transfer.sendingDesc', networkType.networkName || t('saral.transfer.theNetwork')) }}</p>
       </v-card>
     </v-dialog>
     <v-dialog v-model="messageModalShow" max-width="375" persistent>
@@ -404,7 +418,7 @@
             <div class="mb-4 text_2--text body-2">{{ t('walletTransfer.transferShare') }}</div>
             <v-btn text class="share-btn" :href="tweetData" target="_blank">
               <v-icon size="20" class="mr-1">$vuetify.icons.twitter</v-icon>
-              <span class="body-2 font-weight-bold">Tweet</span>
+              <span class="body-2 font-weight-bold">{{ t('saral.transfer.tweet') }}</span>
             </v-btn>
           </div>
         </template>
@@ -1068,8 +1082,8 @@ export default {
           this.messageModalShow = true
           this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
           if (/oauth session/i.test(errorMessage)) {
-            this.messageModalTitle = 'Session Expired'
-            this.messageModalDetails = 'Your login session expired. Please log out and sign in again to complete this transfer.'
+            this.messageModalTitle = this.t('saral.transfer.sessionExpiredTitle')
+            this.messageModalDetails = this.t('saral.transfer.sessionExpiredDesc')
           } else {
             this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
             this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
@@ -1253,22 +1267,22 @@ export default {
       } catch (error) {
         log.error(error)
         if (error.name === 'NotAllowedError') {
-          this.qrErrorMsg = 'ERROR: you need to grant camera access permisson'
+          this.qrErrorMsg = this.t('saral.transfer.cameraPermission')
           log.error('ERROR: you need to grant camera access permisson')
         } else if (error.name === 'NotFoundError') {
-          this.qrErrorMsg = 'ERROR: no camera on this device'
+          this.qrErrorMsg = this.t('saral.transfer.cameraNotFound')
           log.error('ERROR: no camera on this device')
         } else if (error.name === 'NotSupportedError') {
-          this.qrErrorMsg = 'ERROR: secure context required (HTTPS, localhost)'
+          this.qrErrorMsg = this.t('saral.transfer.cameraSecureContext')
           log.error('ERROR: secure context required (HTTPS, localhost)')
         } else if (error.name === 'NotReadableError') {
-          this.qrErrorMsg = 'ERROR: is the camera already in use?'
+          this.qrErrorMsg = this.t('saral.transfer.cameraInUse')
           log.error('ERROR: is the camera already in use?')
         } else if (error.name === 'OverconstrainedError') {
-          this.qrErrorMsg = 'ERROR: installed cameras are not suitable'
+          this.qrErrorMsg = this.t('saral.transfer.cameraNotSuitable')
           log.error('ERROR: installed cameras are not suitable')
         } else if (error.name === 'StreamApiNotSupportedError') {
-          this.qrErrorMsg = 'ERROR: Stream Api Not Supported'
+          this.qrErrorMsg = this.t('saral.transfer.cameraUnsupported')
           log.error('ERROR: Stream Api Not Supported')
         }
       }

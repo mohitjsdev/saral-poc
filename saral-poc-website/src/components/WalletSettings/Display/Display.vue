@@ -1,7 +1,7 @@
 <template>
   <div class="select-theme-container py-5 px-4">
     <div class="caption font-weight-medium text_2--text mb-3">{{ t('walletSettings.selectTheme') }}</div>
-    <div class="saral-segmented-theme" role="group" aria-label="Appearance">
+    <div class="saral-segmented-theme" role="group" :aria-label="t('saral.settings.appearance')">
       <button
         v-for="theme in themes"
         :key="theme.name"

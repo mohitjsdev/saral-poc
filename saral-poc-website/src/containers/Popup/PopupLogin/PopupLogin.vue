@@ -4,7 +4,7 @@
       <v-dialog class="login-dialog-modal" :value="loginDialog && showModal" max-width="375" persistent>
         <v-card class="login-dialog-container">
           <div class="login-header px-6 py-8 mb-5">
-            <v-btn class="close-btn" icon aria-label="Close Login Modal" @click="closeDialog">
+            <v-btn class="close-btn" icon :aria-label="t('saral.common.close')" @click="closeDialog">
               <v-icon>$vuetify.icons.close</v-icon>
             </v-btn>
             <div class="display-1 text_2--text">

@@ -14,8 +14,8 @@
               @click="selectSpeed('average', averageGasPrice)"
             >
               <div class="d-flex align-center justify-space-between">
-                <span class="btn-speed__label">Standard</span>
-                <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }}m</span>
+                <span class="btn-speed__label">{{ t('saral.speed.standard') }}</span>
+                <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutesShort', averageGasPriceSpeed) }}</span>
               </div>
               <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
             </button>
@@ -28,8 +28,8 @@
               @click="selectSpeed('fastest', fastestGasPrice)"
             >
               <div class="d-flex align-center justify-space-between">
-                <span class="btn-speed__label">Fast</span>
-                <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }}m</span>
+                <span class="btn-speed__label">{{ t('saral.speed.fast') }}</span>
+                <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutesShort', fastestGasPriceSpeed) }}</span>
               </div>
               <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
             </button>
@@ -56,8 +56,8 @@
       <v-col cols="6">
         <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'average' }" @click="selectSpeed('average', averageGasPrice)">
           <div class="d-flex align-center justify-space-between">
-            <span class="btn-speed__label">Standard</span>
-            <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }} min</span>
+            <span class="btn-speed__label">{{ t('saral.speed.standard') }}</span>
+            <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutes', averageGasPriceSpeed) }}</span>
           </div>
           <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
         </button>
@@ -65,8 +65,8 @@
       <v-col cols="6">
         <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'fastest' }" @click="selectSpeed('fastest', fastestGasPrice)">
           <div class="d-flex align-center justify-space-between">
-            <span class="btn-speed__label">Fast</span>
-            <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }} min</span>
+            <span class="btn-speed__label">{{ t('saral.speed.fast') }}</span>
+            <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutes', fastestGasPriceSpeed) }}</span>
           </div>
           <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
         </button>

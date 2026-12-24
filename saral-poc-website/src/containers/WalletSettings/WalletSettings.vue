@@ -12,7 +12,7 @@
           <QuickAddress />
         </div>
       </div>
-      <div class="caption text_3--text mt-1">Network, display theme, and wallet security management</div>
+      <div class="caption text_3--text mt-1">{{ t('saral.settings.subtitle') }}</div>
     </div>
 
     <v-row>
@@ -63,7 +63,7 @@
       <v-col cols="12" md="7">
         <v-card>
           <div class="d-flex align-center px-5 py-4" style="cursor: pointer" @click="openTss = !openTss">
-            <div class="font-weight-semibold title text_1--text">Wallet &amp; Recovery</div>
+            <div class="font-weight-semibold title text_1--text">{{ t('saral.settings.walletRecovery') }}</div>
             <v-icon
               small
               class="ml-auto text_3--text"

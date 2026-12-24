@@ -5,9 +5,9 @@
         <div class="text_1--text font-weight-bold page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletActivity.transactionActivities') }}
         </div>
+        <!-- prettier-ignore -->
         <div class="caption text_3--text mt-1">
-          On-chain transfers &amp; deposits for
-          <span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>
+          {{ subtitleParts[0] }}<span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>{{ subtitleParts[1] }}
         </div>
       </div>
       <div class="ml-md-auto d-flex align-center flex-nowrap flex-sm-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
@@ -72,13 +72,13 @@
           :class="$vuetify.breakpoint.xsOnly ? 'flex-shrink-0' : 'px-3'"
           style="height: 36px; min-width: 36px"
           :loading="loadingTx"
-          aria-label="Refresh"
+          :aria-label="t('saral.common.refresh')"
           @click="fetchExplorerTx"
         >
           <v-icon :left="!$vuetify.breakpoint.xsOnly" :small="$vuetify.breakpoint.xsOnly" :x-small="!$vuetify.breakpoint.xsOnly">
             $vuetify.icons.refresh
           </v-icon>
-          <span v-if="!$vuetify.breakpoint.xsOnly">Refresh</span>
+          <span v-if="!$vuetify.breakpoint.xsOnly">{{ t('saral.common.refresh') }}</span>
         </v-btn>
       </div>
     </div>
@@ -86,14 +86,14 @@
     <v-alert v-if="explorerError" type="warning" dense text border="left" class="mb-4 body-2">
       <div class="d-flex align-center flex-wrap">
         <span>{{ explorerError }}</span>
-        <v-btn x-small text color="warning" class="font-weight-bold ml-auto" @click="fetchExplorerTx">Retry</v-btn>
+        <v-btn x-small text color="warning" class="font-weight-bold ml-auto" @click="fetchExplorerTx">{{ t('saral.common.retry') }}</v-btn>
       </div>
     </v-alert>
 
     <v-card class="saral-ledger-card">
       <div v-if="loadingTx && calculatedFinalTx.length === 0" class="py-12 text-center">
         <v-progress-circular indeterminate color="torusBrand1" size="28" width="2.5" class="mb-3" />
-        <div class="caption text_3--text">Loading transactions...</div>
+        <div class="caption text_3--text">{{ t('saral.history.loading') }}</div>
       </div>
       <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="paginatedTx" />
       <div
@@ -101,7 +101,7 @@
         class="d-flex flex-column flex-sm-row align-center justify-sm-space-between px-4 py-3"
         style="gap: 8px"
       >
-        <span class="caption text_3--text">Showing {{ paginationStart }}–{{ paginationEnd }} of {{ calculatedFinalTx.length }}</span>
+        <span class="caption text_3--text">{{ t('saral.history.showing', paginationStart, paginationEnd, calculatedFinalTx.length) }}</span>
         <v-pagination v-model="currentPage" :length="totalPages" :total-visible="5" color="torusBrand1" circle />
       </div>
     </v-card>
@@ -157,6 +157,9 @@ export default {
       networkType: 'networkType',
       selectedAddress: 'selectedAddress',
     }),
+    subtitleParts() {
+      return this.tParts('saral.history.subtitle')
+    },
     actionTypes() {
       return [
         { text: this.t(ACTIVITY_ACTION_ALL), value: ACTIVITY_ACTION_ALL },
@@ -319,7 +322,7 @@ export default {
         )
       } catch {
         this.explorerTx = []
-        this.explorerError = `Unable to reach block explorer for ${this.networkType.networkName}. Showing locally recorded activity only.`
+        this.explorerError = this.t('saral.history.explorerError', this.networkType.networkName)
       } finally {
         this.loadingTx = false
       }

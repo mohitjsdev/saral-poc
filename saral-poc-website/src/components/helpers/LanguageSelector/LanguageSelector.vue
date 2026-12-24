@@ -7,7 +7,7 @@
         class="locale-selector saral-locale-pill"
         small
         text
-        aria-label="Select Language"
+        :aria-label="t('saral.common.selectLanguage')"
         v-on="on"
       >
         <svg

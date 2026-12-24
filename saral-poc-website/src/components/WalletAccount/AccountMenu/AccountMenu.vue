@@ -30,7 +30,7 @@
 
     <div class="px-3 pb-2">
       <div class="d-flex align-center px-2 py-2" style="cursor: pointer; border-radius: 8px" @click="showWallets = !showWallets">
-        <span class="caption font-weight-semibold text_2--text">Wallet</span>
+        <span class="caption font-weight-semibold text_2--text">{{ t('saral.common.wallet') }}</span>
         <v-icon
           small
           class="ml-auto text_3--text"
@@ -108,7 +108,7 @@
         </v-list-item-action>
         <v-list-item-content>
           <v-list-item-title class="body-2 font-weight-medium text_1--text">
-            {{ $vuetify.theme.dark ? 'Switch to Light Mode' : 'Switch to Dark Mode' }}
+            {{ $vuetify.theme.dark ? t('saral.common.switchToLight') : t('saral.common.switchToDark') }}
           </v-list-item-title>
         </v-list-item-content>
       </v-list-item>

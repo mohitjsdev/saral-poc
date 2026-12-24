@@ -548,7 +548,14 @@ export function formatSmallNumbers(number, currency = 'usd', noTilde = false) {
   return `${currency.toLowerCase() === 'usd' || noTilde ? '' : tilde}${Number(value)} ${currency.toUpperCase()}`
 }
 
+export const USER_LOCALE_STORAGE_KEY = 'saral-locale'
+
 export const getUserLanguage = () => {
+  // A language the user picked in the selector wins over the browser language
+  if (storageAvailable('localStorage')) {
+    const savedLanguage = localStorage.getItem(USER_LOCALE_STORAGE_KEY)
+    if (savedLanguage && Object.prototype.hasOwnProperty.call(languages, savedLanguage)) return savedLanguage
+  }
   let userLanguage = window.navigator.userLanguage || window.navigator.language || 'en-US'
   userLanguage = userLanguage.split('-')
   userLanguage = Object.prototype.hasOwnProperty.call(languages, userLanguage[0]) ? userLanguage[0] : 'en'

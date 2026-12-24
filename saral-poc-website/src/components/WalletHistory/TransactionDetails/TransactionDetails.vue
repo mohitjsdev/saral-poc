@@ -28,7 +28,7 @@
         <div>
           <div class="caption font-weight-semibold text_1--text d-flex align-center flex-wrap">
             <span>{{ transaction.actionText }}</span>
-            <span v-if="transaction.isEtherscan" class="saral-ext-tag ml-2">External</span>
+            <span v-if="transaction.isEtherscan" class="saral-ext-tag ml-2">{{ t('saral.history.external') }}</span>
           </div>
           <div v-if="$vuetify.breakpoint.xsOnly" class="caption-2 text_3--text saral-mono">
             {{
@@ -82,7 +82,7 @@
         </div>
 
         <template v-if="transaction.transaction_hash">
-          <div class="saral-detail-label">Tx Hash</div>
+          <div class="saral-detail-label">{{ t('saral.history.txHash') }}</div>
           <div class="saral-detail-value text_2--text saral-mono" style="word-break: break-all">
             {{ transaction.transaction_hash }}
           </div>
@@ -143,9 +143,9 @@ export default {
     },
     explorerButtonLabel() {
       const link = (this.transaction && this.transaction.etherscanLink) || ''
-      if (/mstscan\.com/i.test(link)) return 'View on MSTScan'
-      if (/bscscan\.com/i.test(link)) return 'View on BscScan'
-      if (/etherscan\.io/i.test(link)) return 'View on Etherscan'
+      if (/mstscan\.com/i.test(link)) return this.t('saral.history.viewOn', 'MSTScan')
+      if (/bscscan\.com/i.test(link)) return this.t('saral.history.viewOn', 'BscScan')
+      if (/etherscan\.io/i.test(link)) return this.t('saral.history.viewOn', 'Etherscan')
       return this.t('walletActivity.viewOnEtherscan')
     },
   },

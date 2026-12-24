@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="qrDialoag" width="350">
     <template #activator="{ on }">
-      <v-btn id="openQr" class="qr-btn" icon small aria-label="Open Export QR" title="Open Export QR" v-on="on">
+      <v-btn id="openQr" class="qr-btn" icon small :aria-label="t('saral.common.openQr')" :title="t('saral.common.openQr')" v-on="on">
         <slot></slot>
       </v-btn>
     </template>
@@ -15,7 +15,7 @@
             height="24"
             :src="require(`../../../assets/images/saral-logo-${$vuetify.theme.dark ? 'white' : 'blue'}.svg`)"
           />
-          <v-btn class="close-btn" icon aria-label="Close Export QR" title="Close Export QR" @click="qrDialoag = false">
+          <v-btn class="close-btn" icon :aria-label="t('saral.common.closeQr')" :title="t('saral.common.closeQr')" @click="qrDialoag = false">
             <v-icon>$vuetify.icons.close</v-icon>
           </v-btn>
         </v-flex>

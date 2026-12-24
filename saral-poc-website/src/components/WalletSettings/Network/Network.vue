@@ -14,7 +14,7 @@
             item-value="host"
             return-object
             append-icon="$vuetify.icons.select"
-            aria-label="Select Network"
+            :aria-label="t('saral.common.selectNetwork')"
             @change="changeNetwork"
           >
             <template #selection="{ item }">
@@ -95,7 +95,7 @@
         </v-flex>
 
         <v-flex xs12>
-          <v-text-field v-model="rpc.logoUrl" placeholder="Logo URL (https://.../logo.png — optional)" :rules="[rules.validOptionalUrl]" outlined>
+          <v-text-field v-model="rpc.logoUrl" :placeholder="t('saral.settings.logoUrlPlaceholder')" :rules="[rules.validOptionalUrl]" outlined>
             <template v-if="rpc.logoUrl && isValidHttpUrl(rpc.logoUrl)" #append>
               <img
                 :src="rpc.logoUrl.trim()"
@@ -103,7 +103,7 @@
                 height="22"
                 style="object-fit: contain; border-radius: 50%"
                 onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
-                alt="Network logo preview"
+                :alt="t('saral.settings.logoPreview')"
               />
             </template>
           </v-text-field>
@@ -159,9 +159,9 @@ export default {
       rpc: { chainId: '', networkName: '', host: '', blockExplorer: '', ticker: '', logoUrl: '' },
       formValid: true,
       rules: {
-        required: (value) => !!value || 'Required',
-        validUrl: (value) => isValidHttpUrl(value) || 'Enter a valid http:// or https:// RPC URL',
-        validOptionalUrl: (value) => !value || !value.trim() || isValidHttpUrl(value.trim()) || 'Enter a valid http:// or https:// logo URL',
+        required: (value) => !!value || this.t('saral.common.required'),
+        validUrl: (value) => isValidHttpUrl(value) || this.t('saral.settings.invalidRpcUrl'),
+        validOptionalUrl: (value) => !value || !value.trim() || isValidHttpUrl(value.trim()) || this.t('saral.settings.invalidLogoUrl'),
       },
     }
   },

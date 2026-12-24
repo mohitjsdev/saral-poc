@@ -4,13 +4,13 @@
       <header class="saral-login__header">
         <div class="saral-login__header-inner">
           <img class="saral-login__logo" :src="logoSrc" alt="Saral" />
-          <div id="login-theme-toggle" class="saral-theme-switch" role="group" aria-label="Theme">
+          <div id="login-theme-toggle" class="saral-theme-switch" role="group" :aria-label="t('saral.common.theme')">
             <button
               type="button"
               class="saral-theme-switch__btn"
               :class="{ 'is-active': $vuetify.theme.dark }"
-              title="Dark mode"
-              aria-label="Switch to Dark Mode"
+              :title="t('saral.common.darkMode')"
+              :aria-label="t('saral.common.switchToDark')"
               :aria-pressed="$vuetify.theme.dark"
               @click="setThemeMode(true)"
             >
@@ -22,8 +22,8 @@
               type="button"
               class="saral-theme-switch__btn"
               :class="{ 'is-active': !$vuetify.theme.dark }"
-              title="Light mode"
-              aria-label="Switch to Light Mode"
+              :title="t('saral.common.lightMode')"
+              :aria-label="t('saral.common.switchToLight')"
               :aria-pressed="!$vuetify.theme.dark"
               @click="setThemeMode(false)"
             >
@@ -179,16 +179,18 @@
 
     <v-dialog id="tss-create-dialog" v-model="createDialog" persistent max-width="440">
       <v-card class="pa-6">
-        <div class="headline font-weight-bold text_1--text mb-2">Create Wallet</div>
-        <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">Signed in as: {{ userInfo.verifierId }}</div>
-        <div class="body-2 text_2--text mb-4">No wallet exists for this account yet. Click below to initialize your wallet.</div>
+        <div class="headline font-weight-bold text_1--text mb-2">{{ t('saral.login.createWallet') }}</div>
+        <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">
+          {{ t('saral.login.signedInAs', userInfo.verifierId) }}
+        </div>
+        <div class="body-2 text_2--text mb-4">{{ t('saral.login.createDesc') }}</div>
         <v-alert v-if="createError" id="login-create-error" type="error" dense text class="caption mb-3">
           {{ createError }}
         </v-alert>
         <div class="d-flex justify-end">
-          <v-btn text class="mr-2" :disabled="createBusy" @click="cancelTssCreate">Cancel</v-btn>
+          <v-btn text class="mr-2" :disabled="createBusy" @click="cancelTssCreate">{{ t('saral.common.cancel') }}</v-btn>
           <v-btn id="login-create-tss-wallet-btn" color="torusBrand1" class="white--text" :loading="createBusy" @click="submitTssCreate">
-            Create Wallet
+            {{ t('saral.login.createWallet') }}
           </v-btn>
         </div>
       </v-card>
@@ -196,10 +198,10 @@
 
     <v-dialog id="tss-recovery-dialog" v-model="recoveryDialog" persistent max-width="440">
       <v-card class="pa-6">
-        <div class="headline font-weight-bold text_1--text mb-2">Recover Wallet</div>
-        <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">Account: {{ userInfo.verifierId }}</div>
+        <div class="headline font-weight-bold text_1--text mb-2">{{ t('saral.login.recoverWallet') }}</div>
+        <div v-if="userInfo.verifierId" class="caption font-weight-medium text_2--text mb-3">{{ t('saral.login.account', userInfo.verifierId) }}</div>
         <div class="body-2 text_2--text mb-3">
-          This account already has a wallet. Enter a saved 64-hex backup factor private key to recover it on this device.
+          {{ t('saral.login.recoverDesc') }}
         </div>
         <v-alert v-if="recoveryError" id="login-recovery-error" type="error" dense text class="caption mb-3">
           {{ recoveryError }}
@@ -210,11 +212,11 @@
           outlined
           dense
           hide-details
-          placeholder="64-hex factor private key"
+          :placeholder="t('saral.common.factorKeyPlaceholder')"
           class="mb-4 caption saral-mono"
         />
         <div class="d-flex justify-end">
-          <v-btn text class="mr-2" :disabled="recoveryBusy" @click="cancelTssRecovery">Cancel</v-btn>
+          <v-btn text class="mr-2" :disabled="recoveryBusy" @click="cancelTssRecovery">{{ t('saral.common.cancel') }}</v-btn>
           <v-btn
             id="login-recover-submit-btn"
             color="torusBrand1"
@@ -223,7 +225,7 @@
             :disabled="!recoveryFactorKey.trim()"
             @click="submitTssRecovery"
           >
-            Recover Wallet
+            {{ t('saral.login.recoverWallet') }}
           </v-btn>
         </div>
       </v-card>
@@ -338,11 +340,11 @@ export default {
     const logoutReason = this.$route.query && this.$route.query.reason
     if (logoutReason === 'idle') {
       this.snackbarColor = 'warning'
-      this.snackbarText = 'You were logged out due to inactivity. Please sign in again.'
+      this.snackbarText = this.t('saral.login.loggedOutIdle')
       this.snackbar = true
     } else if (logoutReason === 'expired') {
       this.snackbarColor = 'warning'
-      this.snackbarText = 'Your session has expired. Please sign in again.'
+      this.snackbarText = this.t('saral.login.sessionExpired')
       this.snackbar = true
     }
 
@@ -358,7 +360,7 @@ export default {
         if (!this.isLogout && this.selectedAddress === '' && this.postboxKey?.privateKey && this.userInfo?.verifier && this.userInfo?.verifierId) {
           const probe = await this.checkPendingTssSetup()
           if (probe && probe.hasExistingTss) {
-            this.recoveryError = 'Wallet already exists for this account. Enter your backup factor key to recover it on this device.'
+            this.recoveryError = this.t('saral.login.walletExists')
             this.recoveryDialog = true
           } else if (probe) {
             this.createError = ''
@@ -468,7 +470,7 @@ export default {
         this.createDialog = false
       } catch (error) {
         log.error('TSS create error:', error)
-        this.createError = error.message || 'Failed to create wallet'
+        this.createError = error.message || this.t('saral.login.createFailed')
       } finally {
         this.createBusy = false
       }
@@ -489,7 +491,7 @@ export default {
         this.recoveryFactorKey = ''
       } catch (error) {
         log.error('TSS recovery error:', error)
-        this.recoveryError = error.message || 'Failed to recover wallet with the provided factor key'
+        this.recoveryError = error.message || this.t('saral.login.recoverFailed')
       } finally {
         this.recoveryBusy = false
       }

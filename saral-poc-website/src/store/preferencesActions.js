@@ -4,6 +4,7 @@ import { fromWei, isAddress, toBN, toChecksumAddress } from 'web3-utils'
 
 import torus from '../torus'
 import { COLLECTIBLE_METHOD_SAFE_TRANSFER_FROM, TOKEN_METHOD_TRANSFER_FROM } from '../utils/enums'
+import { storageAvailable, USER_LOCALE_STORAGE_KEY } from '../utils/utils'
 
 const { torusController } = torus || {}
 const { prefsController } = torusController || {}
@@ -41,8 +42,11 @@ export default {
   setCrashReport(context, payload) {
     return prefsController.setCrashReport(payload)
   },
-  setUserLocale(context, payload) {
-    prefsController.setUserLocale(payload)
+  setUserLocale({ commit }, payload) {
+    // Switch the UI right away and remember the choice; the backend save must not hold it up
+    commit('setLocale', payload)
+    if (storageAvailable('localStorage')) localStorage.setItem(USER_LOCALE_STORAGE_KEY, payload)
+    return prefsController.setUserLocale(payload)
   },
   addContact(_, payload) {
     return prefsController.addContact(payload)

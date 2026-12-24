@@ -19,9 +19,9 @@
           <path d="M8 15h5" />
         </svg>
       </div>
-      <div class="subtitle-1 font-weight-bold text_1--text mb-2">No transactions recorded</div>
+      <div class="subtitle-1 font-weight-bold text_1--text mb-2">{{ t('saral.history.emptyTitle') }}</div>
       <div class="body-2 text_3--text saral-empty-desc mx-auto mb-6">
-        Transfers and deposits on {{ networkName }} will appear here automatically once confirmed.
+        {{ t('saral.history.emptyDesc', networkName) }}
       </div>
       <div class="d-flex align-center justify-center flex-wrap" style="gap: 12px">
         <v-btn depressed class="saral-send-cta px-5" height="40" @click="$router.push('/wallet/transfer').catch(() => {})">
@@ -40,19 +40,21 @@
             <line x1="22" y1="2" x2="11" y2="13" />
             <polygon points="22 2 15 22 11 13 2 9 22 2" />
           </svg>
-          Send {{ nativeSymbol }}
+          {{ t('saral.common.sendSymbol', nativeSymbol) }}
         </v-btn>
-        <v-btn outlined class="saral-back-btn torus-btn1 px-5" height="40" @click="$router.push('/wallet/home').catch(() => {})">Back to Home</v-btn>
+        <v-btn outlined class="saral-back-btn torus-btn1 px-5" height="40" @click="$router.push('/wallet/home').catch(() => {})">
+          {{ t('saral.history.backToHome') }}
+        </v-btn>
       </div>
     </div>
 
     <template v-else>
       <div v-if="!$vuetify.breakpoint.xsOnly" class="saral-ledger-header">
-        <div>Date</div>
-        <div>Action</div>
-        <div>Counterparty</div>
-        <div>Amount</div>
-        <div class="text-right">Status</div>
+        <div>{{ t('saral.history.date') }}</div>
+        <div>{{ t('saral.history.action') }}</div>
+        <div>{{ t('saral.history.counterparty') }}</div>
+        <div>{{ t('saral.history.amount') }}</div>
+        <div class="text-right">{{ t('saral.history.status') }}</div>
       </div>
 
       <v-data-iterator
@@ -120,7 +122,7 @@ export default {
   computed: {
     ...mapState(['networkType']),
     networkName() {
-      return (this.networkType && this.networkType.networkName) || 'this network'
+      return (this.networkType && this.networkType.networkName) || this.t('saral.history.thisNetwork')
     },
     nativeSymbol() {
       return (this.networkType && this.networkType.ticker) || 'ETH'

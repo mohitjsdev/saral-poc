@@ -1,10 +1,10 @@
 <template>
   <div class="tss-wallet-settings pa-4">
     <div class="d-flex align-center justify-space-between mb-4">
-      <div class="caption text_3--text">Manage device &amp; backup factor keys</div>
+      <div class="caption text_3--text">{{ t('saral.factors.manage') }}</div>
       <span v-if="!tssState.initialized" id="tss-status-badge" class="saral-status-badge is-muted">
         <span class="saral-status-dot" />
-        Not Enabled
+        {{ t('saral.factors.notEnabled') }}
       </span>
     </div>
 
@@ -36,18 +36,18 @@
     <div v-if="!tssState.initialized">
       <div v-if="checkingPending" class="py-4 d-flex align-center">
         <v-progress-circular indeterminate size="18" width="2" color="torusBrand1" class="mr-2" />
-        <span class="caption text_3--text">Checking wallet status...</span>
+        <span class="caption text_3--text">{{ t('saral.factors.checking') }}</span>
       </div>
 
       <div v-else-if="!hasExistingTss" class="mb-2">
-        <div class="caption text_2--text mb-3">No wallet exists for this account yet. Create your wallet to get started.</div>
+        <div class="caption text_2--text mb-3">{{ t('saral.factors.noWallet') }}</div>
         <v-btn id="create-tss-wallet-btn" depressed height="40" class="saral-btn-primary px-6" :loading="busy" @click="createTssWallet">
-          Create Wallet
+          {{ t('saral.factors.createWallet') }}
         </v-btn>
       </div>
 
       <div v-else>
-        <div class="caption font-weight-bold text_1--text mb-2">Recover Existing Wallet with Backup Factor Key</div>
+        <div class="caption font-weight-bold text_1--text mb-2">{{ t('saral.factors.recoverTitle') }}</div>
         <v-text-field
           id="recover-tss-factor-input"
           v-model="factorInput"
@@ -55,7 +55,7 @@
           outlined
           hide-details="auto"
           :rules="[factorKeyRule]"
-          placeholder="64-hex factor private key"
+          :placeholder="t('saral.common.factorKeyPlaceholder')"
           class="mb-3 caption saral-mono"
         />
         <v-btn
@@ -67,7 +67,7 @@
           :disabled="!isValidHex64(factorInput)"
           @click="recoverTssWallet"
         >
-          Recover with Factor Key
+          {{ t('saral.factors.recoverWithKey') }}
         </v-btn>
       </div>
     </div>
@@ -75,7 +75,7 @@
     <div v-else>
       <div class="saral-tss-box pa-4 mb-4">
         <div class="d-flex align-center justify-space-between mb-1">
-          <span class="caption text_3--text font-weight-medium">Wallet Address</span>
+          <span class="caption text_3--text font-weight-medium">{{ t('saral.factors.walletAddress') }}</span>
           <v-btn
             v-if="selectedAddress.toLowerCase() !== tssState.tssAddress.toLowerCase()"
             id="use-tss-account-btn"
@@ -84,7 +84,7 @@
             color="torusBrand1"
             @click="selectTssAccount"
           >
-            Select Active Account
+            {{ t('saral.factors.selectActiveAccount') }}
           </v-btn>
         </div>
         <div class="d-flex align-center justify-space-between">
@@ -99,19 +99,21 @@
         </div>
         <div class="d-flex flex-wrap align-center mt-3" style="gap: 8px">
           <span class="saral-meta-pill caption">
-            Tag:
+            {{ t('saral.factors.tag') }}
             <strong class="ml-1">{{ tssState.tssTag }}</strong>
           </span>
           <span class="saral-meta-pill caption tabular-nums">
-            Wallet Nonce:
+            {{ t('saral.factors.walletNonce') }}
             <strong id="tss-nonce-value" class="ml-1">{{ tssState.tssNonce }}</strong>
           </span>
         </div>
       </div>
 
       <div class="d-flex align-center justify-space-between mb-2">
-        <div class="caption font-weight-bold text_1--text">Wallet Factors ({{ tssState.factors.length }})</div>
-        <v-chip v-if="tssState.factors.length < 2" x-small color="warning" text-color="white" class="font-weight-bold">Add Backup</v-chip>
+        <div class="caption font-weight-bold text_1--text">{{ t('saral.factors.walletFactors', tssState.factors.length) }}</div>
+        <v-chip v-if="tssState.factors.length < 2" x-small color="warning" text-color="white" class="font-weight-bold">
+          {{ t('saral.factors.addBackup') }}
+        </v-chip>
       </div>
 
       <div class="saral-factor-list mb-4">
@@ -119,8 +121,8 @@
           <div class="min-w-0 pr-2">
             <div class="caption font-weight-bold text_1--text d-flex align-center flex-wrap" style="gap: 8px">
               <span>{{ getFactorDisplayLabel(factor) }} (#{{ factor.tssIndex }})</span>
-              <span v-if="factor.isActive" class="saral-factor-tag is-device">Device</span>
-              <span v-else class="saral-factor-tag">Backup</span>
+              <span v-if="factor.isActive" class="saral-factor-tag is-device">{{ t('saral.factors.device') }}</span>
+              <span v-else class="saral-factor-tag">{{ t('saral.factors.backup') }}</span>
             </div>
             <div class="caption text_3--text saral-mono mt-1">{{ factor.x.slice(0, 16) }}...{{ factor.x.slice(-8) }}</div>
           </div>
@@ -131,7 +133,7 @@
             small
             color="error"
             :disabled="busy"
-            :aria-label="`Delete factor ${factor.tssIndex}`"
+            :aria-label="t('saral.factors.deleteFactor', factor.tssIndex)"
             @click="confirmDelete(factor)"
           >
             <v-icon x-small>$vuetify.icons.trash</v-icon>
@@ -141,33 +143,33 @@
 
       <div class="d-flex flex-wrap align-center mb-4" style="gap: 10px">
         <v-btn id="add-tss-factor-btn" depressed height="36" class="saral-btn-primary px-4" :loading="busy" @click="addFactor">
-          Add Backup Factor
+          {{ t('saral.factors.addBackupFactor') }}
         </v-btn>
         <v-btn id="refresh-tss-shares-btn" outlined height="36" class="saral-btn-outline px-4" :loading="busy" @click="refreshShares">
-          Refresh Shares
+          {{ t('saral.factors.refreshShares') }}
         </v-btn>
       </div>
 
       <div v-if="lastGeneratedFactorKey" class="saral-backup-key-box pa-4 mb-4">
-        <div class="subtitle-2 font-weight-bold saral-backup-title mb-1">New Backup Factor Key (Save Securely)</div>
+        <div class="subtitle-2 font-weight-bold saral-backup-title mb-1">{{ t('saral.factors.newKeyTitle') }}</div>
         <div class="caption saral-backup-desc mb-3">
-          Store this key offline. You need it to recover your wallet on a new device or cleared browser.
+          {{ t('saral.factors.newKeyDesc') }}
         </div>
         <div id="tss-new-factor-key" class="saral-key-box caption saral-mono text_1--text mb-3">
           {{ lastGeneratedFactorKey }}
         </div>
         <div class="d-flex flex-wrap" style="gap: 8px">
-          <v-btn depressed height="34" class="saral-btn-primary px-4" @click="copyNewFactorKey">Copy Key</v-btn>
-          <v-btn outlined height="34" class="saral-btn-outline px-4" @click="downloadBackupFile">Download Backup</v-btn>
+          <v-btn depressed height="34" class="saral-btn-primary px-4" @click="copyNewFactorKey">{{ t('saral.factors.copyKey') }}</v-btn>
+          <v-btn outlined height="34" class="saral-btn-outline px-4" @click="downloadBackupFile">{{ t('saral.factors.downloadBackup') }}</v-btn>
           <v-btn id="switch-tss-factor-btn" outlined height="34" class="saral-btn-amber px-4" :loading="busy" @click="activateGeneratedFactor">
-            Activate This Factor on Device
+            {{ t('saral.factors.activateFactor') }}
           </v-btn>
         </div>
       </div>
 
       <v-divider class="my-4" />
       <div class="d-flex align-center py-1" style="cursor: pointer" @click="openSwitchFactor = !openSwitchFactor">
-        <div class="caption font-weight-bold text_1--text">Advanced: Switch Device Factor Key</div>
+        <div class="caption font-weight-bold text_1--text">{{ t('saral.factors.advancedSwitch') }}</div>
         <v-icon
           small
           class="ml-auto text_3--text"
@@ -186,7 +188,7 @@
               outlined
               hide-details="auto"
               :rules="[factorKeyRule]"
-              placeholder="64-hex factor private key"
+              :placeholder="t('saral.common.factorKeyPlaceholder')"
               class="caption saral-mono"
             />
             <v-btn
@@ -198,7 +200,7 @@
               :disabled="!isValidHex64(factorInput)"
               @click="switchFactor"
             >
-              Switch
+              {{ t('saral.factors.switch') }}
             </v-btn>
           </div>
         </div>
@@ -234,22 +236,25 @@
             <polyline points="16 17 21 12 16 7" />
             <line x1="21" y1="12" x2="9" y2="12" />
           </svg>
-          Log Out
+          {{ t('saral.common.logOut') }}
         </v-btn>
       </div>
     </template>
 
     <v-dialog v-model="deleteDialog" max-width="420" content-class="saral-delete-dialog-wrap">
       <v-card flat class="saral-delete-dialog-card pa-6">
-        <div class="title font-weight-bold text_1--text mb-2">Remove Backup Factor?</div>
+        <div class="title font-weight-bold text_1--text mb-2">{{ t('saral.factors.removeTitle') }}</div>
+        <!-- prettier-ignore -->
         <div v-if="pendingDeleteFactor" class="body-2 text_2--text mb-6" style="line-height: 1.5">
-          This will permanently revoke
-          <strong class="text_1--text">{{ getFactorDisplayLabel(pendingDeleteFactor) }} (#{{ pendingDeleteFactor.tssIndex }})</strong>
-          and rotate wallet shares across all 3 clusters.
+          {{ removeDescParts[0] }}<strong class="text_1--text">{{ pendingDeleteLabel }}</strong>{{ removeDescParts[1] }}
         </div>
         <div class="d-flex justify-end align-center" style="gap: 10px">
-          <v-btn text height="40" class="saral-dialog-cancel px-4" :disabled="busy" @click="deleteDialog = false">Cancel</v-btn>
-          <v-btn depressed height="40" class="saral-dialog-danger px-5" :loading="busy" @click="executeDeleteFactor">Remove Factor</v-btn>
+          <v-btn text height="40" class="saral-dialog-cancel px-4" :disabled="busy" @click="deleteDialog = false">
+            {{ t('saral.common.cancel') }}
+          </v-btn>
+          <v-btn depressed height="40" class="saral-dialog-danger px-5" :loading="busy" @click="executeDeleteFactor">
+            {{ t('saral.factors.removeFactor') }}
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>
@@ -285,6 +290,13 @@ export default {
     userDisplayEmail() {
       return (this.userInfo && (this.userInfo.email || this.userInfo.verifierId)) || ''
     },
+    removeDescParts() {
+      return this.tParts('saral.factors.removeDesc')
+    },
+    pendingDeleteLabel() {
+      const factor = this.pendingDeleteFactor
+      return factor ? `${this.getFactorDisplayLabel(factor)} (#${factor.tssIndex})` : ''
+    },
   },
   async mounted() {
     if (!this.tssState.initialized) {
@@ -316,10 +328,10 @@ export default {
     },
     factorKeyRule(value) {
       if (!value) return true
-      return this.isValidHex64(value) || 'Enter a valid 64-character hex key'
+      return this.isValidHex64(value) || this.t('saral.common.invalidFactorKey')
     },
     getFactorDisplayLabel(factor) {
-      return factor && factor.isActive ? 'Device Factor' : 'Backup Factor'
+      return factor && factor.isActive ? this.t('saral.factors.deviceFactor') : this.t('saral.factors.backupFactor')
     },
     clearAlerts() {
       this.errorMsg = ''
@@ -328,7 +340,7 @@ export default {
     copyNewFactorKey() {
       if (!this.lastGeneratedFactorKey) return
       copyToClipboard(this.lastGeneratedFactorKey)
-      this.successMsg = 'Backup factor key copied to clipboard'
+      this.successMsg = this.t('saral.factors.keyCopied')
     },
     downloadBackupFile() {
       if (!this.lastGeneratedFactorKey) return
@@ -346,7 +358,7 @@ export default {
       link.click()
       link.remove()
       URL.revokeObjectURL(url)
-      this.successMsg = 'Backup JSON downloaded securely'
+      this.successMsg = this.t('saral.factors.backupDownloaded')
     },
     async formatWalletError(error, fallback) {
       let rawMessage = ''
@@ -370,19 +382,19 @@ export default {
 
       const lower = rawMessage.toLowerCase()
       if (statusCode === 401 || statusCode === 403 || /401|403|unauthorized|expired|invalid.*token|auth.*sig/.test(lower)) {
-        return 'Your login session has expired. Please log out and sign in again to continue.'
+        return this.t('saral.factors.errSessionExpired')
       }
       if (statusCode === 409 || /409|nonce|conflict|stale|outdated/.test(lower)) {
-        return 'Wallet state was updated on another device. Click "Refresh Shares" and try again.'
+        return this.t('saral.factors.errStale')
       }
       if (/last remaining/.test(lower)) {
-        return 'You must keep at least 1 factor key so you do not lose access to your wallet.'
+        return this.t('saral.factors.errLastFactor')
       }
       if (/currently active|active device factor/.test(lower)) {
-        return 'You cannot delete the factor key currently active on this device.'
+        return this.t('saral.factors.errActiveFactor')
       }
       if (/not found|invalid factor|gettssshare/.test(lower)) {
-        return 'This factor key is invalid or no longer registered with your wallet.'
+        return this.t('saral.factors.errInvalidFactor')
       }
       if (
         statusCode === 502 ||
@@ -390,7 +402,7 @@ export default {
         statusCode === 504 ||
         /failed to fetch|networkerror|econnrefused|healthy|timeout|timed out|502|503|504/.test(lower)
       ) {
-        return 'Could not reach the wallet security nodes right now. Please check your connection and try again.'
+        return this.t('saral.factors.errUnreachable')
       }
       return rawMessage || fallback
     },
@@ -400,13 +412,13 @@ export default {
       try {
         const status = await this.enableTssWallet({ makeDefault: true })
         this.hasExistingTss = false
-        this.successMsg = `Wallet created: ${status.tssAddress}`
+        this.successMsg = this.t('saral.factors.created', status.tssAddress)
       } catch (error) {
         log.error('createTssWallet error:', error)
         if (error && (error.code === 'TSS_RECOVERY_REQUIRED' || /already exists/i.test(error.message || ''))) {
           this.hasExistingTss = true
         }
-        this.errorMsg = await this.formatWalletError(error, 'Could not create wallet. Please try again.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.createFailed'))
       } finally {
         this.busy = false
       }
@@ -418,10 +430,10 @@ export default {
         const status = await this.enableTssWallet({ factorKeyHex: this.factorInput.trim(), makeDefault: true })
         this.factorInput = ''
         this.hasExistingTss = false
-        this.successMsg = `Recovered wallet: ${status.tssAddress}`
+        this.successMsg = this.t('saral.factors.recovered', status.tssAddress)
       } catch (error) {
         log.error('recoverTssWallet error:', error)
-        this.errorMsg = await this.formatWalletError(error, 'Could not recover wallet. Please check your factor key and try again.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.recoverFailed'))
       } finally {
         this.busy = false
       }
@@ -432,10 +444,10 @@ export default {
       try {
         const result = await this.addTssFactor({ label: `Backup Factor ${this.tssState.factors.length + 1}` })
         this.lastGeneratedFactorKey = result.newFactorKeyHex
-        this.successMsg = `Added wallet factor #${result.tssIndex} (nonce ${result.status.tssNonce})`
+        this.successMsg = this.t('saral.factors.added', result.tssIndex, result.status.tssNonce)
       } catch (error) {
         log.error('addFactor error:', error)
-        this.errorMsg = await this.formatWalletError(error, 'Could not add backup factor. Please try again.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.addFailed'))
       } finally {
         this.busy = false
       }
@@ -445,10 +457,10 @@ export default {
       this.busy = true
       try {
         const status = await this.refreshTssShares()
-        this.successMsg = `Refreshed all wallet shares (nonce ${status.tssNonce})`
+        this.successMsg = this.t('saral.factors.refreshed', status.tssNonce)
       } catch (error) {
         log.error('refreshShares error:', error)
-        this.errorMsg = await this.formatWalletError(error, 'Could not refresh wallet shares. Please try again.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.refreshFailed'))
       } finally {
         this.busy = false
       }
@@ -469,10 +481,10 @@ export default {
       this.busy = true
       try {
         const status = await this.deleteTssFactor({ factorPubX })
-        this.successMsg = `Deleted wallet factor; remaining=${status.factors.length} (nonce ${status.tssNonce})`
+        this.successMsg = this.t('saral.factors.deleted', status.factors.length, status.tssNonce)
       } catch (error) {
         log.error('deleteFactor error:', error)
-        this.errorMsg = await this.formatWalletError(error, 'Could not delete backup factor. Please refresh shares and try again.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.deleteFailed'))
       } finally {
         this.busy = false
       }
@@ -488,10 +500,10 @@ export default {
       try {
         await this.switchTssFactor({ factorKeyHex: this.factorInput.trim() })
         this.factorInput = ''
-        this.successMsg = 'Switched active device wallet factor key'
+        this.successMsg = this.t('saral.factors.switched')
       } catch (error) {
         log.error('switchFactor error:', error)
-        this.errorMsg = await this.formatWalletError(error, 'Invalid or unregistered factor key.')
+        this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.switchFailed'))
       } finally {
         this.busy = false
       }
