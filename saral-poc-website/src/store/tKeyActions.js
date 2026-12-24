@@ -49,6 +49,9 @@ export default {
       commit('setLastActivityAt', now)
     } catch (error) {
       log.error(error, 'unable to get postbox key')
+      // Surface the real node/verifier error (e.g. "Insufficient valid shares (0/3): <node error>")
+      // instead of the generic "Missing user postbox key" thrown later by handleLogin.
+      throw new Error(`Unable to get postbox key: ${error?.message || error}`)
     }
   },
   async enableTssWallet({ state, commit, dispatch }, payload = {}) {
