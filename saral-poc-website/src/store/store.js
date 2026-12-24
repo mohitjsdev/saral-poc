@@ -76,6 +76,8 @@ if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
       defaultPublicAddress: state.defaultPublicAddress,
       wcConnectorSession: state.wcConnectorSession,
       postboxKey: state.postboxKey,
+      sessionExpiresAt: state.sessionExpiresAt,
+      lastActivityAt: state.lastActivityAt,
     }),
   })
 }

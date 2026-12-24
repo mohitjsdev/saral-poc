@@ -35,6 +35,13 @@ import {
   // WEIBO_VERIFIER,
 } from './utils/enums'
 import { resolveLocalOriginUrl } from './utils/localOrigin'
+import {
+  clampWarningMs,
+  DEFAULT_IDLE_TIMEOUT_MIN,
+  DEFAULT_SESSION_MAX_MIN,
+  DEFAULT_SESSION_WARNING_SEC,
+  parsePositiveNumber,
+} from './utils/sessionTimer'
 
 const {
   VUE_APP_ALLOW_HOST,
@@ -63,6 +70,9 @@ const {
   VUE_APP_INFURA_KEY,
   VUE_APP_ETH_TRANSFER_ONLY,
   VUE_APP_SHOW_SPRING_FESTIVAL,
+  VUE_APP_IDLE_TIMEOUT_MIN,
+  VUE_APP_SESSION_MAX_MIN,
+  VUE_APP_SESSION_WARNING_SEC,
 } = process.env
 
 log.info('baseurl', VUE_APP_BASE_ROUTE)
@@ -90,6 +100,14 @@ const useAuth0ForGoogle =
   VUE_APP_USE_AUTH0_FOR_GOOGLE === 'true' &&
   Boolean(HOSTED_EMAIL_PASSWORDLESS_VERIFIER && VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID && LOGIN_DOMAIN)
 
+const idleTimeoutMs = parsePositiveNumber(VUE_APP_IDLE_TIMEOUT_MIN, DEFAULT_IDLE_TIMEOUT_MIN) * 60 * 1000
+const sessionMaxMs = parsePositiveNumber(VUE_APP_SESSION_MAX_MIN, DEFAULT_SESSION_MAX_MIN) * 60 * 1000
+const sessionWarningMs = clampWarningMs(
+  parsePositiveNumber(VUE_APP_SESSION_WARNING_SEC, DEFAULT_SESSION_WARNING_SEC) * 1000,
+  idleTimeoutMs,
+  sessionMaxMs
+)
+
 // In Modal, show 6 by default (view more)
 export default {
   baseUrl,
@@ -99,6 +117,9 @@ export default {
   allowHost: resolveLocalOriginUrl('/local-allow', VUE_APP_ALLOW_HOST || ''),
   localCluster: isLocalCluster,
   bypassOAuth,
+  idleTimeoutMs,
+  sessionMaxMs,
+  sessionWarningMs,
   api: VUE_APP_API_HOST || (isLocalCluster ? localApiBase : ''),
   infuraKey: VUE_APP_INFURA_KEY || '',
   supportUrl: process.env.VUE_APP_SUPPORT_URL || '',
