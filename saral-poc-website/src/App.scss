@@ -360,3 +360,57 @@
     }
   }
 }
+
+// Confirmation modal styling (rendered outside scoped component DOM via v-dialog)
+.saral-delete-dialog-wrap {
+  border-radius: 20px !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22) !important;
+  overflow: hidden;
+  outline: none !important;
+}
+
+.saral-delete-dialog-card {
+  border-radius: 20px !important;
+  border: 1px solid #d7e0d9 !important;
+  background: #ffffff !important;
+}
+
+.saral-dialog-cancel {
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.saral-dialog-danger {
+  border-radius: 10px !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+
+  &:hover {
+    background: #b91c1c !important;
+  }
+}
+
+.theme--dark .saral-delete-dialog-wrap {
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55) !important;
+}
+
+.theme--dark .saral-delete-dialog-card {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #1b1f1d !important;
+}
+
+.theme--dark .saral-dialog-danger {
+  background: #ffb4ab !important;
+  color: #690005 !important;
+
+  &:hover {
+    background: #ffc5be !important;
+  }
+}

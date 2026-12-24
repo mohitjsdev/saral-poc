@@ -34,13 +34,15 @@
 
   &.network-chip--mainnet,
   &.network-chip--mst_mainnet,
+  &.network-chip--bsc_mainnet,
+  &.network-chip--eth_mainnet,
   &.network-chip--xdai {
     .network-chip__dot {
       background: var(--v-success-base);
     }
   }
 
-  &.network-chip--mst_testnet,
+  &.network-chip--mst_coral_testnet,
   &.network-chip--bsc_testnet,
   &.network-chip--localhost {
     .network-chip__dot {

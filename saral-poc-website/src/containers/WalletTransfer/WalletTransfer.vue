@@ -12,10 +12,18 @@
       </div>
     </div>
 
-    <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" class="pa-6 pa-sm-7" style="max-width: 560px">
-      <div class="headline font-weight-bold text_1--text mb-2">No Wallet Found</div>
-      <p class="body-2 text_2--text mb-5">Create or recover your wallet first to view account balances and send transfers.</p>
-      <v-btn id="transfer-go-home-btn" color="torusBrand1" class="white--text px-6" @click="$router.push({ name: 'walletHome' }).catch(() => {})">
+    <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" flat class="saral-no-wallet-card pa-6 pa-sm-7">
+      <div class="title font-weight-bold text_1--text mb-2">No Wallet Found</div>
+      <p class="body-2 text_2--text mb-6" style="line-height: 1.5">
+        Create or recover your wallet first to view account balances and send transfers.
+      </p>
+      <v-btn
+        id="transfer-go-home-btn"
+        depressed
+        height="42"
+        class="saral-go-home-btn px-7"
+        @click="$router.push({ name: 'walletHome' }).catch(() => {})"
+      >
         Go to Home
       </v-btn>
     </v-card>
@@ -50,6 +58,16 @@
                   <v-menu transition="slide-y-transition" bottom>
                     <template #activator="{ on }">
                       <v-chip class="select-coin" label large :outlined="$vuetify.theme.dark" v-on="on">
+                        <img
+                          v-if="selectedItemDisplay.logo"
+                          :src="resolveAssetLogo(selectedItemDisplay.logo)"
+                          width="20"
+                          height="20"
+                          class="mr-2 flex-shrink-0"
+                          style="object-fit: contain; border-radius: 50%"
+                          onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                          :alt="selectedItemDisplay.name"
+                        />
                         <span class="select-coin-name">{{ selectedItemDisplay.name }}</span>
                         <div class="flex-grow-1 text-right pr-2">
                           <v-icon right>$vuetify.icons.select</v-icon>
@@ -57,40 +75,49 @@
                       </v-chip>
                     </template>
                     <v-list class="select-item-list">
-                      <v-list-item
-                        v-for="token in finalBalancesArrayEthOnly"
-                        :key="token.id"
-                        class="select-coin-eth"
-                        @click="selectedItemChanged(token.tokenAddress)"
-                      >
-                        <v-list-item-icon class="mr-1">
+                      <v-list-item v-for="token in allNetworkNativeItems" :key="token.id" class="select-coin-eth" @click="selectNetworkAsset(token)">
+                        <v-list-item-icon class="mr-2">
                           <img
-                            :src="`${logosUrl}/${token.logo}`"
-                            height="20px"
-                            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
+                            :src="resolveAssetLogo(token.logo)"
+                            width="22"
+                            height="22"
+                            style="object-fit: contain; border-radius: 50%"
+                            onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
                             :alt="token.name"
                           />
                         </v-list-item-icon>
                         <v-list-item-content>
-                          <v-list-item-title class="body-2">{{ token.name }} ({{ token.symbol }})</v-list-item-title>
+                          <v-list-item-title class="body-2 d-flex align-center justify-space-between">
+                            <span>{{ token.name }} ({{ token.symbol }})</span>
+                            <span class="caption text_3--text ml-3 tabular-nums">
+                              {{ token.computedBalanceRounded }} {{ token.symbol }} · {{ token.networkName }}
+                            </span>
+                          </v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
-                      <v-divider class="mx-3"></v-divider>
-                      <v-subheader v-if="finalBalancesArrayTokens.length > 0" class="body-2">
+                      <v-divider v-if="allNetworkTokenItems.length > 0" class="mx-3"></v-divider>
+                      <v-subheader v-if="allNetworkTokenItems.length > 0" class="body-2">
                         <v-icon small left class="mr-2">$vuetify.icons.token</v-icon>
                         {{ t('walletTransfer.tokens') }}
                       </v-subheader>
-                      <v-list-item v-for="token in finalBalancesArrayTokens" :key="token.id" @click="selectedItemChanged(token.tokenAddress)">
+                      <v-list-item v-for="token in allNetworkTokenItems" :key="token.id" @click="selectNetworkAsset(token)">
                         <v-list-item-icon class="ml-8 mr-1">
                           <img
-                            :src="`${logosUrl}/${token.logo}`"
-                            height="20px"
-                            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
+                            :src="resolveAssetLogo(token.logo)"
+                            width="22"
+                            height="22"
+                            style="object-fit: contain; border-radius: 50%"
+                            onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
                             :alt="token.name"
                           />
                         </v-list-item-icon>
                         <v-list-item-content>
-                          <v-list-item-title class="body-2">{{ token.name }} ({{ token.symbol }})</v-list-item-title>
+                          <v-list-item-title class="body-2 d-flex align-center justify-space-between">
+                            <span>{{ token.name }} ({{ token.symbol }})</span>
+                            <span class="caption text_3--text ml-3 tabular-nums">
+                              {{ token.computedBalanceRounded }} {{ token.symbol }} · {{ token.networkName }}
+                            </span>
+                          </v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
                       <v-divider class="mx-3"></v-divider>
@@ -415,10 +442,12 @@ import {
   MESSAGE_MODAL_TYPE_FAIL,
   MESSAGE_MODAL_TYPE_SUCCESS,
   OLD_ERC721_LIST,
+  RPC,
   TWITTER,
   UNSTOPPABLE_DOMAINS,
 } from '../../utils/enums'
 import { get } from '../../utils/httpHelpers'
+import { fetchAllNetworkAssets } from '../../utils/multiNetworkAssets'
 import { apiStreamSupported, getEtherScanHashLink, getUserIcon, getVerifierOptions, significantDigits, validateVerifierId } from '../../utils/utils'
 
 export default {
@@ -490,6 +519,8 @@ export default {
       showQrScanner: false,
       isPreparingTransfer: false,
       isSendingTransfer: false,
+      allNetworkAssets: { nativeItems: [], tokenItems: [] },
+      selectedExternalAsset: null,
     }
   },
   computed: {
@@ -508,6 +539,8 @@ export default {
       'selectedAddress',
       'userInfo',
       'networkType',
+      'supportedNetworks',
+      'tokenData',
       'wallet',
       'tssState',
     ]),
@@ -526,8 +559,21 @@ export default {
     finalBalancesArrayEthOnly() {
       return this.tokenBalances.finalBalancesArray.filter((token) => token.tokenAddress === '0x') || []
     },
+    allNetworkNativeItems() {
+      return this.allNetworkAssets.nativeItems.length > 0 ? this.allNetworkAssets.nativeItems : this.finalBalancesArrayEthOnly
+    },
+    allNetworkTokenItems() {
+      return this.allNetworkAssets.tokenItems.length > 0 ? this.allNetworkAssets.tokenItems : this.finalBalancesArrayTokens
+    },
     selectedItem() {
-      return this.finalBalancesArray.find((x) => x.tokenAddress === this.selectedTokenAddress)
+      return (
+        this.finalBalancesArray.find((x) => x.tokenAddress === this.selectedTokenAddress) ||
+        (this.selectedExternalAsset &&
+        this.selectedExternalAsset.networkHost === this.networkType.host &&
+        this.selectedExternalAsset.tokenAddress.toLowerCase() === this.selectedTokenAddress.toLowerCase()
+          ? this.selectedExternalAsset
+          : undefined)
+      )
     },
     selectedItemDisplay() {
       if (this.contractType !== CONTRACT_TYPE_ERC721) return this.selectedItem
@@ -627,17 +673,20 @@ export default {
     this.$watch('collectibles', (newValue, oldValue) => {
       if (newValue !== oldValue && newValue?.length > 0) {
         this.updateFieldsBasedOnRoute()
+        this.loadAllNetworkAssets()
       }
     })
 
     const tokensUnwatch = this.$watch('finalBalancesArray', (newValue, oldValue) => {
       if (newValue !== oldValue && newValue?.length > 0) {
         this.updateFieldsBasedOnRoute()
+        this.loadAllNetworkAssets()
         tokensUnwatch()
       }
     })
 
     this.updateFieldsBasedOnRoute()
+    this.loadAllNetworkAssets()
 
     torus.nodeDetailManager
       .getNodeDetails()
@@ -852,12 +901,35 @@ export default {
       }
       throw new Error('Invalid Contract Type')
     },
+    async loadAllNetworkAssets() {
+      if (!this.selectedAddress) return
+      try {
+        this.allNetworkAssets = await fetchAllNetworkAssets(this.selectedAddress, this.supportedNetworks, this.tokenData)
+      } catch (error) {
+        log.warn('Failed to load multi-network assets:', error)
+      }
+    },
+    async selectNetworkAsset(asset) {
+      if (!asset) return
+      if (asset.networkHost && asset.networkHost !== this.networkType.host && asset.networkObj) {
+        const isBuiltIn = Boolean(asset.networkObj.host && !/^https?:\/\//i.test(asset.networkObj.host))
+        await this.$store.dispatch('setProviderType', isBuiltIn ? { network: asset.networkObj } : { network: asset.networkObj, type: RPC })
+      }
+      this.selectedExternalAsset = asset.erc20 ? asset : null
+      await this.selectedItemChanged(asset.tokenAddress)
+    },
     async selectedItemChanged(address, tokenId) {
       const foundInBalances = this.finalBalancesArray.find((token) => token.tokenAddress.toLowerCase() === address.toLowerCase())
       const foundInCollectibles = this.collectibles.find((token) => token.address.toLowerCase() === address.toLowerCase())
       if (foundInBalances) {
+        this.selectedExternalAsset = null
         this.tokenAddress = foundInBalances.tokenAddress
         this.contractType = foundInBalances.erc20 ? CONTRACT_TYPE_ERC20 : CONTRACT_TYPE_ETH
+        this.collectibleSelected = {}
+        this.assetSelected = {}
+      } else if (this.selectedExternalAsset && this.selectedExternalAsset.tokenAddress.toLowerCase() === address.toLowerCase()) {
+        this.tokenAddress = this.selectedExternalAsset.tokenAddress
+        this.contractType = CONTRACT_TYPE_ERC20
         this.collectibleSelected = {}
         this.assetSelected = {}
       } else if (foundInCollectibles) {
@@ -1211,10 +1283,50 @@ export default {
         this.$refs.contactSelected.$refs.input.name = randomId()
       }
     },
+    resolveAssetLogo(logo) {
+      if (!logo) return `${this.logosUrl}/eth-badge.svg`
+      if (/^https?:\/\//i.test(logo) || logo.startsWith('data:')) return logo
+      return `${this.logosUrl}/${logo}`
+    },
   },
 }
 </script>
 
 <style lang="scss" scoped>
 @import 'WalletTransfer.scss';
+
+.saral-no-wallet-card {
+  max-width: 560px;
+  border-radius: 18px !important;
+  border: 1px solid #d7e0d9 !important;
+  background: #ffffff !important;
+}
+
+.saral-go-home-btn {
+  border-radius: 12px !important;
+  background: #046c32 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+
+  &:hover {
+    background: #065f46 !important;
+  }
+}
+
+.theme--dark .saral-no-wallet-card {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: #181b1a !important;
+}
+
+.theme--dark .saral-go-home-btn {
+  background: #6ee787 !important;
+  color: #0b1f13 !important;
+
+  &:hover {
+    background: #86ef9b !important;
+  }
+}
 </style>

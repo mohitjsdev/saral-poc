@@ -75,6 +75,8 @@ const initialState = {
   wcConnectorSession: {},
   confirmModals: [],
   postboxKey: {},
+  sessionExpiresAt: 0,
+  lastActivityAt: 0,
   ethTransferOnly: config.ethTransferOnly,
   tssState: {
     initialized: false,

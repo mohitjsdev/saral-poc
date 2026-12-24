@@ -1,18 +1,40 @@
 .wallet-activity {
   .filter-selector {
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 10px;
     height: 36px;
-    border: 1px solid var(--v-torusGray1-base);
-    background: var(--v-surface-base, #ffffff);
-    transition: border-color 0.15s ease;
+    padding: 0 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid #d7e0d9;
+    background: #ffffff;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
-      border-color: var(--v-torusBrand1-base);
+      border-color: #0f5132;
     }
   }
 
   .saral-ledger-card {
+    border-radius: 16px !important;
+    border: 1px solid #d7e0d9 !important;
+    background: #ffffff !important;
     overflow: hidden;
+  }
+}
+
+.theme--dark .wallet-activity {
+  .filter-selector {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+
+    &:hover {
+      border-color: rgba(110, 231, 135, 0.5);
+    }
+  }
+
+  .saral-ledger-card {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: #181b1a !important;
   }
 }

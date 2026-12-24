@@ -31,7 +31,6 @@ export function injectStore(s) {
 }
 
 function triggerUi(type, payload, request) {
-  log.info(`TRIGGERUI:${type}`, payload, request)
   getStore().dispatch('showPopup', { payload, request })
 }
 
@@ -84,10 +83,7 @@ function onloadTorus(torus) {
         privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
       })
     : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
-  torus.nodeDetailManager
-    .getNodeDetails()
-    .then((nodeDetails) => log.info(nodeDetails))
-    .catch((error) => log.error(error))
+  torus.nodeDetailManager.getNodeDetails().catch((error) => log.error(error))
 
   // we use this to start accounttracker balances
   torusController.setupControllerConnection()

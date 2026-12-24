@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js'
 
 import config from '../config'
-import { ETH, MAINNET, THEME_DARK_BLACK_NAME, THEME_LIGHT_BLUE_NAME } from '../utils/enums'
+import { ETH, MAINNET, SUPPORTED_NETWORK_TYPES, THEME_DARK_BLACK_NAME, THEME_LIGHT_BLUE_NAME } from '../utils/enums'
 import { significantDigits } from '../utils/utils'
 
 const fallBackLogoDark = require('#/assets/images/saral-logo-blue.svg')
@@ -113,12 +113,13 @@ function calculateBalances(state, y) {
   const tokenData = tokenDataState
   const tokenRates = tokenRatesState
   const formatter = selectedCurrency !== networkType.ticker ? 2 : 3
+  const canonicalLogo = (SUPPORTED_NETWORK_TYPES[networkType.host] && SUPPORTED_NETWORK_TYPES[networkType.host].logo) || networkType.logo
   let full = [
     {
       balance: weiBalance[y] || '0',
       decimals: 18,
       erc20: false,
-      logo: networkType.logo,
+      logo: canonicalLogo,
       name: networkType.tickerName || '',
       symbol: networkType.ticker,
       tokenAddress: '0x',

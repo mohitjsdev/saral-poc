@@ -1,8 +1,49 @@
 <template>
   <div class="activity-table">
-    <div v-if="filteredTransactions.length === 0" class="py-12 text-center">
-      <div class="body-2 font-weight-medium text_2--text mb-1">No transactions recorded</div>
-      <div class="caption text_3--text">Transfers and deposits for this network will appear here.</div>
+    <div v-if="filteredTransactions.length === 0" class="py-14 px-4 text-center saral-empty-state">
+      <div class="saral-empty-icon-wrap">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z" />
+          <path d="M8 7h8" />
+          <path d="M8 11h8" />
+          <path d="M8 15h5" />
+        </svg>
+      </div>
+      <div class="subtitle-1 font-weight-bold text_1--text mb-2">No transactions recorded</div>
+      <div class="body-2 text_3--text saral-empty-desc mx-auto mb-6">
+        Transfers and deposits on {{ networkName }} will appear here automatically once confirmed.
+      </div>
+      <div class="d-flex align-center justify-center flex-wrap" style="gap: 12px">
+        <v-btn depressed class="saral-send-cta px-5" height="40" @click="$router.push('/wallet/transfer').catch(() => {})">
+          <svg
+            class="mr-2"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+          Send {{ nativeSymbol }}
+        </v-btn>
+        <v-btn outlined class="saral-back-btn torus-btn1 px-5" height="40" @click="$router.push('/wallet/home').catch(() => {})">Back to Home</v-btn>
+      </div>
     </div>
 
     <template v-else>
@@ -10,7 +51,7 @@
         <div>Date</div>
         <div>Action</div>
         <div>Counterparty</div>
-        <div class="text-right">Amount</div>
+        <div>Amount</div>
         <div class="text-right">Status</div>
       </div>
 
@@ -42,6 +83,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
+
 import { ACTIVITY_ACTION_ALL, ACTIVITY_PERIOD_ALL, ACTIVITY_PERIOD_MONTH_ONE, ACTIVITY_PERIOD_WEEK_ONE } from '../../../utils/enums'
 import TransactionDetails from '../TransactionDetails'
 
@@ -75,6 +118,13 @@ export default {
     }
   },
   computed: {
+    ...mapState(['networkType']),
+    networkName() {
+      return (this.networkType && this.networkType.networkName) || 'this network'
+    },
+    nativeSymbol() {
+      return (this.networkType && this.networkType.ticker) || 'ETH'
+    },
     showFooter() {
       return this.transactions && this.transactions.length > 5
     },
@@ -143,4 +193,55 @@ export default {
 
 <style lang="scss" scoped>
 @import 'TxHistoryTable.scss';
+
+.saral-empty-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.05);
+  color: #64748b;
+}
+
+.theme--dark .saral-empty-icon-wrap {
+  background: rgba(255, 255, 255, 0.06);
+  color: #a3b3aa;
+}
+
+.saral-empty-desc {
+  max-width: 390px;
+  line-height: 1.5;
+}
+
+.saral-send-cta {
+  border-radius: 10px !important;
+  background: #0f5132 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+
+  &:hover {
+    background: #146c43 !important;
+  }
+}
+
+.theme--dark .saral-send-cta {
+  background: #6ee787 !important;
+  color: #0b1f13 !important;
+
+  &:hover {
+    background: #86ef9b !important;
+  }
+}
+
+.saral-back-btn {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
 </style>

@@ -3,8 +3,6 @@
  * Controller that passively polls on a set interval for assets auto detection
  */
 
-import log from 'loglevel'
-
 import { MAINNET } from '../utils/enums'
 
 const DEFAULT_INTERVAL = 60000
@@ -58,17 +56,8 @@ export default class AssetsDetectionController {
   }
 
   async getOwnerCollectibles() {
-    const { selectedAddress } = this
-    const api = this.getOwnerCollectiblesApi(selectedAddress)
-    let response
-    try {
-      response = await this.getOpenSeaCollectibles(api)
-      const collectibles = response.data.assets
-      return collectibles
-    } catch (error) {
-      log.error(error)
-      return []
-    }
+    // Deprecated OpenSea v1 NFT auto-detection disabled.
+    return []
   }
 
   /**

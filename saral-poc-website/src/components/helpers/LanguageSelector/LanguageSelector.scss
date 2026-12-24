@@ -1,3 +1,47 @@
+.saral-locale-pill {
+  height: 38px !important;
+  min-width: auto !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(15, 81, 50, 0.14) !important;
+  background: #f1f5f3 !important;
+  color: var(--v-text_1-base) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 500 !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &::before {
+    display: none !important;
+  }
+
+  &:hover {
+    border-color: rgba(15, 81, 50, 0.3) !important;
+    background: #e6eee8 !important;
+  }
+
+  .saral-locale-globe {
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
+
+  .saral-locale-label {
+    font-size: 13px;
+    line-height: 1;
+  }
+}
+
+.theme--dark .saral-locale-pill {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+  }
+}
+
 .v-menu__content {
   .v-list-item {
     border-radius: 6px;

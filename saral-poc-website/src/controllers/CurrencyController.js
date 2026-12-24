@@ -139,15 +139,12 @@ class CurrencyController {
     try {
       currentCurrency = this.getCurrentCurrency()
       nativeCurrency = this.getNativeCurrency()
-      // select api
-      // let apiUrl
-      // if (nativeCurrency === 'ETH') {
-      //   // ETH
-      //   apiUrl = `https://api.infura.io/v1/ticker/eth${currentCurrency.toLowerCase()}`
-      // } else {
-      // ETC
+      if (config.localCluster || !config.api) {
+        this.setConversionRate(1)
+        this.setConversionDate(Number.parseInt(Date.now() / 1000, 10))
+        return
+      }
       const apiUrl = `${config.api}/currency?fsym=${nativeCurrency.toUpperCase()}&tsyms=${currentCurrency.toUpperCase()}`
-      // }
       // attempt request
       let response
       try {

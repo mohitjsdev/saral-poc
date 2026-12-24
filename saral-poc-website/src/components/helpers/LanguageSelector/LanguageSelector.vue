@@ -1,10 +1,32 @@
 <template>
   <v-menu offset-y :bottom="!$vuetify.breakpoint.smAndDown" :top="$vuetify.breakpoint.smAndDown" left z-index="20">
     <template #activator="{ on }">
-      <v-btn v-if="!$vuetify.breakpoint.smAndDown" id="locale-dropdown-btn" class="locale-selector" small text aria-label="Select Language" v-on="on">
-        <img src="../../../assets/img/icons/globe.svg" width="15" height="30" alt="Language Icon" />
-        <span class="ml-1" :class="$vuetify.breakpoint.smAndDown">{{ selectedLabel }}</span>
-        <v-icon class="ml-2" small>$vuetify.icons.select</v-icon>
+      <v-btn
+        v-if="!$vuetify.breakpoint.smAndDown"
+        id="locale-dropdown-btn"
+        class="locale-selector saral-locale-pill"
+        small
+        text
+        aria-label="Select Language"
+        v-on="on"
+      >
+        <svg
+          class="saral-locale-globe mr-2"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        <span class="saral-locale-label">{{ selectedLabel }}</span>
       </v-btn>
 
       <v-list-item v-else v-on="on">

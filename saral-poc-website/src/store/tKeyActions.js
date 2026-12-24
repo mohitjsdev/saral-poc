@@ -4,6 +4,7 @@ import config from '../config'
 import localTssClient from '../handlers/Tkey/LocalTssClient'
 import torus from '../torus'
 import { ACCOUNT_TYPE } from '../utils/enums'
+import { computeSessionExpiresAt } from '../utils/sessionTimer'
 
 const { torusController } = torus || {}
 
@@ -25,6 +26,9 @@ export default {
           ethAddress: postboxKey.ethAddress,
           metadataNonceHex: postboxKey.metadataNonce.toString(16),
         })
+        const now = Date.now()
+        commit('setSessionExpiresAt', computeSessionExpiresAt({ idToken: 'blublu', nowMs: now, maxDurationMs: config.sessionMaxMs }))
+        commit('setLastActivityAt', now)
         return
       }
       // Single direct verifier (TSS-only): used for both local and staging/production
@@ -40,6 +44,9 @@ export default {
         ethAddress: postboxKey.ethAddress,
         metadataNonceHex: postboxKey.metadataNonce.toString(16),
       })
+      const now = Date.now()
+      commit('setSessionExpiresAt', computeSessionExpiresAt({ idToken, nowMs: now, maxDurationMs: config.sessionMaxMs }))
+      commit('setLastActivityAt', now)
     } catch (error) {
       log.error(error, 'unable to get postbox key')
     }
