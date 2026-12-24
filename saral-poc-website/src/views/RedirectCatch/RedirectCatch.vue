@@ -43,14 +43,12 @@ export default {
       const hash = this.$router.currentRoute.hash.slice(1)
       const queryParameters = this.$router.currentRoute.query
       const { error, instanceParameters, hashParameters } = handleRedirectParameters(hash, queryParameters)
-      log.info(hashParameters, queryParameters)
       if (!queryParameters.preopenInstanceId) {
         this.textVisible = true
         bc = new BroadcastChannel(`redirect_channel_${instanceParameters.instanceId}`, broadcastChannelOptions)
         bc.addEventListener('message', (ev) => {
           if (ev.success) {
             bc.close()
-            log.info('posted', { queryParameters, hashParameters, instanceParameters })
           } else {
             window.close()
             this.showCloseText = true

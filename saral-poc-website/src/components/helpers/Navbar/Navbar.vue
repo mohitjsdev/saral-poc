@@ -39,20 +39,13 @@
 
       <slot name="drawer"></slot>
 
-      <div v-if="!$vuetify.breakpoint.smAndDown" id="navbar-theme-toggle" class="saral-theme-switch mr-3" role="group" aria-label="Theme">
-        <button
-          type="button"
-          class="saral-theme-switch__btn"
-          :class="{ 'is-active': $vuetify.theme.dark }"
-          title="Dark mode"
-          aria-label="Switch to Dark Mode"
-          :aria-pressed="$vuetify.theme.dark"
-          @click="setThemeMode(true)"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
+      <div
+        v-if="!$vuetify.breakpoint.smAndDown"
+        id="navbar-theme-toggle"
+        class="saral-theme-switch saral-nav-theme mr-2"
+        role="group"
+        aria-label="Theme"
+      >
         <button
           type="button"
           class="saral-theme-switch__btn"
@@ -62,7 +55,7 @@
           :aria-pressed="!$vuetify.theme.dark"
           @click="setThemeMode(false)"
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="4.5" />
             <line x1="12" y1="2" x2="12" y2="4.5" />
             <line x1="12" y1="19.5" x2="12" y2="22" />
@@ -74,6 +67,19 @@
             <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
           </svg>
         </button>
+        <button
+          type="button"
+          class="saral-theme-switch__btn"
+          :class="{ 'is-active': $vuetify.theme.dark }"
+          title="Dark mode"
+          aria-label="Switch to Dark Mode"
+          :aria-pressed="$vuetify.theme.dark"
+          @click="setThemeMode(true)"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
       </div>
 
       <LanguageSelector v-if="!$vuetify.breakpoint.smAndDown && showLanguageSelector"></LanguageSelector>
@@ -81,10 +87,18 @@
       <v-menu v-if="!$vuetify.breakpoint.smAndDown" offset-y bottom left z-index="20" :close-on-content-click="false">
         <template #activator="{ on }">
           <v-btn id="menu-dropdown-btn" text class="saral-account-pill ml-2" aria-label="View Account Menu" v-on="on">
-            <span class="caption font-weight-medium text_1--text">
-              {{ userInfo.name || `${t('login.your')} ${t('accountMenu.account')}` }}
+            <img
+              v-if="showProfileImage"
+              :src="userInfo.profileImage"
+              :alt="accountDisplayName"
+              class="saral-account-avatar saral-account-avatar-img"
+              referrerpolicy="no-referrer"
+              @error="avatarLoadFailed = true"
+            />
+            <span v-else class="saral-account-avatar">{{ accountInitial }}</span>
+            <span class="saral-account-name font-weight-semibold">
+              {{ accountDisplayName }}
             </span>
-            <v-icon class="ml-2 mt-0 text_3--text" x-small>$vuetify.icons.select</v-icon>
           </v-btn>
         </template>
 
@@ -163,9 +177,30 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      avatarLoadFailed: false,
+    }
+  },
   computed: {
     ...mapState(['userInfo', 'successMsg', 'errorMsg']),
     ...mapGetters(['getLogo']),
+    showProfileImage() {
+      return Boolean(this.userInfo && this.userInfo.profileImage && !this.avatarLoadFailed)
+    },
+    accountDisplayName() {
+      return (this.userInfo && this.userInfo.name) || `${this.t('login.your')} ${this.t('accountMenu.account')}`
+    },
+    accountInitial() {
+      const name = (this.userInfo && (this.userInfo.name || this.userInfo.verifierId)) || ''
+      const match = name.trim().match(/[\dA-Za-z]/)
+      return match ? match[0].toUpperCase() : 'A'
+    },
+  },
+  watch: {
+    'userInfo.profileImage': function resetAvatarLoad() {
+      this.avatarLoadFailed = false
+    },
   },
   methods: {
     ...mapActions(['setUserTheme']),

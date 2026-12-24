@@ -457,6 +457,7 @@ export async function signDigestWithTss(params: SignDigestWithTssParams): Promis
     const tssLib = await loadDklsLib();
     const sockets = await setupSocketsWithPaths(wsTargets, sessionNonce, socketPath, transports);
     const client = new MultiClusterTSSClient(session, clientIndex, partyIndexes, endpoints, sockets, shareBase64, pubKeyBase64, true, tssLib);
+    client.log = () => undefined;
 
     try {
       client.precomputeWithPerParty(perPartyPrecompute);
@@ -507,6 +508,7 @@ export async function signDigestWithTss(params: SignDigestWithTssParams): Promis
   const tssLib = await loadDklsLib();
   const sockets = await setupSockets(wsTargets, sessionNonce, socketPath, transports);
   const client = new TSSClient(session, clientIndex, partyIndexes, endpoints, sockets, shareBase64, pubKeyBase64, true, tssLib);
+  client.log = () => undefined;
 
   try {
     client.precompute({

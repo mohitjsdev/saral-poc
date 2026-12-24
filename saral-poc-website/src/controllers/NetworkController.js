@@ -20,10 +20,24 @@ import { createEventEmitterProxy, createSwappableProxy } from 'swappable-obj-pro
 
 import config from '../config'
 import {
+  BSC_MAINNET,
+  BSC_MAINNET_CODE,
+  BSC_MAINNET_DISPLAY_NAME,
+  BSC_MAINNET_TICKER,
+  BSC_MAINNET_URL,
+  BSC_TESTNET,
+  BSC_TESTNET_CODE,
+  BSC_TESTNET_DISPLAY_NAME,
+  BSC_TESTNET_TICKER,
+  BSC_TESTNET_URL,
+  ETH_MAINNET,
+  ETH_MAINNET_DISPLAY_NAME,
+  ETH_MAINNET_URL,
   GOERLI,
   LOCALHOST,
   LOCALHOST_DISPLAY_NAME,
   MAINNET,
+  MAINNET_CODE,
   MST_CORAL_TESTNET,
   MST_CORAL_TESTNET_CODE,
   MST_CORAL_TESTNET_DISPLAY_NAME,
@@ -33,11 +47,7 @@ import {
   MST_MAINNET_DISPLAY_NAME,
   MST_MAINNET_TICKER,
   MST_MAINNET_URL,
-  MST_TESTNET,
-  MST_TESTNET_CODE,
-  MST_TESTNET_DISPLAY_NAME,
   MST_TESTNET_TICKER,
-  MST_TESTNET_URL,
   RPC,
   SUPPORTED_NETWORK_TYPES,
 } from '../utils/enums'
@@ -48,7 +58,7 @@ const defaultProviderConfig = { type: MST_MAINNET }
 const defaultNetworkConfig = { ticker: MST_MAINNET_TICKER }
 const networks = { networkList: {} }
 const INFURA_PROVIDER_TYPES = new Set([MAINNET, GOERLI])
-const TORUS_PROVIDER_TYPES = new Set([MST_MAINNET, MST_TESTNET, MST_CORAL_TESTNET])
+const TORUS_PROVIDER_TYPES = new Set([MST_MAINNET, MST_CORAL_TESTNET, BSC_MAINNET, BSC_TESTNET, ETH_MAINNET])
 
 export default class NetworkController extends EventEmitter {
   /**
@@ -249,19 +259,33 @@ export default class NetworkController extends EventEmitter {
         ticker: MST_MAINNET_TICKER,
         nickname: MST_MAINNET_DISPLAY_NAME,
       })
-    } else if (type === MST_TESTNET) {
-      this._configureStandardProvider({
-        rpcUrl: MST_TESTNET_URL,
-        chainId: MST_TESTNET_CODE,
-        ticker: MST_TESTNET_TICKER,
-        nickname: MST_TESTNET_DISPLAY_NAME,
-      })
     } else if (type === MST_CORAL_TESTNET) {
       this._configureStandardProvider({
         rpcUrl: MST_CORAL_TESTNET_URL,
         chainId: MST_CORAL_TESTNET_CODE,
         ticker: MST_TESTNET_TICKER,
         nickname: MST_CORAL_TESTNET_DISPLAY_NAME,
+      })
+    } else if (type === BSC_MAINNET) {
+      this._configureStandardProvider({
+        rpcUrl: BSC_MAINNET_URL,
+        chainId: BSC_MAINNET_CODE,
+        ticker: BSC_MAINNET_TICKER,
+        nickname: BSC_MAINNET_DISPLAY_NAME,
+      })
+    } else if (type === BSC_TESTNET) {
+      this._configureStandardProvider({
+        rpcUrl: BSC_TESTNET_URL,
+        chainId: BSC_TESTNET_CODE,
+        ticker: BSC_TESTNET_TICKER,
+        nickname: BSC_TESTNET_DISPLAY_NAME,
+      })
+    } else if (type === ETH_MAINNET) {
+      this._configureStandardProvider({
+        rpcUrl: ETH_MAINNET_URL,
+        chainId: MAINNET_CODE,
+        ticker: 'ETH',
+        nickname: ETH_MAINNET_DISPLAY_NAME,
       })
     } else if (type === 'rpc') {
       this._configureStandardProvider({ rpcUrl: rpcTarget, chainId, ticker, nickname })

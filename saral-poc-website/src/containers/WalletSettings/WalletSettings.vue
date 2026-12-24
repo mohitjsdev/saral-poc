@@ -63,7 +63,7 @@
       <v-col cols="12" md="7">
         <v-card>
           <div class="d-flex align-center px-5 py-4" style="cursor: pointer" @click="openTss = !openTss">
-            <div class="font-weight-semibold title text_1--text">Wallet</div>
+            <div class="font-weight-semibold title text_1--text">Wallet &amp; Recovery</div>
             <v-icon
               small
               class="ml-auto text_3--text"

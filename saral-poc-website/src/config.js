@@ -75,8 +75,6 @@ const {
   VUE_APP_SESSION_WARNING_SEC,
 } = process.env
 
-log.info('baseurl', VUE_APP_BASE_ROUTE)
-
 const baseUrl = resolveLocalOriginUrl('', VUE_APP_BASE_ROUTE || 'https://localhost:3000')
 
 const baseRoute = baseUrl + process.env.BASE_URL

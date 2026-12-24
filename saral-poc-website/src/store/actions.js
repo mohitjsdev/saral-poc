@@ -427,7 +427,6 @@ export default {
       throw new Error('No TSS account available')
     }
     dispatch('updateSelectedAddress', { selectedAddress }) // synchronous
-    prefsController.getBillboardContents()
     // continue enable function
     if (calledFromEmbed) {
       setTimeout(() => {

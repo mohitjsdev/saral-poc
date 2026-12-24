@@ -13,6 +13,10 @@ import {
   ACTIVITY_ACTION_SEND,
   ALLOWED_VERIFIERS,
   APPLE,
+  BSC_MAINNET_CHAIN_ID,
+  BSC_MAINNET_CODE,
+  BSC_TESTNET_CHAIN_ID,
+  BSC_TESTNET_CODE,
   CONTRACT_TYPE_ERC20,
   CONTRACT_TYPE_ERC721,
   DISCORD,
@@ -44,8 +48,6 @@ import {
   MST_MAINNET,
   MST_MAINNET_CHAIN_ID,
   MST_MAINNET_CODE,
-  MST_TESTNET_CHAIN_ID,
-  MST_TESTNET_CODE,
   PASSWORDLESS,
   PLATFORM_BRAVE,
   PLATFORM_CHROME,
@@ -507,8 +509,9 @@ export const standardNetworkId = {
   [MAINNET_CODE.toString()]: MAINNET_CHAIN_ID,
   [GOERLI_CODE.toString()]: GOERLI_CHAIN_ID,
   [MST_MAINNET_CODE.toString()]: MST_MAINNET_CHAIN_ID,
-  [MST_TESTNET_CODE.toString()]: MST_TESTNET_CHAIN_ID,
   [MST_CORAL_TESTNET_CODE.toString()]: MST_CORAL_TESTNET_CHAIN_ID,
+  [BSC_MAINNET_CODE.toString()]: BSC_MAINNET_CHAIN_ID,
+  [BSC_TESTNET_CODE.toString()]: BSC_TESTNET_CHAIN_ID,
 }
 
 export function selectChainId(network, store) {
@@ -627,7 +630,6 @@ export const handleRedirectParameters = (hash, queryParameters) => {
     result[part0] = part1
     return result
   }, {})
-  log.info(hashParameters, queryParameters)
   let instanceParameters = {}
   let error = ''
   if (!queryParameters.preopenInstanceId) {
