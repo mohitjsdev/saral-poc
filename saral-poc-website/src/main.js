@@ -10,33 +10,26 @@ import router from './router'
 import store from './store'
 import { installSentry } from './utils/sentry'
 
-log.enableAll()
 Vue.config.productionTip = false
 
-// Loglevel init
+// Loglevel init (keep error-only in production; warn-only in dev/testing)
 const buildEnvironment = process.env.VUE_APP_TORUS_BUILD_ENV
-let logLevel
+let logLevel = 'error'
 switch (buildEnvironment) {
+  case 'testing':
+  case 'development':
+  case 'lrc':
+    logLevel = process.env.NODE_ENV === 'production' ? 'error' : 'warn'
+    break
   case 'binance':
-    logLevel = 'error'
-    log.setDefaultLevel(logLevel)
-    break
-  case 'testing' || 'development' || 'lrc':
-    logLevel = 'debug'
-    log.setDefaultLevel(logLevel)
-    break
   case 'production':
-    logLevel = 'error'
-    log.setDefaultLevel(logLevel)
-    break
   default:
     logLevel = 'error'
-    log.setDefaultLevel(logLevel)
     break
 }
 
+log.setDefaultLevel(logLevel)
 log.setLevel(logLevel)
-log.info('VUE_APP_TORUS_BUILD_ENV', process.env.VUE_APP_TORUS_BUILD_ENV)
 
 Vue.mixin({
   methods: {

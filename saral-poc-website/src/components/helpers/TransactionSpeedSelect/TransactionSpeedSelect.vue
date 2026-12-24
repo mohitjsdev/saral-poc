@@ -89,7 +89,6 @@
 import BigNumber from 'bignumber.js'
 import log from 'loglevel'
 
-import config from '../../../config'
 import torus from '../../../torus'
 import { CONTRACT_TYPE_ETH, MAINNET } from '../../../utils/enums'
 import { significantDigits } from '../../../utils/utils'
@@ -179,28 +178,9 @@ export default {
   methods: {
     async setGasPrices() {
       try {
-        log.info('setting gas prices for ', this.networkHost)
-        if (this.networkHost === MAINNET && !config.localCluster) {
-          const resp = await fetch('https://ethgasstation.info/json/ethgasAPI.json', {
-            headers: {},
-            referrer: 'http://ethgasstation.info/json/',
-            referrerPolicy: 'no-referrer-when-downgrade',
-            body: null,
-            method: 'GET',
-            mode: 'cors',
-          })
-          const { average: averageTimes10, avgWait, fastest: fastestTimes10, fastestWait } = await resp.json()
-
-          this.averageGasPrice = new BigNumber(averageTimes10).div(new BigNumber('10'))
-          this.fastestGasPrice = new BigNumber(fastestTimes10).div(new BigNumber('10'))
-          this.averageGasPriceSpeed = avgWait
-          this.fastestGasPriceSpeed = fastestWait
-        } else {
-          const gasPrice = await torus.web3.eth.getGasPrice()
-          log.info(gasPrice)
-          this.averageGasPrice = new BigNumber(gasPrice).div(new BigNumber(10).pow(new BigNumber(9)))
-          this.fastestGasPrice = this.averageGasPrice.plus(new BigNumber('5'))
-        }
+        const gasPrice = await torus.web3.eth.getGasPrice()
+        this.averageGasPrice = new BigNumber(gasPrice).div(new BigNumber(10).pow(new BigNumber(9)))
+        this.fastestGasPrice = this.averageGasPrice.plus(new BigNumber('5'))
 
         if (this.activeGasPriceConfirm) {
           this.setSelectedSpeed()

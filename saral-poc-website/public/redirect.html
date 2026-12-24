@@ -259,11 +259,6 @@
               if (ev.success) {
                 clearTimeout(redirectFallbackTimer)
                 bc.close()
-                console.log('posted', {
-                  queryParams,
-                  instanceParams,
-                  hashParams,
-                })
                 window.close()
                 showCloseText()
               } else {

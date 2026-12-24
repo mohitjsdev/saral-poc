@@ -240,12 +240,63 @@ export default {
       this.loadingTx = true
       this.explorerError = ''
       try {
-        const res = await fetch(`${explorer.apiUrl}?module=account&action=txlist&address=${encodeURIComponent(this.selectedAddress)}&sort=desc`)
-        if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
-        const json = await res.json()
-        const list = Array.isArray(json?.result) ? json.result : []
         const lowerAddr = this.selectedAddress.toLowerCase()
-        this.explorerTx = list.map((tx) =>
+        let rawList = []
+        if (explorer.provider === 'moralis') {
+          const url = `${explorer.apiUrl}/${encodeURIComponent(this.selectedAddress)}?chain=${encodeURIComponent(explorer.chain)}&order=DESC&limit=50`
+          const res = await fetch(url, {
+            headers: {
+              Accept: 'application/json',
+              'X-API-Key': explorer.apiKey,
+            },
+          })
+          if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
+          const json = await res.json()
+          rawList = (Array.isArray(json?.result) ? json.result : []).map((tx) => ({
+            value: tx.value || '0',
+            timeStampMs: tx.block_timestamp ? new Date(tx.block_timestamp).getTime() : 0,
+            from: tx.from_address || '',
+            to: tx.to_address || '',
+            hash: tx.hash || '',
+            status: String(tx.receipt_status) === '0' ? 'failed' : 'confirmed',
+            input: tx.input || '',
+            contractAddress: tx.receipt_contract_address || '',
+          }))
+        } else {
+          const params = new URLSearchParams({
+            module: 'account',
+            action: 'txlist',
+            address: this.selectedAddress,
+            sort: 'desc',
+          })
+          if (explorer.provider === 'etherscan_v2') {
+            params.set('chainid', String(explorer.chainId))
+            params.set('apikey', explorer.apiKey)
+          }
+          const res = await fetch(`${explorer.apiUrl}?${params.toString()}`)
+          if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
+          const json = await res.json()
+          if (
+            explorer.provider === 'etherscan_v2' &&
+            json?.status === '0' &&
+            typeof json?.result === 'string' &&
+            !/no transactions/i.test(json.result)
+          ) {
+            throw new Error(json.result)
+          }
+          rawList = (Array.isArray(json?.result) ? json.result : []).map((tx) => ({
+            value: tx.value || '0',
+            timeStampMs: Number(tx.timeStamp || 0) * 1000,
+            from: tx.from || '',
+            to: tx.to || '',
+            hash: tx.hash || '',
+            status: tx.isError === '0' && tx.txreceipt_status !== '0' ? 'confirmed' : 'failed',
+            input: tx.input || '',
+            contractAddress: tx.contractAddress || '',
+          }))
+        }
+
+        this.explorerTx = rawList.map((tx) =>
           formatPastTx(
             {
               type: CONTRACT_TYPE_ETH,
@@ -253,15 +304,15 @@ export default {
               type_name: explorer.ticker,
               symbol: explorer.ticker,
               total_amount: tx.value ? fromWei(toBN(tx.value)) : '0',
-              created_at: Number(tx.timeStamp || 0) * 1000,
-              from: tx.from || '',
-              to: tx.to || '',
-              transaction_hash: tx.hash || '',
+              created_at: tx.timeStampMs || 0,
+              from: tx.from,
+              to: tx.to,
+              transaction_hash: tx.hash,
               network: explorer.network,
-              status: tx.isError === '0' && tx.txreceipt_status !== '0' ? 'confirmed' : 'failed',
+              status: tx.status,
               isEtherscan: true,
-              input: tx.input || '',
-              contract_address: tx.contractAddress || '',
+              input: tx.input,
+              contract_address: tx.contractAddress,
             },
             lowerAddr
           )

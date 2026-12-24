@@ -335,6 +335,16 @@ export default {
   async mounted() {
     if (this.selectedAddress !== '') this.$router.push(this.$route.query.redirect || '/wallet').catch((_) => {})
     this.isLogout = this.$route.name !== 'login'
+    const logoutReason = this.$route.query && this.$route.query.reason
+    if (logoutReason === 'idle') {
+      this.snackbarColor = 'warning'
+      this.snackbarText = 'You were logged out due to inactivity. Please sign in again.'
+      this.snackbar = true
+    } else if (logoutReason === 'expired') {
+      this.snackbarColor = 'warning'
+      this.snackbarText = 'Your session has expired. Please sign in again.'
+      this.snackbar = true
+    }
 
     try {
       const hash = this.$router.currentRoute.hash.slice(1)

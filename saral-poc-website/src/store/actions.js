@@ -25,6 +25,7 @@ import {
   USER_INFO_REQUEST_REJECTED,
 } from '../utils/enums'
 import { remove } from '../utils/httpHelpers'
+import { evaluateSessionStatus } from '../utils/sessionTimer'
 import { fakeStream, getIFrameOriginObject, isMain, isValidHttpUrl, sanitizeNetworkType } from '../utils/utils'
 import {
   accountTrackerHandler,
@@ -106,7 +107,8 @@ function resetStore(store, handler, initState) {
 }
 
 export default {
-  async logOut({ commit }, _) {
+  async logOut({ commit }, payload = {}) {
+    const reason = payload && typeof payload.reason === 'string' ? payload.reason : ''
     controllersSubscribed = false
     commit('logOut', { ...initialState, networkType: sanitizeNetworkType(), networkId: 0 })
     // commit('setTheme', THEME_LIGHT_BLUE_NAME)
@@ -144,7 +146,7 @@ export default {
       factors: [],
     })
     torus.updateStaticData({ isUnlocked: false })
-    if (isMain) router.push({ path: '/logout' }).catch(() => {})
+    if (isMain) router.push(reason ? { path: '/logout', query: { reason } } : { path: '/logout' }).catch(() => {})
   },
   setSelectedCurrency({ commit }, payload) {
     torusController.setCurrentCurrency(payload, (error, data) => {
@@ -425,7 +427,6 @@ export default {
       throw new Error('No TSS account available')
     }
     dispatch('updateSelectedAddress', { selectedAddress }) // synchronous
-    prefsController.getBillboardContents()
     // continue enable function
     if (calledFromEmbed) {
       setTimeout(() => {
@@ -435,6 +436,7 @@ export default {
     }
     // TODO: deprecate rehydrate false for the next major version bump
     statusStream.write({ loggedIn: true, rehydrate: false, verifier })
+    commit('setRehydrationStatus', true)
     torus.updateStaticData({ isUnlocked: true })
   },
   async checkPendingTssSetup({ state }) {
@@ -525,6 +527,21 @@ export default {
       wcConnectorSession,
     } = state
     try {
+      const hasPersistedSession = Object.keys(wallet || {}).length > 0 || Boolean(state.postboxKey?.privateKey)
+      if (hasPersistedSession && (state.sessionExpiresAt > 0 || state.lastActivityAt > 0)) {
+        const sessionStatus = evaluateSessionStatus({
+          nowMs: Date.now(),
+          sessionExpiresAt: state.sessionExpiresAt,
+          lastActivityAt: state.lastActivityAt,
+          idleTimeoutMs: config.idleTimeoutMs,
+          warningMs: config.sessionWarningMs,
+        })
+        if (sessionStatus.expired) {
+          await dispatch('logOut', { reason: sessionStatus.reason })
+          commit('setRehydrationStatus', true)
+          return
+        }
+      }
       const safeNetworkType = sanitizeNetworkType(networkType)
       if (SUPPORTED_NETWORK_TYPES[safeNetworkType.host]) await dispatch('setProviderType', { network: safeNetworkType })
       else await dispatch('setProviderType', { network: safeNetworkType, type: RPC })
@@ -572,6 +589,7 @@ export default {
       commit('setRehydrationStatus', true)
     } catch (error) {
       log.error('Failed to rehydrate', error)
+      commit('setRehydrationStatus', true)
     }
   },
   cancelLogin({ commit, dispatch }) {

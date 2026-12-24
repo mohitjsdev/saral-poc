@@ -16,7 +16,50 @@
             append-icon="$vuetify.icons.select"
             aria-label="Select Network"
             @change="changeNetwork"
-          ></v-select>
+          >
+            <template #selection="{ item }">
+              <div class="d-flex align-center" style="min-width: 0">
+                <span v-if="item.host === RPC_HOST" class="saral-rpc-icon-dot mr-2 flex-shrink-0" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
+                <img
+                  v-else
+                  :src="getNetworkLogoSrc(item)"
+                  width="20"
+                  height="20"
+                  class="mr-2 flex-shrink-0"
+                  style="object-fit: contain; border-radius: 50%"
+                  onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                  :alt="item.networkName"
+                />
+                <span class="text-truncate">{{ item.networkName }}</span>
+              </div>
+            </template>
+            <template #item="{ item }">
+              <div class="d-flex align-center py-1" style="min-width: 0">
+                <span v-if="item.host === RPC_HOST" class="saral-rpc-icon-dot mr-3 flex-shrink-0" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
+                <img
+                  v-else
+                  :src="getNetworkLogoSrc(item)"
+                  width="22"
+                  height="22"
+                  class="mr-3 flex-shrink-0"
+                  style="object-fit: contain; border-radius: 50%"
+                  onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                  :alt="item.networkName"
+                />
+                <span class="text-truncate">{{ item.networkName }}</span>
+              </div>
+            </template>
+          </v-select>
         </v-flex>
       </v-layout>
 
@@ -49,6 +92,21 @@
 
         <v-flex xs12>
           <v-text-field v-model="rpc.blockExplorer" :placeholder="t('walletSettings.enterBlockExplorer')" outlined></v-text-field>
+        </v-flex>
+
+        <v-flex xs12>
+          <v-text-field v-model="rpc.logoUrl" placeholder="Logo URL (https://.../logo.png — optional)" :rules="[rules.validOptionalUrl]" outlined>
+            <template v-if="rpc.logoUrl && isValidHttpUrl(rpc.logoUrl)" #append>
+              <img
+                :src="rpc.logoUrl.trim()"
+                width="22"
+                height="22"
+                style="object-fit: contain; border-radius: 50%"
+                onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                alt="Network logo preview"
+              />
+            </template>
+          </v-text-field>
         </v-flex>
 
         <v-flex xs12 :class="!$vuetify.breakpoint.xsOnly ? 'pl-2' : ''">
@@ -87,6 +145,7 @@ import { BroadcastChannel } from 'broadcast-channel'
 import log from 'loglevel'
 import { mapState } from 'vuex'
 
+import config from '../../../config'
 import { LOCALHOST, MAINNET, RPC, RPC_DISPLAY_NAME, SUPPORTED_NETWORK_TYPES } from '../../../utils/enums'
 import { broadcastChannelOptions, isValidHttpUrl } from '../../../utils/utils'
 
@@ -94,12 +153,15 @@ export default {
   name: 'NetworkSettings',
   data() {
     return {
+      RPC_HOST: RPC,
+      logosUrl: config.logosUrl,
       selectedNetwork: {},
-      rpc: { chainId: '', networkName: '', host: '', blockExplorer: '', ticker: '' },
+      rpc: { chainId: '', networkName: '', host: '', blockExplorer: '', ticker: '', logoUrl: '' },
       formValid: true,
       rules: {
         required: (value) => !!value || 'Required',
         validUrl: (value) => isValidHttpUrl(value) || 'Enter a valid http:// or https:// RPC URL',
+        validOptionalUrl: (value) => !value || !value.trim() || isValidHttpUrl(value.trim()) || 'Enter a valid http:// or https:// logo URL',
       },
     }
   },
@@ -127,9 +189,20 @@ export default {
   },
   mounted() {
     this.selectedNetwork = this.networkType
-    this.rpc = { ...this.networkType }
+    this.rpc = {
+      ...this.networkType,
+      logoUrl: this.networkType && /^https?:\/\//i.test(this.networkType.logo || '') ? this.networkType.logo : '',
+    }
   },
   methods: {
+    isValidHttpUrl,
+    getNetworkLogoSrc(item) {
+      if (!item) return `${this.logosUrl}/eth-badge.svg`
+      const canonical = SUPPORTED_NETWORK_TYPES[item.host] && SUPPORTED_NETWORK_TYPES[item.host].logo
+      const logo = canonical || item.logo || 'eth-badge.svg'
+      if (/^https?:\/\//i.test(logo) || logo.startsWith('data:')) return logo
+      return `${this.logosUrl}/${logo}`
+    },
     showNotification(success) {
       this.$store.dispatch(
         success ? 'setSuccessMessage' : 'setErrorMessage',
@@ -138,7 +211,7 @@ export default {
     },
     changeNetwork(value) {
       if (value && value.host === RPC) {
-        this.rpc = { chainId: '', networkName: '', host: '', blockExplorer: '', ticker: '' }
+        this.rpc = { chainId: '', networkName: '', host: '', blockExplorer: '', ticker: '', logoUrl: '' }
       } else if (value && value.host !== RPC) {
         const payload = { network: this.selectedNetwork }
         this.$store
@@ -155,6 +228,7 @@ export default {
     },
     setRPC() {
       if (this.$refs.networkForm.validate()) {
+        const logoUrl = (this.rpc.logoUrl || '').trim()
         const cleanRpc = {
           chainId: this.rpc.chainId || 1,
           networkName: this.rpc.networkName,
@@ -162,7 +236,7 @@ export default {
           blockExplorer: this.rpc.blockExplorer || '',
           ticker: this.rpc.ticker || 'ETH',
           tickerName: this.rpc.ticker || this.rpc.networkName || 'ETH',
-          logo: 'eth.svg',
+          logo: logoUrl || 'eth-badge.svg',
         }
         const payload = { network: cleanRpc, type: RPC }
         this.$store
@@ -194,3 +268,23 @@ export default {
   },
 }
 </script>
+
+<style lang="scss" scoped>
+.saral-rpc-icon-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(15, 81, 50, 0.4);
+  color: #0f5132;
+  background: rgba(15, 81, 50, 0.06);
+}
+
+.theme--dark .saral-rpc-icon-dot {
+  border-color: rgba(110, 231, 135, 0.45);
+  color: #6ee787;
+  background: rgba(110, 231, 135, 0.1);
+}
+</style>

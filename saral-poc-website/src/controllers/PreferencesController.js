@@ -280,55 +280,54 @@ class PreferencesController extends EventEmitter {
       log.error(error)
       return undefined
     } finally {
-      Promise.all([
-        this.api.getWalletOrders({}, this.headers(address).headers).catch((error) => {
-          log.error('unable to fetch wallet orders', error)
-        }),
-        this.api.getPastOrders({}, this.headers(address).headers).catch((error) => {
-          log.error('unable to fetch past orders', error)
-        }),
-      ])
-        .then((data) => {
-          const [walletTx, paymentTx] = data
-          if (paymentTx?.data) {
-            this.calculatePaymentTx(paymentTx.data, address)
-          }
-          if (walletTx?.data) {
+      this.api
+        .getWalletOrders({}, this.headers(address).headers)
+        .then((walletTx) => {
+          if (Array.isArray(walletTx?.data)) {
             this.updateStore({ fetchedPastTx: walletTx.data }, address)
             this.calculatePastTx(walletTx.data, address)
           }
+          return undefined
         })
-        .catch((error) => log.error(error))
+        .catch((error) => {
+          log.error('unable to fetch wallet orders', error)
+        })
     }
   }
 
   calculatePaymentTx(txs, address) {
+    if (!Array.isArray(txs)) {
+      this.updateStore({ paymentTx: [] }, address)
+      return
+    }
     const accumulator = []
     for (const x of txs) {
-      let action = ''
-      const lowerCaseAction = x.action.toLowerCase()
-      if (ACTIVITY_ACTION_TOPUP.includes(lowerCaseAction)) action = ACTIVITY_ACTION_TOPUP
-      else if (ACTIVITY_ACTION_SEND.includes(lowerCaseAction)) action = ACTIVITY_ACTION_SEND
-      else if (ACTIVITY_ACTION_RECEIVE.includes(lowerCaseAction)) action = ACTIVITY_ACTION_RECEIVE
+      if (x && typeof x === 'object' && typeof x.action === 'string') {
+        let action = ''
+        const lowerCaseAction = x.action.toLowerCase()
+        if (ACTIVITY_ACTION_TOPUP.includes(lowerCaseAction)) action = ACTIVITY_ACTION_TOPUP
+        else if (ACTIVITY_ACTION_SEND.includes(lowerCaseAction)) action = ACTIVITY_ACTION_SEND
+        else if (ACTIVITY_ACTION_RECEIVE.includes(lowerCaseAction)) action = ACTIVITY_ACTION_RECEIVE
 
-      accumulator.push({
-        id: x.id,
-        date: new Date(x.date),
-        from: x.from,
-        slicedFrom: x.slicedFrom,
-        action,
-        to: x.to,
-        slicedTo: x.slicedTo,
-        totalAmount: x.totalAmount,
-        totalAmountString: x.totalAmountString,
-        currencyAmount: x.currencyAmount,
-        currencyAmountString: x.currencyAmountString,
-        amount: x.amount,
-        ethRate: x.ethRate,
-        status: x.status.toLowerCase(),
-        etherscanLink: x.etherscanLink || '',
-        currencyUsed: x.currencyUsed,
-      })
+        accumulator.push({
+          id: x.id,
+          date: x.date ? new Date(x.date) : new Date(0),
+          from: x.from,
+          slicedFrom: x.slicedFrom,
+          action,
+          to: x.to,
+          slicedTo: x.slicedTo,
+          totalAmount: x.totalAmount,
+          totalAmountString: x.totalAmountString,
+          currencyAmount: x.currencyAmount,
+          currencyAmountString: x.currencyAmountString,
+          amount: x.amount,
+          ethRate: x.ethRate,
+          status: typeof x.status === 'string' ? x.status.toLowerCase() : '',
+          etherscanLink: x.etherscanLink || '',
+          currencyUsed: x.currencyUsed,
+        })
+      }
     }
     this.updateStore({ paymentTx: accumulator }, address)
   }
@@ -372,15 +371,9 @@ class PreferencesController extends EventEmitter {
     this.updateStore({ pastTransactions: pastTx }, address)
   }
 
-  async fetchEtherscanTx(address) {
-    try {
-      const tx = await this.api.getEtherscanTransactions({ selectedAddress: address }, this.headers(address).headers)
-      if (tx?.data) {
-        this.emit('addEtherscanTransactions', tx.data)
-      }
-    } catch (error) {
-      log.error('unable to fetch etherscan tx', error)
-    }
+  async fetchEtherscanTx() {
+    // Activity page fetches directly via utils/networkExplorer.js; legacy /etherscan proxy disabled.
+    return undefined
   }
 
   async patchNewTx(tx, address) {
@@ -562,24 +555,15 @@ class PreferencesController extends EventEmitter {
 
   /* istanbul ignore next */
   getEtherScanTokenBalances(address) {
+    if (config.localCluster || !config.api) {
+      return Promise.resolve({ data: [] })
+    }
     return this.api.get(`${config.api}/tokenbalances`, this.headers(address), { useAPIKey: true })
   }
 
   async getBillboardContents() {
-    try {
-      const { selectedAddress } = this.store.getState()
-      if (!selectedAddress) return
-      const resp = await this.api.get(`${config.api}/billboard`, this.headers(), { useAPIKey: true })
-      const events = resp.data.reduce((accumulator, event) => {
-        if (!accumulator[event.callToActionLink]) accumulator[event.callToActionLink] = {}
-        accumulator[event.callToActionLink][event.locale] = event
-        return accumulator
-      }, {})
-
-      if (events) this.billboardStore.putState(events)
-    } catch (error) {
-      log.error(error)
-    }
+    // Legacy Torus billboard ads API disabled.
+    return undefined
   }
 
   _syncContacts(contacts) {
@@ -722,8 +706,9 @@ class PreferencesController extends EventEmitter {
   }
 
   /* istanbul ignore next */
-  async getOpenSeaCollectibles(api) {
-    return this.api.get(`${config.api}/opensea?url=${api}`, this.headers(), { useAPIKey: true })
+  async getOpenSeaCollectibles() {
+    // Deprecated OpenSea v1 API disabled.
+    return { data: { assets: [] } }
   }
 
   /* istanbul ignore next */

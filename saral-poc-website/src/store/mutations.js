@@ -205,6 +205,12 @@ export default {
   setPostboxKey(state, payload) {
     state.postboxKey = payload
   },
+  setSessionExpiresAt(state, timestamp) {
+    state.sessionExpiresAt = Number(timestamp) || 0
+  },
+  setLastActivityAt(state, timestamp) {
+    state.lastActivityAt = Number(timestamp) || 0
+  },
   setTssState(state, payload) {
     state.tssState = payload
   },
