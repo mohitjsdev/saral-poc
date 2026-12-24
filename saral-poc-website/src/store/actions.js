@@ -437,6 +437,7 @@ export default {
     }
     // TODO: deprecate rehydrate false for the next major version bump
     statusStream.write({ loggedIn: true, rehydrate: false, verifier })
+    commit('setRehydrationStatus', true)
     torus.updateStaticData({ isUnlocked: true })
   },
   async checkPendingTssSetup({ state }) {
@@ -589,6 +590,7 @@ export default {
       commit('setRehydrationStatus', true)
     } catch (error) {
       log.error('Failed to rehydrate', error)
+      commit('setRehydrationStatus', true)
     }
   },
   cancelLogin({ commit, dispatch }) {

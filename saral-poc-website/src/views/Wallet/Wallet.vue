@@ -27,7 +27,10 @@
     </v-navigation-drawer>
     <v-main class="saral-main">
       <div class="saral-page-wrap">
-        <router-view></router-view>
+        <transition name="wallet-hydrate-fade" mode="out-in">
+          <SaralVaultLoader v-if="!isRehydrationComplete" key="saral-vault-loader" />
+          <router-view v-else key="wallet-router-view"></router-view>
+        </transition>
       </div>
     </v-main>
     <v-dialog v-model="showConfirmDialog" persistent width="520">
@@ -75,6 +78,7 @@ import { mapActions, mapMutations, mapState } from 'vuex'
 
 import ConfirmForm from '../../components/Confirm/ConfirmForm'
 import Navbar from '../../components/helpers/Navbar'
+import SaralVaultLoader from '../../components/helpers/SaralVaultLoader'
 import AccountMenu from '../../components/WalletAccount/AccountMenu'
 import config from '../../config'
 import { evaluateSessionStatus, formatRemainingTime } from '../../utils/sessionTimer'
@@ -90,6 +94,7 @@ export default {
     Navbar,
     AccountMenu,
     ConfirmForm,
+    SaralVaultLoader,
   },
   data() {
     return {
@@ -111,6 +116,7 @@ export default {
       confirmModals: 'confirmModals',
       sessionExpiresAt: 'sessionExpiresAt',
       lastActivityAt: 'lastActivityAt',
+      isRehydrationComplete: 'isRehydrationComplete',
     }),
     sessionCountdownText() {
       return formatRemainingTime(this.sessionRemainingMs)
@@ -285,4 +291,14 @@ export default {
 
 <style lang="scss" scoped>
 @import 'Wallet.scss';
+
+.wallet-hydrate-fade-enter-active,
+.wallet-hydrate-fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.wallet-hydrate-fade-enter,
+.wallet-hydrate-fade-leave-to {
+  opacity: 0;
+}
 </style>
