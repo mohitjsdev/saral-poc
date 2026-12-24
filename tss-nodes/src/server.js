@@ -221,7 +221,7 @@ if (require.main === module) {
       );
       const shutdown = () => {
         close()
-          .catch(() => {})
+          .catch(() => { })
           .finally(() => process.exit(0));
       };
       process.once("SIGTERM", shutdown);

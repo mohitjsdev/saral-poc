@@ -446,9 +446,9 @@ export class TKeyTSS extends TKey {
             (selectedServers.length >= cDet.serverThreshold
               ? selectedServers.slice(0, cDet.serverThreshold)
               : randomSelection(
-                  cDet.serverEndpoints.map((_, i) => i + 1),
-                  cDet.serverThreshold
-                ));
+                cDet.serverEndpoints.map((_, i) => i + 1),
+                cDet.serverThreshold
+              ));
           targets[c] = {
             serverEndpoints: cDet.serverEndpoints,
             serverPubKeys: cDet.serverPubKeys,
@@ -809,9 +809,9 @@ export class TKeyTSS extends TKey {
           (selectedServers.length >= cDet.serverThreshold
             ? selectedServers.slice(0, cDet.serverThreshold)
             : randomSelection(
-                cDet.serverEndpoints.map((_, i) => i + 1),
-                cDet.serverThreshold
-              ));
+              cDet.serverEndpoints.map((_, i) => i + 1),
+              cDet.serverThreshold
+            ));
         targets[c] = {
           serverEndpoints: cDet.serverEndpoints,
           serverPubKeys: cDet.serverPubKeys,
@@ -1106,7 +1106,7 @@ export class TKeyTSS extends TKey {
     const a1Pub = tss1PubKey.add(a0Pub.neg());
 
 
-    
+
 
     const tssPolyCommits = [fromEllipticPoint(a0Pub), fromEllipticPoint(a1Pub)];
     const factorPubs = [factorPub];
