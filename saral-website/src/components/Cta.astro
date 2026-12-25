@@ -1,0 +1,86 @@
+---
+import Icon from './ui/Icon.astro';
+import { SITE } from '../content/site';
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta-card" data-reveal>
+      <div class="cta-orbs" aria-hidden="true">
+        <span style="--c:#3DDC97;--x:18%;--y:30%"></span>
+        <span style="--c:#5CC8FF;--x:82%;--y:25%"></span>
+        <span style="--c:#FFB547;--x:65%;--y:85%"></span>
+      </div>
+      <span class="eyebrow">Get started in a minute</span>
+      <h2 class="h2" id="cta-title">Self-custody,<br /><span class="grad-text">made saral.</span></h2>
+      <p class="lead">
+        Sign in, tap “Create wallet”, download your backup. That’s the whole setup, with no seed phrase and no single point
+        of failure.
+      </p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href={SITE.walletUrl} rel="noopener">Create your wallet <Icon name="arrow-right" /></a>
+        <a class="btn btn-ghost" href="#security">Read the security model</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: clamp(40px, 6vw, 80px) var(--section-pad);
+  }
+  .cta-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    padding: clamp(48px, 8vw, 104px) clamp(22px, 5vw, 64px);
+    border-radius: var(--r-xl);
+    border: 1px solid rgba(61, 220, 151, 0.25);
+    background:
+      radial-gradient(60% 80% at 50% 0%, rgba(61, 220, 151, 0.18), transparent 70%),
+      linear-gradient(180deg, #08140f, #050b08);
+    text-align: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cta-card .lead {
+    margin-inline: auto;
+  }
+  .cta-orbs {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .cta-orbs span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: var(--c);
+    opacity: 0.12;
+    filter: blur(70px);
+    translate: -50% -50%;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .cta-orbs span:nth-child(2) {
+    animation-delay: -4s;
+  }
+  .cta-orbs span:nth-child(3) {
+    animation-delay: -8s;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  @keyframes drift {
+    to {
+      transform: translate(40px, -30px) scale(1.15);
+    }
+  }
+</style>

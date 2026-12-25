@@ -1,0 +1,343 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import Icon from './ui/Icon.astro';
+
+const shares = [
+  { id: 'F', label: 'Slice F', color: '#3DDC97', fp: '3c9a…e1f2' },
+  { id: 'P', label: 'Slice P', color: '#5CC8FF', fp: 'b71d…0a94' },
+  { id: 'R', label: 'Slice R', color: '#FFB547', fp: '58e0…c3d7' },
+  { id: 'D', label: 'Device share', color: '#F2FBF6', fp: 'e4a2…19bb' },
+  { id: 'B', label: 'Backup share', color: '#B794F6', fp: '0f6c…7e25' },
+];
+
+const triggers = [
+  { icon: 'smartphone', title: 'Lost or stolen device', body: 'Remove its factor and refresh. The old device share dies.' },
+  { icon: 'file-key', title: 'Leaked backup', body: 'Create a new backup, delete the old one. RSS makes it worthless.' },
+  { icon: 'server', title: 'Compromised node', body: 'A new on-chain epoch plus PSS moves every share to a fresh node set.' },
+  { icon: 'clock', title: 'Routine hygiene', body: 'Tap “Refresh shares” any time. Same wallet, brand-new pieces.' },
+];
+---
+
+<section class="section rotation" id="rotation" aria-labelledby="rotation-title">
+  <div class="container">
+    <SectionHead
+      id="rotation-title"
+      eyebrow="Key rotation"
+      title="Rotate your keys.<br/><span class='grad-text'>Keep your address.</span>"
+      lead="With a seed phrase, a leak is forever. With Saral, any piece can be replaced. Fresh shares of the same key are generated, the old ones stop working, and your address, balance and history stay exactly where they are."
+    />
+
+    <div class="rot-demo glass" data-rotation>
+      <div class="rot-top">
+        <div class="addr-card">
+          <span class="mono muted">Your address</span>
+          <strong class="mono">0x7a3F9c…2bD4C91e</strong>
+          <span class="addr-same"><Icon name="check" size={14} strokeWidth={2.4} /> never changes</span>
+        </div>
+        <button class="btn btn-primary" type="button" data-rotate>
+          <Icon name="refresh" size={18} /> Rotate shares
+        </button>
+      </div>
+
+      <ul class="share-row" role="list" aria-live="polite">
+        {
+          shares.map((s) => (
+            <li class="share" style={`--c:${s.color}`} data-share={s.id}>
+              <span class="share-id">{s.id}</span>
+              <span class="share-label">{s.label}</span>
+              <span class="share-fp mono" data-fp>
+                {s.fp}
+              </span>
+              <span class="share-v mono" data-v>
+                round 3
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="rot-log mono" data-log aria-live="polite">
+        <p><span class="ok">●</span> Wallet ready · round 3 · 2 factors (device, backup)</p>
+      </div>
+    </div>
+
+    <div class="rot-explain" data-reveal-stagger>
+      <article>
+        <span class="chip"><span class="dot"></span>RSS · your shares</span>
+        <h3 class="h3">Resharing, on your command</h3>
+        <p>
+          When you add or remove a factor, or tap <em>Refresh shares</em>, your browser and the nodes of all three clusters
+          run a resharing round. Every remaining factor receives a new share of the same key, and the network moves to a
+          fresh Share 1. Removed or leaked factors simply stop matching.
+        </p>
+      </article>
+      <article>
+        <span class="chip"><span class="dot" style="--dot:#5CC8FF"></span>PSS · node shares</span>
+        <h3 class="h3">Proactive secret sharing for nodes</h3>
+        <p>
+          Node membership is set per epoch in each cluster’s on-chain registry. When a node is replaced, the cluster re-shares
+          every key to the new node set. A retired or compromised node is left holding shares that no longer fit anything.
+        </p>
+      </article>
+    </div>
+
+    <ul class="triggers" role="list" data-reveal-stagger>
+      {
+        triggers.map((t) => (
+          <li>
+            <Icon name={t.icon} size={20} />
+            <div>
+              <strong>{t.title}</strong>
+              <p>{t.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rot-demo {
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: var(--r-xl);
+    display: grid;
+    gap: 22px;
+  }
+  .rot-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .addr-card {
+    display: grid;
+    gap: 2px;
+  }
+  .addr-card .muted {
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .addr-card strong {
+    font-size: clamp(1.05rem, 0.8rem + 1vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .addr-same {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--brand-400);
+  }
+  .share-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    perspective: 800px;
+  }
+  .share {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border-radius: var(--r-md);
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, transparent), rgba(3, 8, 6, 0.4));
+    transform-style: preserve-3d;
+  }
+  .share-id {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--c);
+    color: #04120b;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    box-shadow: 0 0 16px -2px var(--c);
+  }
+  .share-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .share-fp {
+    font-size: 0.78rem;
+    color: var(--c);
+  }
+  .share-v {
+    font-size: 0.7rem;
+    color: var(--text-3);
+  }
+  .rot-log {
+    display: grid;
+    gap: 6px;
+    max-height: 140px;
+    overflow: hidden;
+    padding: 14px 16px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: rgba(2, 6, 4, 0.7);
+    font-size: 0.78rem;
+    color: var(--text-2);
+    align-content: start;
+    /* Newest line is on top; older lines fade out instead of being cut. */
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, #000 70%, transparent);
+  }
+  .rot-log :global(.ok) {
+    color: var(--brand-400);
+  }
+  .rot-log :global(.bad) {
+    color: var(--danger);
+  }
+  .rot-log :global(s) {
+    color: var(--text-3);
+  }
+  .rot-explain {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .rot-explain article {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 26px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.015);
+  }
+  .rot-explain .chip {
+    justify-self: start;
+  }
+  .rot-explain p {
+    color: var(--text-2);
+  }
+  .triggers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .triggers li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.02);
+  }
+  .triggers :global(svg) {
+    color: var(--brand-400);
+    margin-top: 2px;
+  }
+  .triggers strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+  }
+  .triggers p {
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 1000px) {
+    .share-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .triggers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .share-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rot-explain,
+    .triggers {
+      grid-template-columns: 1fr;
+    }
+    .rot-top .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, prefersReducedMotion } from '../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-rotation]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-rotate]');
+  const log = root?.querySelector<HTMLElement>('[data-log]');
+  const cards = Array.from(root?.querySelectorAll<HTMLElement>('[data-share]') ?? []);
+  let round = 3;
+  let busy = false;
+
+  function fingerprint() {
+    const bytes = crypto.getRandomValues(new Uint8Array(4));
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 4)}…${hex.slice(4)}`;
+  }
+
+  function addLog(html: string) {
+    if (!log) return;
+    const p = document.createElement('p');
+    p.innerHTML = html;
+    log.prepend(p);
+    while (log.children.length > 5) log.lastElementChild?.remove();
+    if (!prefersReducedMotion) gsap.from(p, { opacity: 0, y: -8, duration: 0.4 });
+  }
+
+  function rotate() {
+    if (busy || !root) return;
+    busy = true;
+    if (button) button.disabled = true;
+    const old = cards.map((c) => c.querySelector('[data-fp]')?.textContent?.trim() ?? '');
+    round += 1;
+    addLog(`<span class="ok">●</span> Resharing round ${round}: browser + 9 nodes (3 per cluster)`);
+
+    const finish = () => {
+      addLog(`<span class="bad">✕</span> Old shares invalid: <s>${old.slice(0, 3).join(' · ')}</s> …`);
+      addLog(`<span class="ok">✓</span> Round ${round} complete · address unchanged · balance unchanged`);
+      busy = false;
+      if (button) button.disabled = false;
+    };
+
+    const swap = (card: HTMLElement) => {
+      const fp = card.querySelector('[data-fp]');
+      const v = card.querySelector('[data-v]');
+      if (fp) fp.textContent = fingerprint();
+      if (v) v.textContent = `round ${round}`;
+    };
+
+    if (prefersReducedMotion) {
+      cards.forEach(swap);
+      finish();
+      return;
+    }
+
+    gsap
+      .timeline({ onComplete: finish })
+      .to(cards, { rotateX: 90, opacity: 0.2, duration: 0.32, ease: 'power2.in', stagger: 0.07 })
+      .add(() => cards.forEach(swap))
+      .to(cards, { rotateX: 0, opacity: 1, duration: 0.5, ease: 'back.out(1.8)', stagger: 0.07 })
+      .fromTo(
+        cards,
+        { boxShadow: '0 0 0 0 rgba(61,220,151,0)' },
+        { boxShadow: '0 0 0 1px rgba(61,220,151,0.6), 0 0 30px -6px rgba(61,220,151,0.7)', duration: 0.3, yoyo: true, repeat: 1, stagger: 0.05 },
+        '-=0.3',
+      );
+  }
+
+  button?.addEventListener('click', rotate);
+
+  if (root && !prefersReducedMotion) {
+    ScrollTrigger.create({ trigger: root, start: 'top 65%', once: true, onEnter: () => setTimeout(rotate, 500) });
+  }
+</script>

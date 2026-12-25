@@ -1,0 +1,136 @@
+---
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import SectionHead from './ui/SectionHead.astro';
+---
+
+<section class="section why" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <SectionHead
+      id="why-title"
+      eyebrow="Why Saral"
+      title="Crypto security used to mean<br/>picking your poison."
+      lead="Write down 24 words and pray, or hand your keys to an exchange and pray harder. Saral removes the single point of failure completely."
+    />
+
+    <div class="why-grid" data-reveal-stagger>
+      <article class="why-card bad">
+        <div class="why-icon"><Icon name="seed" /></div>
+        <h3 class="h3">Seed-phrase wallets</h3>
+        <p>Twelve to twenty-four words <em>are</em> your money. Lose them and it’s gone. Leak them and it’s gone. There is no undo and no rotation.</p>
+        <ul role="list">
+          <li><Icon name="x" size={16} /> One secret, one place</li>
+          <li><Icon name="x" size={16} /> A leak is permanent</li>
+        </ul>
+      </article>
+
+      <article class="why-card bad">
+        <div class="why-icon"><Icon name="bank" /></div>
+        <h3 class="h3">Custodial exchanges</h3>
+        <p>Someone else holds your keys. That means hacks, frozen withdrawals and “not your keys, not your coins”.</p>
+        <ul role="list">
+          <li><Icon name="x" size={16} /> They can move your funds</li>
+          <li><Icon name="x" size={16} /> Their breach is your loss</li>
+        </ul>
+      </article>
+
+      <article class="why-card good">
+        <div class="why-icon"><Logo size={30} wordmark={false} /></div>
+        <h3 class="h3">Saral</h3>
+        <p>Your key is split between <strong>your device</strong> and <strong>15 nodes in 3 independent clusters</strong>. No single place to lose, leak or seize, and nobody but you can sign.</p>
+        <ul role="list">
+          <li><Icon name="check" size={16} /> No seed phrase, ever</li>
+          <li><Icon name="check" size={16} /> Nodes alone can’t sign</li>
+          <li><Icon name="check" size={16} /> Leaks can be revoked by rotation</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .why-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 30px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.022);
+    overflow: hidden;
+  }
+  .why-card p {
+    color: var(--text-2);
+  }
+  .why-card p strong {
+    color: var(--text);
+  }
+  .why-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    border: 1px solid var(--line-strong);
+    background: rgba(233, 245, 238, 0.04);
+    color: var(--text-2);
+  }
+  .why-card ul {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 0.92rem;
+  }
+  .why-card li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-2);
+  }
+  .bad li :global(svg) {
+    color: var(--danger);
+  }
+  .good {
+    border-color: rgba(61, 220, 151, 0.35);
+    background:
+      radial-gradient(400px 220px at 80% 0%, rgba(61, 220, 151, 0.16), transparent 70%),
+      linear-gradient(180deg, rgba(61, 220, 151, 0.07), rgba(61, 220, 151, 0.015));
+    box-shadow: var(--glow-mint);
+  }
+  .good li {
+    color: var(--text);
+  }
+  .good li :global(svg) {
+    color: var(--brand-400);
+  }
+  .good .why-icon {
+    border-color: rgba(61, 220, 151, 0.4);
+  }
+  .good::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--grad-fpr);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  @media (max-width: 900px) {
+    .why-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

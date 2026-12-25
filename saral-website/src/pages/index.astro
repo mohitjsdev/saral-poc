@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import WhySaral from '../components/WhySaral.astro';
+import Network from '../components/Network.astro';
+import KeyAnatomy from '../components/KeyAnatomy.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import Signing from '../components/Signing.astro';
+import Rotation from '../components/Rotation.astro';
+import Security from '../components/Security.astro';
+import Quantum from '../components/Quantum.astro';
+import Compare from '../components/Compare.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import Footer from '../components/Footer.astro';
+import { FAQS } from '../content/faq';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout jsonLd={[faqLd]}>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <WhySaral />
+    <Network />
+    <KeyAnatomy />
+    <HowItWorks />
+    <Signing />
+    <Rotation />
+    <Security />
+    <Quantum />
+    <Compare />
+    <Faq />
+    <Cta />
+  </main>
+  <Footer />
+</BaseLayout>

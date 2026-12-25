@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/ui/Logo.astro';
+---
+
+<BaseLayout title="Page not found · Saral" noindex>
+  <main id="main" class="nf">
+    <Logo size={44} />
+    <p class="mono nf-code">404 · this page was never assembled</p>
+    <h1 class="h2">Like your private key,<br /><span class="grad-text">this page isn’t here.</span></h1>
+    <a class="btn btn-primary" href="/">Back to Saral</a>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 22px;
+    padding: 24px;
+    text-align: center;
+  }
+  .nf-code {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--brand-400);
+  }
+</style>

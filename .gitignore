@@ -25,9 +25,6 @@ saral-node/config/config.cat3.*.json
 .env.local
 .env.*.local
 
-# Disconnected legacy frontend backup (keep local only, never commit)
-saral-website/
-
 # Local setup/run PDF guides (keep local only, never commit)
 pdf/
 

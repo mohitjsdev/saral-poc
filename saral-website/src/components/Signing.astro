@@ -1,0 +1,312 @@
+---
+import Icon from './ui/Icon.astro';
+import { CLUSTERS } from '../content/clusters';
+
+const signingRows = [
+  { label: 'Login verified', value: 'Foundation 3/5', color: 'var(--c-foundation)' },
+  { label: 'Login verified', value: 'Public 3/5 · Private 3/5', color: 'var(--c-public)' },
+  { label: 'Share 1 ready', value: 'F + P + R', color: 'var(--c-private)' },
+  { label: 'Device share', value: 'unlocked on this device', color: 'var(--c-device)' },
+  { label: 'DKLS23 signing', value: 'browser + 9 nodes', color: 'var(--brand-400)' },
+];
+
+// 9 signer nodes on an arc (3 per cluster) + your device below the centre.
+const cx = 400;
+const cy = 250;
+const radius = 190;
+const signers = Array.from({ length: 9 }, (_, i) => {
+  const a = Math.PI + (i / 8) * Math.PI; // left → over the top → right
+  const cluster = CLUSTERS[Math.floor(i / 3)];
+  return { x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) * 0.82, color: cluster.color, delay: (i * 0.18).toFixed(2) };
+});
+---
+
+<section class="signing" aria-labelledby="signing-title">
+  <div class="container signing-inner">
+    <div class="signing-copy" data-reveal-stagger>
+      <span class="eyebrow">Threshold signing</span>
+      <h2 class="h2" id="signing-title">
+        10 parties.<br />1 signature.<br /><span class="grad-text">0 keys assembled.</span>
+      </h2>
+      <p class="lead">
+        When you send, your browser and nine nodes (three from each cluster) run the DKLS23 protocol. Each computes only
+        its part, and together they produce one ordinary signature that every chain accepts. Your browser is party
+        number 10, and every node checks your login before it joins.
+      </p>
+      <div class="signing-card glass" aria-label="Example: what happens when you send 0.25 MSTC">
+        <header>
+          <span class="live"><span></span>Signing a transaction</span>
+          <span class="mono muted">0.25 MSTC</span>
+        </header>
+        <ul role="list">
+          {
+            signingRows.map((row, i) => (
+              <li style={`--i:${i};--c:${row.color}`}>
+                <Icon name="check" size={16} strokeWidth={2.4} />
+                <span>{row.label}</span>
+                <span class="mono">{row.value}</span>
+              </li>
+            ))
+          }
+          <li class="never" style="--i:5">
+            <Icon name="x" size={16} strokeWidth={2.4} />
+            <span>Private key</span>
+            <span class="mono">never assembled</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="signing-figure" data-reveal>
+      <svg viewBox="0 0 800 520" role="img" aria-label="Nine nodes and your device combine into one signature">
+        <defs>
+          <radialGradient id="sig-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#3DDC97" stop-opacity="0.55"></stop>
+            <stop offset="1" stop-color="#3DDC97" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r="120" fill="url(#sig-core)" class="core-glow"></circle>
+        {
+          signers.map((s) => (
+            <g style={`--c:${s.color};--d:${s.delay}s`}>
+              <line x1={s.x} y1={s.y} x2={cx} y2={cy} class="beam" />
+              <line x1={s.x} y1={s.y} x2={cx} y2={cy} class="pulse" />
+              <circle cx={s.x} cy={s.y} r="16" class="signer-halo" />
+              <circle cx={s.x} cy={s.y} r="8" class="signer" />
+            </g>
+          ))
+        }
+        <g style="--c:#F2FBF6;--d:1.7s">
+          <line x1={cx} y1="452" x2={cx} y2={cy} class="beam"></line>
+          <line x1={cx} y1="452" x2={cx} y2={cy} class="pulse"></line>
+          <rect x={cx - 18} y="430" width="36" height="58" rx="8" class="device"></rect>
+          <text x={cx} y="510" text-anchor="middle" class="lbl">you · party #10</text>
+        </g>
+        <g class="sig-badge">
+          <rect x={cx - 74} y={cy - 30} width="148" height="60" rx="18"></rect>
+          <text x={cx} y={cy - 2} text-anchor="middle" class="sig-t">signature</text>
+          <text x={cx} y={cy + 17} text-anchor="middle" class="sig-s">r, s · on-chain</text>
+        </g>
+        {
+          CLUSTERS.map((c, i) => (
+            <text x={[150, 400, 650][i]} y={[150, 26, 150][i]} text-anchor="middle" class="lbl" fill={c.color}>
+              {c.name} × 3
+            </text>
+          ))
+        }
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .signing {
+    position: relative;
+    padding-block: clamp(72px, 9vw, 120px);
+    border-block: 1px solid var(--line);
+    background:
+      radial-gradient(800px 400px at 70% 50%, rgba(61, 220, 151, 0.08), transparent 70%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    overflow: hidden;
+  }
+  .signing-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+  .signing-copy {
+    display: grid;
+    gap: 20px;
+  }
+  .signing-card {
+    max-width: 460px;
+    padding: 18px 18px 10px;
+    border-radius: var(--r-lg);
+  }
+  .signing-card header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.86rem;
+  }
+  .signing-card .mono {
+    font-size: 0.75rem;
+  }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .live span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-400);
+    animation: live 1.8s infinite;
+  }
+  .signing-card ul {
+    display: grid;
+    gap: 2px;
+  }
+  .signing-card li {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 2px;
+    font-size: 0.86rem;
+    color: var(--text-2);
+    animation: row 9s calc(var(--i) * 0.55s + 0.6s) infinite both;
+  }
+  .signing-card li :global(svg) {
+    color: var(--c);
+  }
+  .signing-card li .mono {
+    color: var(--text);
+    text-align: right;
+  }
+  .signing-card li.never {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .signing-card li.never :global(svg),
+  .signing-card li.never .mono {
+    color: var(--danger);
+  }
+  @keyframes row {
+    0% {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    6%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes live {
+    0% {
+      box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.6);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 9px rgba(61, 220, 151, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signing-card li {
+      animation: none;
+      opacity: 1;
+    }
+  }
+  .signing-figure svg {
+    width: 100%;
+    height: auto;
+  }
+  .beam {
+    stroke: var(--c);
+    stroke-opacity: 0.18;
+    stroke-width: 1.5;
+  }
+  .pulse {
+    stroke: var(--c);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 18 400;
+    stroke-dashoffset: 0;
+    animation: pulse 2.6s var(--d) cubic-bezier(0.55, 0, 0.45, 1) infinite;
+    filter: drop-shadow(0 0 4px var(--c));
+  }
+  .signer {
+    fill: var(--c);
+    filter: drop-shadow(0 0 8px var(--c));
+  }
+  .signer-halo {
+    fill: none;
+    stroke: var(--c);
+    stroke-opacity: 0.35;
+    animation: halo 2.6s var(--d) ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .device {
+    fill: rgba(242, 251, 246, 0.08);
+    stroke: #f2fbf6;
+    stroke-width: 2;
+  }
+  .lbl {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--text-2);
+  }
+  .sig-badge rect {
+    fill: rgba(3, 8, 6, 0.92);
+    stroke: var(--brand-400);
+    stroke-width: 1.5;
+  }
+  .sig-t {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    fill: var(--text);
+  }
+  .sig-s {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--brand-400);
+  }
+  .core-glow {
+    animation: breathe 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes pulse {
+    0% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -400;
+      opacity: 0;
+    }
+  }
+  @keyframes halo {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.12);
+      opacity: 0.8;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .signing-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

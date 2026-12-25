@@ -1,0 +1,582 @@
+---
+import Icon from './ui/Icon.astro';
+import SectionHead from './ui/SectionHead.astro';
+import { CLUSTERS, NODE_ENGINES } from '../content/clusters';
+
+const facts = [
+  { value: '5', label: 'nodes per cluster' },
+  { value: '3-of-5', label: 'needed to act' },
+  { value: '2', label: 'can be offline' },
+  { value: '< 3', label: 'learn nothing' },
+];
+---
+
+<section class="section network" id="network" aria-labelledby="network-title">
+  <div class="container">
+    <SectionHead
+      id="network-title"
+      eyebrow="The Saral network"
+      title="15 nodes. 3 clusters.<br/><span class='grad-text'>Nobody holds it all.</span>"
+      lead="Every Saral wallet is protected by three separately governed clusters of five nodes each. Every cluster has its own on-chain registry, owner keys and job, and none of them can act for you alone."
+    />
+  </div>
+
+  <div class="container network-layout">
+    <div class="network-stage">
+      <div class="explorer glass" data-explorer>
+        <canvas aria-hidden="true"></canvas>
+        <div class="scene-labels" data-scene-labels aria-hidden="true">
+          {
+            CLUSTERS.map((c, i) => (
+              <span class="scene-label" data-anchor={`cluster-${i}`} style={`--c:${c.color}`}>
+                <i /> {c.name} <b>{c.letter}</b>
+              </span>
+            ))
+          }
+          <span class="scene-label core" data-anchor="core">Share 1 = F + P + R</span>
+          <span class="scene-label" data-anchor="device" style="--c:var(--c-device)"><i /> Your device · Share 2</span>
+        </div>
+        <div class="node-tip" data-node-tip hidden></div>
+        <div class="explorer-fallback" aria-hidden="true">
+          {
+            CLUSTERS.map((c) => (
+              <div style={`--c:${c.color}`}>
+                <span class="tag-letter" style={`--tag:${c.color}`}>{c.letter}</span>
+                <span>{c.name}</span>
+                <span class="mono">● ● ● ● ●</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="explorer-controls" role="group" aria-label="Focus a cluster">
+          <button type="button" aria-pressed="true" data-focus="all">All 15</button>
+          {
+            CLUSTERS.map((c, i) => (
+              <button type="button" aria-pressed="false" data-focus={i} style={`--c:${c.color}`}>
+                <i />
+                {c.name}
+              </button>
+            ))
+          }
+        </div>
+        <p class="explorer-hint mono">Hover a node to inspect it</p>
+      </div>
+    </div>
+
+    <div class="network-steps">
+      {
+        CLUSTERS.map((c, i) => (
+          <article class="cluster-card" data-cluster-step={i} style={`--c:${c.color}`} aria-labelledby={`cluster-${c.id}`}>
+            <header>
+              <span class="tag-letter" style={`--tag:${c.color}`}>
+                {c.letter}
+              </span>
+              <div>
+                <h3 class="h3" id={`cluster-${c.id}`}>
+                  {c.name} cluster
+                </h3>
+                <p class="tagline">{c.tagline}</p>
+              </div>
+            </header>
+            <p class="summary">{c.summary}</p>
+            <ul role="list" class="duties">
+              {c.duties.map((d) => (
+                <li>
+                  <Icon name="check" size={16} strokeWidth={2.2} />
+                  {d}
+                </li>
+              ))}
+            </ul>
+            <footer>
+              <span class="chip">
+                <span class="dot" style={`--dot:${c.color}`} />5 nodes · 3-of-5
+              </span>
+              <span class="chip">Slice {c.letter}</span>
+              <span class="chip">Own registry</span>
+            </footer>
+            <p class="operators">{c.operators}</p>
+          </article>
+        ))
+      }
+
+      <article class="engine-card" data-cluster-step="all" aria-labelledby="engines-title">
+        <h3 class="h3" id="engines-title">Inside every Saral node</h3>
+        <p class="summary">Each of the 15 nodes runs two engines side by side, and stores only its own share.</p>
+        <div class="engines">
+          {
+            NODE_ENGINES.map((engine) => (
+              <div class="engine">
+                <div class="engine-head">
+                  <Icon name={engine.icon} size={20} />
+                  <h4>{engine.title}</h4>
+                </div>
+                <ul role="list">
+                  {engine.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="facts" data-reveal-stagger>
+      {
+        facts.map((f) => (
+          <div class="fact">
+            <strong>{f.value}</strong>
+            <span>{f.label}</span>
+          </div>
+        ))
+      }
+      <p class="facts-note">
+        <Icon name="link" size={16} />
+        Cluster membership lives in on-chain registries. Nodes must be whitelisted for the current epoch and register their
+        endpoint and public key on-chain, and your wallet discovers them from there. There are no hidden servers.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .network-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .network-stage {
+    position: sticky;
+    top: calc(var(--nav-h) + 16px);
+    height: calc(100svh - var(--nav-h) - 32px);
+    max-height: 760px;
+    min-height: 480px;
+  }
+  .explorer {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background:
+      radial-gradient(70% 60% at 50% 45%, rgba(61, 220, 151, 0.12), transparent 70%),
+      rgba(6, 14, 11, 0.7);
+  }
+  .explorer canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .scene-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .scene-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in srgb, var(--c, #cbe2d6) 40%, transparent);
+    background: rgba(3, 8, 6, 0.66);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .scene-label i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 10px var(--c);
+  }
+  .scene-label b {
+    color: var(--c);
+  }
+  .scene-label.core {
+    border-style: dashed;
+    border-color: var(--line-strong);
+    color: var(--text-2);
+  }
+  .node-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    min-width: 220px;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    border: 1px solid color-mix(in srgb, var(--c, #3ddc97) 45%, transparent);
+    background: rgba(4, 10, 8, 0.92);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.82rem;
+    pointer-events: none;
+  }
+  .node-tip :global(strong) {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+    color: var(--c);
+  }
+  .node-tip :global(span) {
+    display: block;
+    color: var(--text-2);
+  }
+  .explorer-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    translate: -50% 0;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: rgba(3, 8, 6, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+  }
+  .explorer-controls button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .explorer-controls button i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .explorer-controls button:hover {
+    color: var(--text);
+  }
+  .explorer-controls button[aria-pressed='true'] {
+    color: var(--text);
+    background: rgba(233, 245, 238, 0.09);
+  }
+  .explorer-hint {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    font-size: 0.7rem;
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+  }
+  .explorer-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    gap: 14px;
+  }
+  .explorer-fallback div {
+    display: grid;
+    grid-template-columns: 28px 120px auto;
+    align-items: center;
+    gap: 14px;
+    color: var(--text-2);
+  }
+  .explorer-fallback .mono {
+    color: var(--c);
+    letter-spacing: 0.2em;
+  }
+  .explorer.no-webgl .explorer-fallback,
+  :global(.is-webgl-lost) .explorer-fallback {
+    display: grid;
+  }
+  .explorer.no-webgl .explorer-hint,
+  .explorer.no-webgl .explorer-controls {
+    display: none;
+  }
+
+  .network-steps {
+    display: grid;
+    gap: clamp(24px, 10vh, 120px);
+    padding-block: 8vh 10vh;
+  }
+  .cluster-card,
+  .engine-card {
+    position: relative;
+    display: grid;
+    gap: 18px;
+    padding: 30px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.02);
+    transition:
+      border-color 0.4s,
+      box-shadow 0.4s;
+  }
+  .cluster-card.is-active {
+    border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent), 0 24px 60px -30px color-mix(in srgb, var(--c) 60%, transparent);
+  }
+  .cluster-card header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cluster-card .tag-letter {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+  }
+  .tagline {
+    color: var(--c);
+    font-size: 0.92rem;
+    margin-top: 2px;
+  }
+  .summary {
+    color: var(--text-2);
+  }
+  .duties {
+    display: grid;
+    gap: 10px;
+  }
+  .duties li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    align-items: start;
+    font-size: 0.95rem;
+  }
+  .duties li :global(svg) {
+    margin-top: 4px;
+    color: var(--c);
+  }
+  .cluster-card footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .operators {
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+  .engines {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .engine {
+    padding: 18px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: rgba(3, 8, 6, 0.5);
+  }
+  .engine-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--brand-400);
+  }
+  .engine-head h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  .engine ul {
+    display: grid;
+    gap: 8px;
+    padding-left: 16px;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+  .engine li::marker {
+    color: var(--brand-400);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: clamp(48px, 6vw, 80px);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--line);
+  }
+  .fact {
+    display: grid;
+    gap: 2px;
+    padding: 22px;
+    background: var(--bg-1);
+  }
+  .fact strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+    letter-spacing: -0.03em;
+    background: var(--grad-fpr);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .fact span {
+    font-size: 0.88rem;
+    color: var(--text-3);
+  }
+  .facts-note {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 18px 22px;
+    background: var(--bg-1);
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+  .facts-note :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--brand-400);
+  }
+
+  @media (max-width: 960px) {
+    .network-layout {
+      grid-template-columns: 1fr;
+    }
+    .network-stage {
+      position: relative;
+      top: 0;
+      height: 72svh;
+      min-height: 420px;
+    }
+    .network-steps {
+      padding-block: 0;
+      gap: 18px;
+    }
+    .engines {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .cluster-card,
+    .engine-card {
+      padding: 22px;
+    }
+    .explorer-hint {
+      display: none;
+    }
+    .explorer-controls {
+      gap: 2px;
+      padding: 4px;
+    }
+    .explorer-controls button {
+      gap: 6px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+    }
+  }
+</style>
+
+<script>
+  import { ScrollTrigger, prefersReducedMotion } from '../scripts/motion';
+  import { CLUSTERS } from '../content/clusters';
+  import type { NetworkScene as NetworkSceneType } from '../scripts/three/networkScene';
+
+  const explorer = document.querySelector<HTMLElement>('[data-explorer]');
+  const canvas = explorer?.querySelector('canvas');
+  const tip = explorer?.querySelector<HTMLElement>('[data-node-tip]');
+  const buttons = Array.from(explorer?.querySelectorAll<HTMLButtonElement>('[data-focus]') ?? []);
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-cluster-step]'));
+
+  let scene: NetworkSceneType | null = null;
+  let manualUntil = 0;
+
+  function setFocus(index: number | null, fromScroll = false) {
+    if (fromScroll && performance.now() < manualUntil) return;
+    scene?.setFocus(index);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.focus === (index === null ? 'all' : String(index)))));
+    cards.forEach((card) => card.classList.toggle('is-active', index !== null && card.dataset.clusterStep === String(index)));
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      manualUntil = performance.now() + 2500;
+      const value = button.dataset.focus;
+      setFocus(value === 'all' || value === undefined ? null : Number(value));
+    });
+  });
+
+  cards.forEach((card) => {
+    const step = card.dataset.clusterStep;
+    ScrollTrigger.create({
+      trigger: card,
+      start: 'top 62%',
+      end: 'bottom 38%',
+      onToggle: (self) => {
+        if (self.isActive) setFocus(step === 'all' || step === undefined ? null : Number(step), true);
+      },
+    });
+  });
+
+  async function boot() {
+    if (!explorer || !canvas) return;
+    const { NetworkScene, hasWebGL } = await import('../scripts/three/networkScene');
+    if (!hasWebGL()) {
+      explorer.classList.add('no-webgl');
+      return;
+    }
+    try {
+      scene = new NetworkScene({
+        canvas,
+        host: explorer,
+        layout: 'explorer',
+        clusters: CLUSTERS.map(({ id, name, letter, color }) => ({ id, name, letter, color })),
+        labels: explorer.querySelector('[data-scene-labels]'),
+        reducedMotion: prefersReducedMotion,
+        onNodeHover: (hit, screen) => {
+          if (!tip) return;
+          if (!hit || !screen) {
+            tip.hidden = true;
+            return;
+          }
+          const cluster = CLUSTERS[hit.cluster];
+          tip.style.setProperty('--c', cluster.color);
+          tip.innerHTML = `<strong>${cluster.name} · node ${hit.node + 1} of 5</strong><span>Holds 1 of 5 shares of slice ${cluster.letter}</span><span>DKG engine + TSS signer</span>`;
+          const x = Math.min(screen.x + 16, explorer.clientWidth - 240);
+          const y = Math.max(12, screen.y - 70);
+          tip.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          tip.hidden = false;
+        },
+      });
+    } catch (error) {
+      explorer.classList.add('no-webgl');
+      console.warn('3D explorer unavailable', error);
+    }
+  }
+
+  boot();
+</script>

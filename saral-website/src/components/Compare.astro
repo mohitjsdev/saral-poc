@@ -1,0 +1,199 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import { COMPARE_ROWS, type Mark } from '../content/compare';
+
+const markIcon: Record<Mark, string> = { yes: 'check', no: 'x', partial: 'minus' };
+const markLabel: Record<Mark, string> = { yes: 'Yes', no: 'No', partial: 'Partly' };
+const colLabel = { saral: 'Saral', seed: 'Seed-phrase wallet', exchange: 'Custodial exchange' } as const;
+---
+
+<section class="section compare" id="compare" aria-labelledby="compare-title">
+  <div class="container">
+    <SectionHead
+      id="compare-title"
+      eyebrow="Compare"
+      title="Self-custody without<br/>the seed-phrase anxiety."
+      center
+    />
+
+    <div class="table-wrap" data-reveal data-lenis-prevent>
+      <table role="table">
+        <caption class="sr-only">Saral compared with seed-phrase wallets and custodial exchanges</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader"><span class="sr-only">Feature</span></th>
+            <th scope="col" role="columnheader" class="col-saral"><Logo size={24} /></th>
+            <th scope="col" role="columnheader">Seed-phrase wallet</th>
+            <th scope="col" role="columnheader">Custodial exchange</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            COMPARE_ROWS.map((row) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{row.label}</th>
+                {(['saral', 'seed', 'exchange'] as const).map((key) => {
+                  const cell = row[key];
+                  return (
+                    <td role="cell" data-label={colLabel[key]} class:list={[`mark-${cell.mark}`, { 'col-saral': key === 'saral' }]}>
+                      <span class="cell">
+                        <span class="mark" title={markLabel[cell.mark]}>
+                          <Icon name={markIcon[cell.mark]} size={14} strokeWidth={2.6} label={markLabel[cell.mark]} />
+                        </span>
+                        {cell.text}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    background: rgba(5, 12, 9, 0.6);
+  }
+  table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+  th,
+  td {
+    padding: 18px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  thead th {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-2);
+    background: rgba(233, 245, 238, 0.02);
+  }
+  tbody th {
+    font-weight: 500;
+    color: var(--text);
+    width: 26%;
+  }
+  td {
+    color: var(--text-2);
+  }
+  .col-saral {
+    background: rgba(61, 220, 151, 0.06);
+    color: var(--text);
+  }
+  thead .col-saral {
+    background: rgba(61, 220, 151, 0.1);
+    box-shadow: inset 0 3px 0 var(--brand-400);
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+  .mark-yes .mark {
+    background: rgba(61, 220, 151, 0.16);
+    color: var(--ok);
+  }
+  .mark-no .mark {
+    background: rgba(255, 93, 115, 0.14);
+    color: var(--danger);
+  }
+  .mark-partial .mark {
+    background: rgba(255, 200, 87, 0.14);
+    color: var(--warn);
+  }
+
+  /* Small screens: one card per row instead of a sideways-scrolling table. */
+  @media (max-width: 720px) {
+    .table-wrap {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+    table {
+      min-width: 0;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    tbody {
+      display: grid;
+      gap: 14px;
+    }
+    tbody tr {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      background: rgba(5, 12, 9, 0.6);
+    }
+    tbody th {
+      width: auto;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+    }
+    td,
+    tbody tr:last-child td {
+      display: grid;
+      grid-template-columns: 7.2rem minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    td:last-child,
+    tbody tr:last-child td:last-child {
+      border-bottom: 0;
+    }
+    td::before {
+      content: attr(data-label);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      color: var(--text-3);
+    }
+    td.col-saral::before {
+      color: var(--brand-400);
+    }
+  }
+</style>

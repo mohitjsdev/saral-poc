@@ -1,0 +1,426 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import Icon from './ui/Icon.astro';
+import { QUANTUM_COLUMNS } from '../content/quantum';
+
+const toneIcon: Record<string, string> = { ok: 'shield-check', info: 'zap', warn: 'link' };
+---
+
+<section class="section quantum" id="quantum" aria-labelledby="quantum-title">
+  <canvas class="lattice" data-lattice aria-hidden="true"></canvas>
+  <div class="container">
+    <SectionHead
+      id="quantum-title"
+      eyebrow="Quantum-ready"
+      eyebrowColor="#B794F6"
+      title="Built for the quantum era.<br/><span class='grad-text'>Honestly.</span>"
+      lead="Large quantum computers don’t exist yet, but “harvest now, decrypt later” is real. So here is exactly what is already beyond their reach, what we are upgrading next, and what depends on the blockchain itself."
+    />
+
+    <div class="q-hero">
+      <figure class="shamir glass" data-shamir>
+        <figcaption>
+          <span class="mono">Shamir 3-of-5 · illustration</span>
+          <strong data-shamir-title>2 shares: every secret is possible</strong>
+        </figcaption>
+        <svg viewBox="0 0 520 320" role="img" aria-labelledby="shamir-desc">
+          <desc id="shamir-desc">
+            A curve passes through two known shares. The secret (where the curve crosses the axis) keeps changing,
+            because with only two of three required shares every secret is equally possible.
+          </desc>
+          <defs>
+            <linearGradient id="curve-grad" x1="0" x2="1">
+              <stop offset="0" stop-color="#B794F6"></stop>
+              <stop offset="1" stop-color="#5CC8FF"></stop>
+            </linearGradient>
+          </defs>
+          <g class="grid">
+            {Array.from({ length: 9 }, (_, i) => <line x1="60" x2="500" y1={30 + i * 32} y2={30 + i * 32} />)}
+          </g>
+          <line x1="60" y1="20" x2="60" y2="300" class="axis"></line>
+          <line x1="60" y1="286" x2="505" y2="286" class="axis"></line>
+          <text x="66" y="20" class="ax-label">secret</text>
+          <text x="500" y="276" text-anchor="end" class="ax-label">share index →</text>
+          {[1, 2, 3].map((n) => <text x={60 + n * 130} y="306" text-anchor="middle" class="ax-label">{n}</text>)}
+          <path d="" class="curve" data-curve></path>
+          <circle r="9" class="secret" data-secret cx="60" cy="150"></circle>
+          <text class="secret-label" data-secret-label x="74" y="150">?</text>
+          <circle r="7" class="share-pt" data-share="1"></circle>
+          <circle r="7" class="share-pt" data-share="2"></circle>
+          <circle r="7" class="share-pt third" data-share="3"></circle>
+        </svg>
+        <div class="shamir-foot">
+          <p data-shamir-text>
+            With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate,
+            for a laptop or a quantum computer.
+          </p>
+          <button class="btn btn-ghost btn-sm" type="button" data-shamir-toggle aria-pressed="false">Add a 3rd share</button>
+        </div>
+      </figure>
+
+      <div class="q-callout" data-reveal>
+        <Icon name="atom" size={28} />
+        <h3 class="h3">The part that guards your key pieces is information-theoretically secure.</h3>
+        <p>
+          Threshold secret sharing doesn’t rely on a hard math problem that a faster computer could one day solve. Below the
+          threshold, the information simply isn’t there. That is why Saral splits every slice 3-of-5 across nodes
+          that never see each other’s shares.
+        </p>
+        <p class="honest">
+          <strong>Our promise:</strong> we won’t call Saral “quantum-proof”. On-chain ECDSA is a blockchain-wide question,
+          and anyone who says otherwise about an ECDSA wallet is overselling.
+        </p>
+      </div>
+    </div>
+
+    <div class="q-cols" data-reveal-stagger>
+      {
+        QUANTUM_COLUMNS.map((col) => (
+          <article class={`q-col tone-${col.tone}`}>
+            <header>
+              <Icon name={toneIcon[col.tone] ?? 'sparkle'} size={18} />
+              <h3>{col.status}</h3>
+            </header>
+            <ul role="list">
+              {col.items.map((item) => (
+                <li>
+                  <strong>{item.title}</strong>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .quantum {
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .lattice {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0.55;
+    mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 80%);
+  }
+  .q-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+  }
+  .shamir {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    border-radius: var(--r-xl);
+  }
+  .shamir figcaption {
+    display: grid;
+    gap: 4px;
+  }
+  .shamir figcaption .mono {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--c-backup);
+    text-transform: uppercase;
+  }
+  .shamir figcaption strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+  .shamir svg {
+    width: 100%;
+    height: auto;
+  }
+  .grid line {
+    stroke: rgba(203, 226, 214, 0.06);
+  }
+  .axis {
+    stroke: rgba(203, 226, 214, 0.3);
+    stroke-width: 1.5;
+  }
+  .ax-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--text-3);
+  }
+  .curve {
+    fill: none;
+    stroke: url(#curve-grad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(183, 148, 246, 0.5));
+  }
+  .secret {
+    fill: var(--c-backup);
+    filter: drop-shadow(0 0 10px var(--c-backup));
+  }
+  .secret-label {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--c-backup);
+    dominant-baseline: middle;
+  }
+  .share-pt {
+    fill: #071510;
+    stroke: var(--c-public);
+    stroke-width: 3;
+  }
+  .share-pt.third {
+    stroke: var(--c-private);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  [data-locked='true'] .share-pt.third {
+    opacity: 1;
+  }
+  .shamir-foot {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shamir-foot p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    max-width: 46ch;
+  }
+  .q-callout {
+    display: grid;
+    gap: 16px;
+  }
+  .q-callout > :global(svg) {
+    color: var(--c-backup);
+  }
+  .q-callout p {
+    color: var(--text-2);
+  }
+  .honest {
+    padding: 14px 16px;
+    border-left: 2px solid var(--c-backup);
+    background: rgba(183, 148, 246, 0.07);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    font-size: 0.92rem;
+  }
+  .honest strong {
+    color: var(--text);
+  }
+
+  .q-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  .q-col {
+    --tone: var(--ok);
+    padding: 24px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 7%, transparent), transparent 60%);
+  }
+  .tone-info {
+    --tone: var(--c-public);
+  }
+  .tone-warn {
+    --tone: var(--warn);
+  }
+  .q-col header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--tone);
+  }
+  .q-col h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+  .q-col ul {
+    display: grid;
+    gap: 16px;
+  }
+  .q-col strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.97rem;
+  }
+  .q-col p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 960px) {
+    .q-hero,
+    .q-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .shamir-foot {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  @media (max-width: 600px) {
+    .ax-label {
+      font-size: 16px;
+    }
+    .secret-label {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, prefersReducedMotion } from '../scripts/motion';
+
+  // ---- Shamir demo: a real degree-2 polynomial through two fixed shares ----
+  const fig = document.querySelector<HTMLElement>('[data-shamir]');
+  if (fig) {
+    const curve = fig.querySelector<SVGPathElement>('[data-curve]');
+    const secretDot = fig.querySelector<SVGCircleElement>('[data-secret]');
+    const secretLabel = fig.querySelector<SVGTextElement>('[data-secret-label]');
+    const shareEls = [1, 2, 3].map((n) => fig.querySelector<SVGCircleElement>(`[data-share="${n}"]`));
+    const toggle = fig.querySelector<HTMLButtonElement>('[data-shamir-toggle]');
+    const title = fig.querySelector<HTMLElement>('[data-shamir-title]');
+    const text = fig.querySelector<HTMLElement>('[data-shamir-text]');
+
+    // Data space: x in [0, 3.4], y in [0, 10]. SVG: x 60→502, y 286→30.
+    const sx = (x: number) => 60 + x * 130;
+    const sy = (y: number) => 286 - y * 25.6;
+    const y1 = 5.2;
+    const y2 = 6.1;
+    const trueSecret = 3.4;
+    // The real polynomial passes through (0, trueSecret), (1, y1), (2, y2).
+    const a2True = (y2 - 2 * y1 + trueSecret) / 2;
+    const a1True = y1 - trueSecret - a2True;
+    const y3 = trueSecret + a1True * 3 + a2True * 9;
+
+    const state = { s: 7.5, locked: false };
+
+    const draw = () => {
+      const s = state.s;
+      const a2 = (y2 - 2 * y1 + s) / 2;
+      const a1 = y1 - s - a2;
+      let d = '';
+      for (let i = 0; i <= 68; i++) {
+        const x = (i / 68) * 3.35;
+        const y = s + a1 * x + a2 * x * x;
+        const py = Math.max(-200, Math.min(600, sy(y)));
+        d += `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${py.toFixed(1)}`;
+      }
+      curve?.setAttribute('d', d);
+      secretDot?.setAttribute('cy', sy(s).toFixed(1));
+      secretLabel?.setAttribute('y', sy(s).toFixed(1));
+      if (secretLabel) secretLabel.textContent = state.locked ? s.toFixed(1) : '?';
+    };
+
+    shareEls[0]?.setAttribute('cx', String(sx(1)));
+    shareEls[0]?.setAttribute('cy', String(sy(y1)));
+    shareEls[1]?.setAttribute('cx', String(sx(2)));
+    shareEls[1]?.setAttribute('cy', String(sy(y2)));
+    shareEls[2]?.setAttribute('cx', String(sx(3)));
+    shareEls[2]?.setAttribute('cy', String(sy(y3)));
+
+    let wander: gsap.core.Tween | null = null;
+    const startWander = () => {
+      if (prefersReducedMotion) {
+        state.s = 7.5;
+        draw();
+        return;
+      }
+      wander?.kill();
+      wander = gsap.to(state, {
+        keyframes: { s: [1.2, 8.8, 2.6, 9.4, 0.8, 7.5] },
+        duration: 9,
+        ease: 'sine.inOut',
+        repeat: -1,
+        onUpdate: draw,
+      });
+      ScrollTrigger.create({ trigger: fig, start: 'top bottom', end: 'bottom top', onToggle: (self) => wander?.paused(!self.isActive) });
+    };
+
+    const setLocked = (locked: boolean) => {
+      state.locked = locked;
+      fig.dataset.locked = String(locked);
+      toggle?.setAttribute('aria-pressed', String(locked));
+      if (toggle) toggle.textContent = locked ? 'Remove the 3rd share' : 'Add a 3rd share';
+      if (title) title.textContent = locked ? '3 shares: the secret is fixed' : '2 shares: every secret is possible';
+      if (text)
+        text.textContent = locked
+          ? 'Only with the threshold (3 shares from the same cluster and the same round) is the curve fixed. That is why Saral never lets 3 shares meet in one place.'
+          : 'With fewer shares than the threshold, every possible secret fits equally well. There is nothing to calculate, for a laptop or a quantum computer.';
+      if (locked) {
+        wander?.pause();
+        if (prefersReducedMotion) {
+          state.s = trueSecret;
+          draw();
+        } else gsap.to(state, { s: trueSecret, duration: 0.9, ease: 'power3.out', onUpdate: draw });
+      } else {
+        startWander();
+      }
+    };
+
+    toggle?.addEventListener('click', () => setLocked(!state.locked));
+    draw();
+    startWander();
+  }
+
+  // ---- Lattice background (2D canvas, renders only while visible) ----
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-lattice]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let visible = false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const frame = (time: number) => {
+      const t = time / 1000;
+      ctx.clearRect(0, 0, w, h);
+      const gap = 34;
+      for (let gx = 0; gx < w + gap; gx += gap) {
+        for (let gy = 0; gy < h + gap; gy += gap) {
+          const wave = Math.sin(gx * 0.012 + t * 0.8) + Math.cos(gy * 0.014 - t * 0.6);
+          const x = gx + Math.sin(gy * 0.02 + t) * 3;
+          const y = gy + wave * 3;
+          const a = 0.08 + 0.12 * ((wave + 2) / 4);
+          ctx.fillStyle = `rgba(183, 148, 246, ${a.toFixed(3)})`;
+          ctx.fillRect(x, y, 1.6, 1.6);
+        }
+      }
+      if (visible && !prefersReducedMotion) raf = requestAnimationFrame(frame);
+    };
+    new ResizeObserver(() => {
+      resize();
+      if (!visible || prefersReducedMotion) frame(0);
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) raf = requestAnimationFrame(frame);
+    }).observe(canvas);
+  }
+</script>

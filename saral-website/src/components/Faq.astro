@@ -1,0 +1,134 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import { FAQS } from '../content/faq';
+
+const half = Math.ceil(FAQS.length / 2);
+const columns = [FAQS.slice(0, half), FAQS.slice(half)];
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <SectionHead
+      id="faq-title"
+      eyebrow="FAQ"
+      title="Hard questions,<br/>straight answers."
+      lead="If something here isn’t clear, that is a bug in our explanation, not in you."
+      center
+    />
+
+    <div class="faq-grid">
+      {
+        columns.map((col) => (
+          <div class="faq-col" data-reveal-stagger>
+            {col.map((item) => (
+              <details class="faq-item">
+                <summary>
+                  <span>{item.q}</span>
+                  <span class="faq-icon" aria-hidden="true" />
+                </summary>
+                <div class="faq-answer">
+                  <p>{item.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .faq-col {
+    display: grid;
+    gap: 14px;
+  }
+  .faq-item {
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.025);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .faq-item[open] {
+    border-color: rgba(61, 220, 151, 0.35);
+    background: rgba(61, 220, 151, 0.05);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-icon {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+  }
+  .faq-icon::before,
+  .faq-icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 1.6px;
+    background: var(--text-2);
+    translate: -50% -50%;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .faq-icon::after {
+    transform: rotate(90deg);
+  }
+  .faq-item[open] .faq-icon::after {
+    transform: rotate(0deg);
+  }
+  .faq-item[open] .faq-icon {
+    border-color: var(--brand-400);
+  }
+  .faq-answer {
+    padding: 0 20px 20px;
+    color: var(--text-2);
+    animation: faq-in 0.4s var(--ease-out);
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { ScrollTrigger } from '../scripts/motion';
+
+  // Opening an answer changes page height: keep pinned sections in sync.
+  document.querySelectorAll('.faq-item').forEach((item) => {
+    item.addEventListener('toggle', () => ScrollTrigger.refresh());
+  });
+</script>

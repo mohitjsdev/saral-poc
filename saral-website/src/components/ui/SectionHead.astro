@@ -1,0 +1,17 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  center?: boolean;
+  id?: string;
+  eyebrowColor?: string;
+}
+const { eyebrow, title, lead, center = false, id, eyebrowColor } = Astro.props;
+---
+
+<header class:list={['section-head', { center }]} data-reveal-stagger>
+  <span class="eyebrow" style={eyebrowColor ? `color:${eyebrowColor}` : undefined}>{eyebrow}</span>
+  <h2 class="h2" id={id} set:html={title} />
+  {lead && <p class="lead" set:html={lead} />}
+</header>

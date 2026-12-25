@@ -1,0 +1,442 @@
+---
+import SectionHead from './ui/SectionHead.astro';
+import Icon from './ui/Icon.astro';
+import { ANATOMY_STEPS, KEY_PIECES } from '../content/steps';
+import { CLUSTERS } from '../content/clusters';
+
+// Ring geometry for Share 1 (three arcs = F, P, R).
+const cx = 170;
+const cy = 210;
+const r = 104;
+const gap = 0.07;
+function arc(a0: number, a1: number) {
+  const x0 = cx + r * Math.cos(a0);
+  const y0 = cy + r * Math.sin(a0);
+  const x1 = cx + r * Math.cos(a1);
+  const y1 = cy + r * Math.sin(a1);
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+const arcs = CLUSTERS.map((c, i) => {
+  const start = -Math.PI / 2 - Math.PI / 3 + (i * 2 * Math.PI) / 3 + gap;
+  const end = start + (2 * Math.PI) / 3 - gap * 2;
+  const mid = (start + end) / 2;
+  return {
+    ...c,
+    d: arc(start, end),
+    lx: cx + (r + 40) * Math.cos(mid),
+    ly: cy + (r + 40) * Math.sin(mid),
+    fx: Math.cos(mid) * 160,
+    fy: Math.sin(mid) * 160,
+  };
+});
+---
+
+<section class="section anatomy" id="keys" aria-labelledby="keys-title">
+  <div class="container">
+    <SectionHead
+      id="keys-title"
+      eyebrow="Your key, in pieces"
+      title="A key that only exists<br/>as <span class='grad-text'>teamwork</span>."
+      lead="Saral never creates your private key in one place. It creates pieces, and a signature needs the right pieces working together."
+    />
+  </div>
+
+  <div class="anatomy-pin" data-anatomy>
+    <div class="container anatomy-layout">
+      <ol class="anatomy-steps" role="list">
+        {
+          ANATOMY_STEPS.map((s, i) => (
+            <li data-anatomy-step={i} class={i === 0 ? 'is-active' : ''}>
+              <span class="mono">0{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <figure class="anatomy-figure glass">
+        <svg viewBox="0 0 760 420" role="img" aria-labelledby="anatomy-svg-title anatomy-svg-desc">
+          <title id="anatomy-svg-title">How a Saral signature is formed</title>
+          <desc id="anatomy-svg-desc">
+            Slices F, P and R join into Share 1. Share 1 plus either your device share or your backup share produces a
+            signature, never a private key.
+          </desc>
+          <defs>
+            <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b"></feGaussianBlur>
+              <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+            </filter>
+            <linearGradient id="sig-grad" x1="0" x2="1">
+              <stop offset="0" stop-color="#3DDC97"></stop>
+              <stop offset="0.5" stop-color="#5CC8FF"></stop>
+              <stop offset="1" stop-color="#FFB547"></stop>
+            </linearGradient>
+          </defs>
+
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(203,226,214,0.08)" stroke-width="30"></circle>
+          <g class="ring">
+            {
+              arcs.map((a) => (
+                <g class="slice" data-slice data-fx={a.fx.toFixed(1)} data-fy={a.fy.toFixed(1)}>
+                  <path d={a.d} stroke={a.color} stroke-width="26" fill="none" stroke-linecap="round" filter="url(#soft-glow)" />
+                  <text x={a.lx} y={a.ly} text-anchor="middle" dominant-baseline="middle" fill={a.color} class="slice-letter">
+                    {a.letter}
+                  </text>
+                </g>
+              ))
+            }
+          </g>
+          <g class="ring-label" data-ring-label>
+            <text x={cx} y={cy - 8} text-anchor="middle" class="svg-title">Share 1</text>
+            <text x={cx} y={cy + 18} text-anchor="middle" class="svg-sub">F + P + R</text>
+          </g>
+
+          <g data-plus>
+            <text x="318" y="222" text-anchor="middle" class="svg-op">+</text>
+          </g>
+
+          <g class="device" data-device>
+            <circle cx="438" cy="134" r="50" fill="rgba(242,251,246,0.06)" stroke="#F2FBF6" stroke-width="2"></circle>
+            <rect x="424" y="110" width="28" height="44" rx="6" fill="none" stroke="#F2FBF6" stroke-width="2"></rect>
+            <path d="M434 147h8" stroke="#F2FBF6" stroke-width="2" stroke-linecap="round"></path>
+            <text x="438" y="208" text-anchor="middle" class="svg-label"><tspan class="lbl-long">Share 2 · device</tspan><tspan class="lbl-short">Device</tspan></text>
+          </g>
+
+          <g data-or>
+            <text x="438" y="246" text-anchor="middle" class="svg-or">or</text>
+          </g>
+
+          <g class="backup" data-backup>
+            <circle cx="438" cy="318" r="44" fill="rgba(183,148,246,0.08)" stroke="#B794F6" stroke-width="2"></circle>
+            <circle cx="430" cy="324" r="10" fill="none" stroke="#B794F6" stroke-width="2"></circle>
+            <path d="m437 317 12-12m-4 0 4 4m-8 0 3 3" stroke="#B794F6" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            <text x="438" y="386" text-anchor="middle" class="svg-label"><tspan class="lbl-long">Backup factor</tspan><tspan class="lbl-short">Backup</tspan></text>
+          </g>
+
+          <g data-equals>
+            <text x="548" y="222" text-anchor="middle" class="svg-op">=</text>
+          </g>
+
+          <g class="signature" data-signature>
+            <rect x="598" y="160" width="140" height="100" rx="18" fill="rgba(61,220,151,0.08)" stroke="url(#sig-grad)" stroke-width="2"></rect>
+            <path
+              data-sig-path
+              d="M616 222c10-26 18-30 22-12s4 22 12 0 10-26 16-6 6 18 14 4 8-12 14-2 8 8 14 0"
+              fill="none"
+              stroke="url(#sig-grad)"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <text x="668" y="246" text-anchor="middle" class="svg-sub">signature</text>
+            <text x="668" y="288" text-anchor="middle" class="svg-note">key never assembled</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pieces" data-reveal-stagger>
+      {
+        KEY_PIECES.map((p) => (
+          <article class="piece" style={p.color === 'fpr' ? '--c:#5CC8FF' : `--c:${p.color}`} data-fpr={p.color === 'fpr' ? '' : undefined}>
+            <span class="piece-badge mono">{p.badge}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </article>
+        ))
+      }
+    </div>
+    <p class="rule" data-reveal>
+      <Icon name="shield-check" size={20} />
+      <span>
+        <strong>The rule:</strong> a signature needs Share 1 (which needs your login on all 3 clusters) <em>and</em> one of your
+        shares. The nodes alone can’t sign, and you alone can’t be impersonated.
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .anatomy-pin {
+    position: relative;
+  }
+  .anatomy-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: center;
+    min-height: min(720px, calc(100svh - var(--nav-h)));
+  }
+  .anatomy-steps {
+    display: grid;
+    gap: 6px;
+  }
+  .anatomy-steps li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--r-md);
+    border: 1px solid transparent;
+    transition:
+      opacity 0.4s,
+      background-color 0.4s,
+      border-color 0.4s;
+  }
+  /* Steps are only dimmed while the animation drives them (JS adds .js-steps),
+     so they stay readable with reduced motion or without JavaScript. */
+  .js-steps .anatomy-steps li:not(.is-active) {
+    opacity: 0.42;
+  }
+  .anatomy-steps li.is-active {
+    opacity: 1;
+    border-color: var(--line);
+    background: rgba(233, 245, 238, 0.035);
+  }
+  .anatomy-steps .mono {
+    font-size: 0.78rem;
+    color: var(--brand-400);
+    padding-top: 3px;
+  }
+  .anatomy-steps h3 {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .anatomy-steps p {
+    font-size: 0.93rem;
+    color: var(--text-2);
+  }
+  .anatomy-figure {
+    padding: clamp(12px, 2vw, 24px);
+    border-radius: var(--r-xl);
+  }
+  .anatomy-figure svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .slice-letter {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 22px;
+  }
+  .svg-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    fill: var(--text);
+  }
+  .svg-sub {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    fill: var(--text-2);
+  }
+  .svg-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--text-2);
+  }
+  .svg-note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--danger);
+  }
+  .svg-op {
+    font-family: var(--font-display);
+    font-size: 46px;
+    font-weight: 300;
+    fill: var(--text-2);
+  }
+  .svg-or {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-style: italic;
+    fill: var(--text-3);
+  }
+
+  .pieces {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  .piece {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 24px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: rgba(233, 245, 238, 0.015);
+    overflow: hidden;
+  }
+  .piece::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--c);
+    box-shadow: 0 0 18px var(--c);
+  }
+  .piece[data-fpr]::before {
+    background: var(--grad-fpr);
+  }
+  .piece-badge {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    font-size: 0.7rem;
+    color: var(--c);
+  }
+  .piece h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .piece p {
+    font-size: 0.92rem;
+    color: var(--text-2);
+  }
+  .rule {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding: 18px 22px;
+    border-radius: var(--r-md);
+    border: 1px solid rgba(61, 220, 151, 0.3);
+    background: rgba(61, 220, 151, 0.06);
+    color: var(--text-2);
+  }
+  .rule strong {
+    color: var(--text);
+  }
+  .rule :global(svg) {
+    flex: none;
+    color: var(--brand-400);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 1060px) {
+    .pieces {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .anatomy-layout {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .anatomy-figure {
+      order: -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .pieces {
+      grid-template-columns: 1fr;
+    }
+  }
+  .lbl-short {
+    display: none;
+  }
+  /* Phones: the 760-wide diagram is drawn at ~40%, so enlarge its text
+     and swap in short labels that still fit. */
+  @media (max-width: 600px) {
+    .slice-letter {
+      font-size: 28px;
+    }
+    .svg-title {
+      font-size: 34px;
+    }
+    .svg-sub {
+      font-size: 22px;
+    }
+    .svg-label,
+    .svg-or {
+      font-size: 24px;
+    }
+    .svg-note,
+    .lbl-long {
+      display: none;
+    }
+    .lbl-short {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-anatomy]');
+  if (root && !prefersReducedMotion) {
+    const q = (sel: string) => root.querySelectorAll<SVGElement>(sel);
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-anatomy-step]'));
+    const sigPath = root.querySelector<SVGPathElement>('[data-sig-path]');
+    const sigLength = sigPath?.getTotalLength() ?? 300;
+
+    root.classList.add('js-steps');
+    const setStep = (progress: number) => {
+      const index = Math.min(steps.length - 1, Math.floor(progress * steps.length * 0.999));
+      steps.forEach((s, i) => s.classList.toggle('is-active', i === index));
+    };
+
+    const build = (tl: gsap.core.Timeline) => {
+      tl.from(q('[data-slice]'), {
+        x: (_i: number, el: Element) => Number((el as HTMLElement).dataset.fx || 0),
+        y: (_i: number, el: Element) => Number((el as HTMLElement).dataset.fy || 0),
+        opacity: 0,
+        rotate: 25,
+        svgOrigin: '170 210',
+        stagger: 0.12,
+        duration: 1,
+        ease: 'power3.out',
+      })
+        .from(q('[data-ring-label]'), { opacity: 0, scale: 0.7, svgOrigin: '170 210', duration: 0.5 }, '-=0.3')
+        .from(q('[data-plus]'), { opacity: 0, duration: 0.3 })
+        .from(q('[data-device]'), { opacity: 0, scale: 0.4, svgOrigin: '438 134', duration: 0.7, ease: 'back.out(1.6)' })
+        .from(q('[data-or]'), { opacity: 0, duration: 0.3 })
+        .from(q('[data-backup]'), { opacity: 0, scale: 0.4, svgOrigin: '438 318', duration: 0.7, ease: 'back.out(1.6)' })
+        .from(q('[data-equals]'), { opacity: 0, duration: 0.3 })
+        .from(q('[data-signature]'), { opacity: 0, x: 30, duration: 0.6 });
+      if (sigPath) {
+        tl.fromTo(sigPath, { strokeDasharray: sigLength, strokeDashoffset: sigLength }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '-=0.2');
+      }
+      return tl;
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 901px)', () => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top+=72',
+          end: '+=1500',
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => setStep(self.progress),
+        },
+      });
+      build(tl);
+    });
+    mm.add('(max-width: 900px)', () => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 70%', once: true } });
+      tl.eventCallback('onUpdate', () => setStep(tl.progress()));
+      // After the one-time play on phones, leave every step readable.
+      tl.eventCallback('onComplete', () => steps.forEach((s) => s.classList.add('is-active')));
+      build(tl);
+    });
+  }
+</script>
