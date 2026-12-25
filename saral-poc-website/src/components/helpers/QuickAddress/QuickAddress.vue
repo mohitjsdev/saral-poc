@@ -8,22 +8,16 @@
         </v-btn>
       </ShowToolTip>
     </div>
-    <div class="ml-2">
-      <ExportQrCode>
-        <v-icon x-small v-text="'$vuetify.icons.qr'" />
-      </ExportQrCode>
-    </div>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
 
-import ExportQrCode from '../ExportQrCode'
 import ShowToolTip from '../ShowToolTip'
 
 export default {
-  components: { ExportQrCode, ShowToolTip },
+  components: { ShowToolTip },
   computed: {
     ...mapState(['selectedAddress']),
     slicedAddress() {

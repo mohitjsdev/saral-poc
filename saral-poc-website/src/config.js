@@ -405,24 +405,25 @@ export default {
         torusDescription: 'login.signUpEmail',
       },
     }),
-    ...(TEST_VERIFIER && {
-      [TEST_VERIFIER]: {
-        description: '',
-        typeOfLogin: LOCAL_TEST,
-        name: 'jwt',
-        clientId: 'local-test',
-        logoHover: '',
-        logoLight: '',
-        logoDark: '',
-        showOnModal: true,
-        mainOption: true,
-        showOnDesktop: true,
-        showOnMobile: true,
-        hasLightLogo: false,
-        priority: 0,
-        torusDescription: 'Local Dev Login (Bypass OAuth)',
-      },
-    }),
+    ...(TEST_VERIFIER &&
+      (!isProduction || isLocalCluster || bypassOAuth) && {
+        [TEST_VERIFIER]: {
+          description: '',
+          typeOfLogin: LOCAL_TEST,
+          name: 'jwt',
+          clientId: 'local-test',
+          logoHover: '',
+          logoLight: '',
+          logoDark: '',
+          showOnModal: true,
+          mainOption: true,
+          showOnDesktop: true,
+          showOnMobile: true,
+          hasLightLogo: false,
+          priority: 0,
+          torusDescription: 'Local Dev Login (Bypass OAuth)',
+        },
+      }),
     // ...(WEIBO_VERIFIER && {
     //   [WEIBO_VERIFIER]: {
     //     description: '',

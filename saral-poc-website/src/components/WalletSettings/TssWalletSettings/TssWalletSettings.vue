@@ -41,7 +41,7 @@
 
       <div v-else-if="!hasExistingTss" class="mb-2">
         <div class="caption text_2--text mb-3">{{ t('saral.factors.noWallet') }}</div>
-        <v-btn id="create-tss-wallet-btn" depressed height="40" class="saral-btn-primary px-6" :loading="busy" @click="createTssWallet">
+        <v-btn id="create-tss-wallet-btn" depressed height="40" class="saral-btn-primary px-6" :disabled="busy" @click="createTssWallet">
           {{ t('saral.factors.createWallet') }}
         </v-btn>
       </div>
@@ -63,8 +63,7 @@
           depressed
           height="38"
           class="saral-btn-primary px-5"
-          :loading="busy"
-          :disabled="!isValidHex64(factorInput)"
+          :disabled="busy || !isValidHex64(factorInput)"
           @click="recoverTssWallet"
         >
           {{ t('saral.factors.recoverWithKey') }}
@@ -142,10 +141,10 @@
       </div>
 
       <div class="d-flex flex-wrap align-center mb-4" style="gap: 10px">
-        <v-btn id="add-tss-factor-btn" depressed height="36" class="saral-btn-primary px-4" :loading="busy" @click="addFactor">
+        <v-btn id="add-tss-factor-btn" depressed height="36" class="saral-btn-primary px-4" :disabled="busy" @click="addFactor">
           {{ t('saral.factors.addBackupFactor') }}
         </v-btn>
-        <v-btn id="refresh-tss-shares-btn" outlined height="36" class="saral-btn-outline px-4" :loading="busy" @click="refreshShares">
+        <v-btn id="refresh-tss-shares-btn" outlined height="36" class="saral-btn-outline px-4" :disabled="busy" @click="refreshShares">
           {{ t('saral.factors.refreshShares') }}
         </v-btn>
       </div>
@@ -161,7 +160,7 @@
         <div class="d-flex flex-wrap" style="gap: 8px">
           <v-btn depressed height="34" class="saral-btn-primary px-4" @click="copyNewFactorKey">{{ t('saral.factors.copyKey') }}</v-btn>
           <v-btn outlined height="34" class="saral-btn-outline px-4" @click="downloadBackupFile">{{ t('saral.factors.downloadBackup') }}</v-btn>
-          <v-btn id="switch-tss-factor-btn" outlined height="34" class="saral-btn-amber px-4" :loading="busy" @click="activateGeneratedFactor">
+          <v-btn id="switch-tss-factor-btn" outlined height="34" class="saral-btn-amber px-4" :disabled="busy" @click="activateGeneratedFactor">
             {{ t('saral.factors.activateFactor') }}
           </v-btn>
         </div>
@@ -196,8 +195,7 @@
               outlined
               color="torusBrand1"
               style="height: 40px"
-              :loading="busy"
-              :disabled="!isValidHex64(factorInput)"
+              :disabled="busy || !isValidHex64(factorInput)"
               @click="switchFactor"
             >
               {{ t('saral.factors.switch') }}
@@ -252,12 +250,26 @@
           <v-btn text height="40" class="saral-dialog-cancel px-4" :disabled="busy" @click="deleteDialog = false">
             {{ t('saral.common.cancel') }}
           </v-btn>
-          <v-btn depressed height="40" class="saral-dialog-danger px-5" :loading="busy" @click="executeDeleteFactor">
+          <v-btn depressed height="40" class="saral-dialog-danger px-5" :disabled="busy" @click="executeDeleteFactor">
             {{ t('saral.factors.removeFactor') }}
           </v-btn>
         </div>
       </v-card>
     </v-dialog>
+
+    <transition name="saral-overlay-fade">
+      <div v-if="busy" id="tss-action-overlay" class="saral-action-overlay" :class="$vuetify.theme.dark ? 'theme--dark' : 'theme--light'">
+        <div
+          id="tss-action-loader"
+          class="saral-action-loader-card"
+          :class="$vuetify.theme.dark ? 'theme--dark' : 'theme--light'"
+          role="alert"
+          aria-busy="true"
+        >
+          <SaralVaultLoader compact :title="loaderConfig.title" :subtitles="loaderConfig.subtitles" :hint="loaderConfig.hint" />
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -266,14 +278,16 @@ import copyToClipboard from 'copy-to-clipboard'
 import log from 'loglevel'
 import { mapActions, mapState } from 'vuex'
 
+import SaralVaultLoader from '../../helpers/SaralVaultLoader'
 import ShowToolTip from '../../helpers/ShowToolTip'
 
 export default {
   name: 'TssWalletSettings',
-  components: { ShowToolTip },
+  components: { SaralVaultLoader, ShowToolTip },
   data() {
     return {
       busy: false,
+      activeAction: '',
       checkingPending: false,
       hasExistingTss: false,
       errorMsg: '',
@@ -296,6 +310,70 @@ export default {
     pendingDeleteLabel() {
       const factor = this.pendingDeleteFactor
       return factor ? `${this.getFactorDisplayLabel(factor)} (#${factor.tssIndex})` : ''
+    },
+    loaderConfig() {
+      const tr = (key, fallback) => {
+        const val = this.t(key)
+        return val && val !== key ? val : fallback
+      }
+      const hint = tr('saral.factors.loaderHint', 'Syncing securely across 3 clusters. Please keep this tab open.')
+      const configs = {
+        create: {
+          title: tr('saral.factors.loaderCreateTitle', 'Creating Wallet'),
+          subtitles: [
+            tr('saral.factors.loaderCreateStep1', 'Generating device factor key...'),
+            tr('saral.factors.loaderCreateStep2', 'Initializing shares across 3 clusters...'),
+            tr('saral.factors.loaderCreateStep3', 'Saving encrypted wallet metadata...'),
+          ],
+          hint,
+        },
+        recover: {
+          title: tr('saral.factors.loaderRecoverTitle', 'Recovering Wallet'),
+          subtitles: [
+            tr('saral.factors.loaderRecoverStep1', 'Verifying backup factor key...'),
+            tr('saral.factors.loaderRecoverStep2', 'Decrypting wallet shares...'),
+            tr('saral.factors.loaderRecoverStep3', 'Restoring device session...'),
+          ],
+          hint,
+        },
+        add: {
+          title: tr('saral.factors.loaderAddTitle', 'Adding Backup Factor'),
+          subtitles: [
+            tr('saral.factors.loaderAddStep1', 'Generating new backup key...'),
+            tr('saral.factors.loaderAddStep2', 'Rotating shares across 3 clusters...'),
+            tr('saral.factors.loaderAddStep3', 'Updating encrypted wallet metadata...'),
+          ],
+          hint,
+        },
+        refresh: {
+          title: tr('saral.factors.loaderRefreshTitle', 'Refreshing Wallet Shares'),
+          subtitles: [
+            tr('saral.factors.loaderRefreshStep1', 'Verifying active device factor...'),
+            tr('saral.factors.loaderRefreshStep2', 'Rotating shares across 3 clusters...'),
+            tr('saral.factors.loaderRefreshStep3', 'Updating wallet nonce...'),
+          ],
+          hint,
+        },
+        delete: {
+          title: tr('saral.factors.loaderDeleteTitle', 'Removing Backup Factor'),
+          subtitles: [
+            tr('saral.factors.loaderDeleteStep1', 'Revoking selected factor key...'),
+            tr('saral.factors.loaderDeleteStep2', 'Rotating shares across 3 clusters...'),
+            tr('saral.factors.loaderDeleteStep3', 'Updating encrypted wallet metadata...'),
+          ],
+          hint,
+        },
+        switch: {
+          title: tr('saral.factors.loaderSwitchTitle', 'Switching Device Factor'),
+          subtitles: [
+            tr('saral.factors.loaderSwitchStep1', 'Verifying factor key share...'),
+            tr('saral.factors.loaderSwitchStep2', 'Updating active device key...'),
+            tr('saral.factors.loaderSwitchStep3', 'Saving local device state...'),
+          ],
+          hint: tr('saral.factors.loaderSwitchHint', 'Verifying your factor key locally and with security nodes.'),
+        },
+      }
+      return configs[this.activeAction] || configs.refresh
     },
   },
   async mounted() {
@@ -407,8 +485,10 @@ export default {
       return rawMessage || fallback
     },
     async createTssWallet() {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'create'
       try {
         const status = await this.enableTssWallet({ makeDefault: true })
         this.hasExistingTss = false
@@ -421,11 +501,14 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.createFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     async recoverTssWallet() {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'recover'
       try {
         const status = await this.enableTssWallet({ factorKeyHex: this.factorInput.trim(), makeDefault: true })
         this.factorInput = ''
@@ -436,11 +519,14 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.recoverFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     async addFactor() {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'add'
       try {
         const result = await this.addTssFactor({ label: `Backup Factor ${this.tssState.factors.length + 1}` })
         this.lastGeneratedFactorKey = result.newFactorKeyHex
@@ -450,11 +536,14 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.addFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     async refreshShares() {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'refresh'
       try {
         const status = await this.refreshTssShares()
         this.successMsg = this.t('saral.factors.refreshed', status.tssNonce)
@@ -463,6 +552,7 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.refreshFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     confirmDelete(factor) {
@@ -477,8 +567,10 @@ export default {
       this.pendingDeleteFactor = null
     },
     async deleteFactor(factorPubX) {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'delete'
       try {
         const status = await this.deleteTssFactor({ factorPubX })
         this.successMsg = this.t('saral.factors.deleted', status.factors.length, status.tssNonce)
@@ -487,6 +579,7 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.deleteFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     async activateGeneratedFactor() {
@@ -495,8 +588,10 @@ export default {
       await this.switchFactor()
     },
     async switchFactor() {
+      if (this.busy) return
       this.clearAlerts()
       this.busy = true
+      this.activeAction = 'switch'
       try {
         await this.switchTssFactor({ factorKeyHex: this.factorInput.trim() })
         this.factorInput = ''
@@ -506,6 +601,7 @@ export default {
         this.errorMsg = await this.formatWalletError(error, this.t('saral.factors.switchFailed'))
       } finally {
         this.busy = false
+        this.activeAction = ''
       }
     },
     selectTssAccount() {
@@ -693,6 +789,36 @@ export default {
       background: #fee2e2 !important;
     }
   }
+}
+
+.saral-action-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(248, 250, 249, 0.62);
+  backdrop-filter: blur(2.5px);
+
+  &.theme--dark {
+    background: rgba(5, 8, 7, 0.56);
+  }
+}
+
+.saral-overlay-fade-enter-active,
+.saral-overlay-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.saral-overlay-fade-enter,
+.saral-overlay-fade-leave-to {
+  opacity: 0;
+}
+
+.saral-action-loader-card {
+  width: min(360px, calc(100vw - 32px));
 }
 
 .theme--dark .tss-wallet-settings {

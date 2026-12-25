@@ -1,5 +1,11 @@
 <template>
-  <div class="saral-vault-loader" role="status" aria-live="polite" :aria-label="t('saral.loader.ariaLabel')">
+  <div
+    class="saral-vault-loader"
+    :class="{ 'saral-vault-loader--compact': compact }"
+    role="status"
+    aria-live="polite"
+    :aria-label="title || t('saral.loader.ariaLabel')"
+  >
     <div class="vault-stage">
       <!-- Ambient emerald glow underneath the floating 3D vault -->
       <div class="vault-floor-glow" />
@@ -49,6 +55,7 @@
       <transition name="vault-text-fade" mode="out-in">
         <div :key="statusIndex" class="vault-subtitle text_3--text">{{ activeSubtitle }}</div>
       </transition>
+      <div v-if="hint" class="vault-hint text_3--text">{{ hint }}</div>
     </div>
   </div>
 </template>
@@ -64,6 +71,14 @@ export default {
     subtitles: {
       type: Array,
       default: () => [],
+    },
+    hint: {
+      type: String,
+      default: '',
+    },
+    compact: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
@@ -108,6 +123,22 @@ export default {
   width: 100%;
   padding: 40px 16px;
   user-select: none;
+
+  &--compact {
+    min-height: 0;
+    padding: 8px 12px 4px;
+
+    .vault-stage {
+      width: 184px;
+      height: 184px;
+      transform: scale(0.86);
+      margin: -10px 0 -8px;
+    }
+
+    .vault-meta {
+      margin-top: 4px;
+    }
+  }
 }
 
 .vault-stage {
@@ -342,6 +373,16 @@ export default {
   font-size: 12px;
   font-weight: 500;
   min-height: 18px;
+  text-align: center;
+}
+
+.vault-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: 0.78;
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.45;
 }
 
 .vault-text-fade-enter-active,

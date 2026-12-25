@@ -10,7 +10,8 @@
           {{ subtitleParts[0] }}<span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>{{ subtitleParts[1] }}
         </div>
       </div>
-      <div class="ml-md-auto d-flex align-center flex-nowrap flex-sm-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
+      <div class="ml-md-auto d-flex align-center flex-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
+        <NetworkSwitcher class="flex-shrink-0" />
         <v-menu offset-y>
           <template #activator="{ on }">
             <div class="d-flex align-center filter-selector px-2 px-sm-3" v-on="on">
@@ -112,6 +113,7 @@
 import { mapState } from 'vuex'
 import { fromWei, toBN } from 'web3-utils'
 
+import NetworkSwitcher from '../../components/helpers/NetworkSwitcher'
 import TxHistoryTable from '../../components/WalletHistory/TxHistoryTable'
 import {
   ACTIVITY_ACTION_ALL,
@@ -138,7 +140,7 @@ import { formatDate, formatPastTx } from '../../utils/utils'
 
 export default {
   name: 'WalletHistory',
-  components: { TxHistoryTable },
+  components: { NetworkSwitcher, TxHistoryTable },
   data() {
     return {
       selectedAction: ACTIVITY_ACTION_ALL,

@@ -4,6 +4,7 @@
     <span class="network-chip__name text-clamp-one" :class="{ 'network-chip__name--mobile': $vuetify.breakpoint.xsOnly }">
       {{ $vuetify.breakpoint.xsOnly && !minimal ? shortSelectedNetwork : selectedNetwork }}
     </span>
+    <v-icon v-if="showDropdown" x-small class="ml-1 text_3--text">$vuetify.icons.select</v-icon>
   </div>
 </template>
 
@@ -27,6 +28,10 @@ export default {
       default: false,
     },
     minimal: {
+      type: Boolean,
+      default: false,
+    },
+    showDropdown: {
       type: Boolean,
       default: false,
     },

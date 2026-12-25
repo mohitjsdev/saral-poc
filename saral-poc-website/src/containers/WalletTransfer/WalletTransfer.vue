@@ -34,7 +34,7 @@
           <div class="d-flex align-center">
             <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
-              <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
+              <NetworkSwitcher />
             </div>
           </div>
           <div class="d-flex mt-3">
@@ -368,7 +368,7 @@
           <div class="d-flex align-center">
             <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
-              <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
+              <NetworkSwitcher />
             </div>
           </div>
           <div class="d-flex mt-4 mb-5">
@@ -439,7 +439,7 @@ import { isAddress, toChecksumAddress } from 'web3-utils'
 
 import TransferConfirm from '../../components/Confirm/TransferConfirm'
 import ComponentLoader from '../../components/helpers/ComponentLoader'
-import NetworkDisplay from '../../components/helpers/NetworkDisplay'
+import NetworkSwitcher from '../../components/helpers/NetworkSwitcher'
 import QuickAddress from '../../components/helpers/QuickAddress'
 import TransactionSpeedSelect from '../../components/helpers/TransactionSpeedSelect'
 import MessageModal from '../../components/WalletTransfer/MessageModal'
@@ -473,7 +473,7 @@ export default {
     ComponentLoader,
     TransferConfirm,
     QuickAddress,
-    NetworkDisplay,
+    NetworkSwitcher,
   },
   data() {
     return {

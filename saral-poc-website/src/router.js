@@ -124,7 +124,8 @@ router.beforeResolve((to, from, next) => {
     return next()
   }
   if (!hasQueryParameters(to) && hasQueryParameters(from)) {
-    if (!to.name.includes('Topup') && to.name !== 'walletTransfer') {
+    const toName = to.name || ''
+    if (!toName.includes('Topup') && toName !== 'walletTransfer') {
       Object.keys(from.query).forEach((key) => key === 'instanceId' || delete from.query[key])
     }
     return next({ name: to.name, query: from.query, hash: to.hash, params: to.params })

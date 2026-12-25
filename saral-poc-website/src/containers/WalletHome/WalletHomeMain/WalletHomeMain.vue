@@ -192,7 +192,7 @@
                 {{ t('walletHome.totalValue') }}
               </span>
               <div class="ml-auto">
-                <NetworkDisplay :network="networkType.networkName" :store-network-type="networkType"></NetworkDisplay>
+                <NetworkSwitcher />
               </div>
             </div>
 
@@ -265,12 +265,12 @@ import { mapActions, mapGetters, mapState } from 'vuex'
 
 import ComponentLoader from '../../../components/helpers/ComponentLoader'
 import ExportQrCode from '../../../components/helpers/ExportQrCode'
-import NetworkDisplay from '../../../components/helpers/NetworkDisplay'
+import NetworkSwitcher from '../../../components/helpers/NetworkSwitcher'
 import QuickAddress from '../../../components/helpers/QuickAddress'
 
 export default {
   name: 'WalletHome',
-  components: { QuickAddress, ComponentLoader, NetworkDisplay, ExportQrCode },
+  components: { QuickAddress, ComponentLoader, NetworkSwitcher, ExportQrCode },
   data() {
     return {
       creatingTss: false,

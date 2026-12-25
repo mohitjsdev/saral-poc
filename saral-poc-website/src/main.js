@@ -49,6 +49,23 @@ Vue.mixin({
 
 installSentry(Vue)
 
+Vue.config.errorHandler = (err, _vm, info) => {
+  log.error('Unhandled Vue error:', info, err)
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('unhandledrejection', (event) => {
+    log.error('Unhandled promise rejection:', event.reason)
+  })
+  window.addEventListener('error', (event) => {
+    log.error('Unhandled window error:', event.error || event.message)
+  })
+}
+
+router.onError((err) => {
+  log.error('Router navigation error:', err)
+})
+
 new Vue({
   router,
   store,

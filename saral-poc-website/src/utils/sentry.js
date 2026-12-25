@@ -4,11 +4,8 @@ import LoglevelSentryPlugin from '@toruslabs/loglevel-sentry'
 import log from 'loglevel'
 
 function getSampleRate() {
-  try {
-    return Number.parseFloat(process.env.VUE_APP_SENTRY_SAMPLE_RATE)
-  } catch {
-    return 0.2
-  }
+  const parsed = Number.parseFloat(process.env.VUE_APP_SENTRY_SAMPLE_RATE)
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 0.2
 }
 
 export function installSentry(Vue) {
@@ -18,7 +15,7 @@ export function installSentry(Vue) {
     Vue,
     dsn: process.env.VUE_APP_SENTRY_DSN,
     environment: process.env.VUE_APP_TORUS_BUILD_ENV,
-    release: `torus-website@${process.env.VUE_APP_TORUS_BUILD_VERSION}`,
+    release: `saral-wallet@${process.env.VUE_APP_TORUS_BUILD_VERSION || 'dev'}`,
     autoSessionTracking: true,
     integrations: [new Integrations.Breadcrumbs({ console: false })],
     sampleRate: getSampleRate(),
