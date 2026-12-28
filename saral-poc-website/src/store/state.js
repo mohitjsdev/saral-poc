@@ -30,6 +30,8 @@ const initialState = {
   defaultNetworkVersion: DEFAULT_NETWORK_VERSION,
   currencyData: {},
   tokenData: {}, // Account specific object
+  customTokens: [], // Local-first custom ERC-20 tokens for active wallet address
+  customTokenBalances: {}, // Keyed by "<normalizedNetwork>:<lowerTokenAddress>" -> raw decimal string
   assets: {}, // Account specific object
   tokenRates: {},
   transactions: [],

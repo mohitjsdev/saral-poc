@@ -256,21 +256,131 @@
           </v-card>
         </v-col>
       </v-row>
+
+      <!-- Tokens Section -->
+      <v-row class="mt-4">
+        <v-col cols="12" md="7" lg="6">
+          <v-card id="home-tokens-card" class="saral-tokens-card">
+            <div class="d-flex align-center justify-space-between px-5 px-sm-6 pt-5 pb-3" style="gap: 10px">
+              <div class="d-flex align-center flex-wrap" style="gap: 8px">
+                <span class="saral-section-label">{{ t('saral.tokens.title') }}</span>
+                <span class="caption text_3--text tabular-nums">({{ displayTokenRows.length }})</span>
+              </div>
+              <v-btn id="add-token-btn" depressed small class="saral-add-token-btn px-3" @click="addTokenModalOpen = true">
+                <svg
+                  class="mr-1"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {{ t('homeToken.addToken') }}
+              </v-btn>
+            </div>
+
+            <v-divider />
+
+            <div class="saral-token-list">
+              <div v-for="token in displayTokenRows" :key="token.id" class="saral-token-row d-flex align-center px-4 px-sm-6 py-3">
+                <img
+                  :src="resolveAssetLogo(token.logo)"
+                  width="32"
+                  height="32"
+                  class="mr-3 flex-shrink-0"
+                  style="object-fit: contain; border-radius: 50%"
+                  onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                  :alt="token.symbol"
+                />
+                <div class="flex-grow-1" style="min-width: 0">
+                  <div class="d-flex align-center flex-wrap" style="gap: 6px">
+                    <span class="body-2 font-weight-bold text_1--text text-truncate">{{ token.symbol }}</span>
+                    <span v-if="token.isCustom" class="saral-custom-badge">{{ t('saral.tokens.customBadge') }}</span>
+                  </div>
+                  <div class="caption text_3--text text-truncate">{{ token.name }}</div>
+                </div>
+                <div class="text-right ml-3 flex-shrink-0">
+                  <div class="body-2 font-weight-bold text_1--text tabular-nums">{{ token.computedBalanceRounded }}</div>
+                  <div class="caption text_3--text">{{ token.symbol }}</div>
+                </div>
+                <v-menu left bottom offset-y>
+                  <template #activator="{ on, attrs }">
+                    <v-btn icon small class="ml-2 text_3--text" :aria-label="token.symbol" v-bind="attrs" v-on="on">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="5" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="12" cy="19" r="2" />
+                      </svg>
+                    </v-btn>
+                  </template>
+                  <v-list dense>
+                    <v-list-item @click="sendToken(token)">
+                      <v-list-item-title class="caption">{{ t('saral.tokens.send') }} {{ token.symbol }}</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item v-if="token.erc20" @click="copyTokenAddress(token.tokenAddress)">
+                      <v-list-item-title class="caption">{{ t('saral.tokens.copyContract') }}</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item v-if="token.erc20 && tokenExplorerUrl(token)" @click="openTokenExplorer(token)">
+                      <v-list-item-title class="caption">{{ t('saral.tokens.viewExplorer') }}</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item v-if="token.isCustom" @click="promptRemoveToken(token)">
+                      <v-list-item-title class="caption error--text">{{ t('homeToken.hideToken') }}</v-list-item-title>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </div>
+            </div>
+
+            <div v-if="erc20TokenCount === 0" class="px-5 px-sm-6 py-4 text-center saral-tokens-empty">
+              <div class="caption text_3--text mb-1">{{ t('saral.tokens.emptyHint') }}</div>
+              <button type="button" class="saral-inline-link caption font-weight-semibold" @click="addTokenModalOpen = true">
+                {{ t('homeToken.didNotSee') }} {{ t('homeToken.addToken') }}
+              </button>
+            </div>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <AddTokenModal v-model="addTokenModalOpen" @added="onCustomTokenAdded" />
+
+      <v-dialog v-model="removeDialogOpen" max-width="400">
+        <v-card class="saral-token-modal pa-5">
+          <div class="title font-weight-bold text_1--text mb-2">{{ t('homeToken.hideToken') }}</div>
+          <p class="body-2 text_2--text mb-4">
+            {{ tokenPendingRemoval ? `${tokenPendingRemoval.symbol} (${tokenPendingRemoval.name})` : '' }} — {{ t('homeToken.hideTokenDesc') }}
+          </p>
+          <div class="d-flex justify-end" style="gap: 8px">
+            <v-btn text class="text_2--text" @click="removeDialogOpen = false">{{ t('homeToken.cancel') }}</v-btn>
+            <v-btn id="confirm-remove-token-btn" depressed color="error" @click="confirmRemoveToken">{{ t('saral.tokens.confirmRemove') }}</v-btn>
+          </div>
+        </v-card>
+      </v-dialog>
     </template>
   </v-container>
 </template>
 
 <script>
+import copyToClipboard from 'copy-to-clipboard'
 import { mapActions, mapGetters, mapState } from 'vuex'
 
 import ComponentLoader from '../../../components/helpers/ComponentLoader'
 import ExportQrCode from '../../../components/helpers/ExportQrCode'
 import NetworkSwitcher from '../../../components/helpers/NetworkSwitcher'
 import QuickAddress from '../../../components/helpers/QuickAddress'
+import AddTokenModal from '../../../components/WalletHome/AddTokenModal'
+import config from '../../../config'
+import { getTokenExplorerUrl } from '../../../utils/customTokens'
 
 export default {
   name: 'WalletHome',
-  components: { QuickAddress, ComponentLoader, NetworkSwitcher, ExportQrCode },
+  components: { QuickAddress, ComponentLoader, NetworkSwitcher, ExportQrCode, AddTokenModal },
   data() {
     return {
       creatingTss: false,
@@ -286,6 +396,10 @@ export default {
       tssCreateError: '',
       balancePollTimer: null,
       pollInFlight: false,
+      addTokenModalOpen: false,
+      removeDialogOpen: false,
+      tokenPendingRemoval: null,
+      logosUrl: config.logosUrl,
     }
   },
   computed: {
@@ -294,12 +408,19 @@ export default {
       weiBalanceLoaded: 'weiBalanceLoaded',
       tokenDataLoaded: 'tokenDataLoaded',
       networkType: 'networkType',
+      supportedNetworks: 'supportedNetworks',
       selectedAddress: 'selectedAddress',
       tssState: 'tssState',
       userInfo: 'userInfo',
     }),
+    displayTokenRows() {
+      return (this.tokenBalances && this.tokenBalances.finalBalancesArray) || []
+    },
+    erc20TokenCount() {
+      return this.displayTokenRows.filter((item) => item && item.erc20).length
+    },
     nativeEntry() {
-      const list = (this.tokenBalances && this.tokenBalances.finalBalancesArray) || []
+      const list = this.displayTokenRows
       return list[0] || null
     },
     nativeBalance() {
@@ -329,7 +450,7 @@ export default {
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
   },
   methods: {
-    ...mapActions(['forceFetchTokens', 'createTssLogin', 'recoverTssLogin', 'checkPendingTssSetup']),
+    ...mapActions(['forceFetchTokens', 'createTssLogin', 'recoverTssLogin', 'checkPendingTssSetup', 'removeCustomTokenLocal']),
     startBalancePolling() {
       this.stopBalancePolling()
       this.balancePollTimer = setInterval(() => {
@@ -446,6 +567,46 @@ export default {
     },
     goToSettings() {
       this.$router.push({ name: 'walletSettings' }).catch((_) => {})
+    },
+    resolveAssetLogo(logo) {
+      if (!logo) return `${this.logosUrl}/eth-badge.svg`
+      if (/^https?:\/\//i.test(logo) || logo.startsWith('data:')) return logo
+      return `${this.logosUrl}/${logo}`
+    },
+    sendToken(token) {
+      if (!token || !token.erc20) {
+        this.initiateTransfer()
+        return
+      }
+      this.$router.push({ name: 'walletTransfer', query: { contract: token.tokenAddress } }).catch((_) => {})
+    },
+    copyTokenAddress(address) {
+      if (!address) return
+      copyToClipboard(address)
+      this.$store.commit('setSuccessMsg', 'saral.tokens.copiedContract')
+    },
+    tokenExplorerUrl(token) {
+      return getTokenExplorerUrl(this.networkType, token && token.tokenAddress, this.supportedNetworks)
+    },
+    openTokenExplorer(token) {
+      const url = this.tokenExplorerUrl(token)
+      if (url && typeof window !== 'undefined') {
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }
+    },
+    promptRemoveToken(token) {
+      this.tokenPendingRemoval = token
+      this.removeDialogOpen = true
+    },
+    confirmRemoveToken() {
+      if (this.tokenPendingRemoval && this.tokenPendingRemoval.customTokenId) {
+        this.removeCustomTokenLocal(this.tokenPendingRemoval.customTokenId)
+      }
+      this.removeDialogOpen = false
+      this.tokenPendingRemoval = null
+    },
+    onCustomTokenAdded() {
+      this.silentRefreshBalances()
     },
   },
 }
@@ -639,5 +800,92 @@ export default {
     border-color: #6ee787;
     background: rgba(110, 231, 135, 0.08);
   }
+}
+
+.saral-tokens-card {
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+.saral-add-token-btn {
+  border-radius: 8px !important;
+  background: rgba(15, 81, 50, 0.1) !important;
+  color: #0f5132 !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+
+  &:hover {
+    background: rgba(15, 81, 50, 0.16) !important;
+  }
+}
+
+.theme--dark .saral-add-token-btn {
+  background: rgba(110, 231, 135, 0.14) !important;
+  color: #6ee787 !important;
+
+  &:hover {
+    background: rgba(110, 231, 135, 0.22) !important;
+  }
+}
+
+.saral-token-row {
+  transition: background 0.15s ease;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.02);
+  }
+}
+
+.theme--dark .saral-token-row {
+  &:not(:last-child) {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+
+.saral-custom-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 81, 50, 0.1);
+  color: #0f5132;
+}
+
+.theme--dark .saral-custom-badge {
+  background: rgba(110, 231, 135, 0.14);
+  color: #6ee787;
+}
+
+.saral-tokens-empty {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.theme--dark .saral-tokens-empty {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+.saral-inline-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #0f5132;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.theme--dark .saral-inline-link {
+  color: #6ee787;
 }
 </style>

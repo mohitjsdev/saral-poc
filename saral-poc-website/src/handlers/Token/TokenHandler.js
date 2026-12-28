@@ -16,7 +16,9 @@ class TokenHandler {
   }
 
   async getDecimals() {
-    if (!this.decimals) this.decimals = await this.contract.methods.decimals().call()
+    if (this.decimals === undefined || this.decimals === null || this.decimals === '') {
+      this.decimals = await this.contract.methods.decimals().call()
+    }
     return this.decimals
   }
 
@@ -26,7 +28,9 @@ class TokenHandler {
   }
 
   async getUserBalance(userAddress) {
-    if (!this.decimals) await this.getDecimals()
+    if (this.decimals === undefined || this.decimals === null || this.decimals === '') {
+      await this.getDecimals()
+    }
     const balance = await this.contract.methods.balanceOf(userAddress).call()
     return new BigNumber(balance).toString(16)
   }

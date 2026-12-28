@@ -1895,6 +1895,34 @@
       "step2": "Verifying device keys...",
       "step3": "Syncing security layers...",
       "ariaLabel": "Loading wallet"
+    },
+    "tokens": {
+      "title": "Tokens",
+      "customBadge": "Custom",
+      "network": "Network",
+      "fetching": "Fetching token details from network...",
+      "retry": "Retry",
+      "notContract": "No contract deployed at this address on the selected network.",
+      "notErc20": "This contract does not appear to implement ERC-20 balanceOf().",
+      "rpcError": "Could not reach the selected network RPC. Please check your connection and retry.",
+      "emptyHint": "No custom tokens added on this network yet.",
+      "zeroBalanceNote": "Your current balance for this token is 0. You can still add it to track or receive transfers.",
+      "send": "Send",
+      "copyContract": "Copy Contract",
+      "copiedContract": "Contract address copied",
+      "viewExplorer": "View on Explorer",
+      "addedSuccess": "Token added to your wallet",
+      "removedSuccess": "Token removed from your wallet",
+      "invalidSymbol": "Enter a token symbol (1–16 characters).",
+      "invalidDecimals": "Decimals must be a whole number between 0 and 36.",
+      "metadataFallbackHint": "Some token metadata could not be auto-detected. Please fill in the missing fields below.",
+      "addCustomShortcut": "Add Custom Token",
+      "contractPlaceholder": "0x...",
+      "symbolPlaceholder": "e.g. USDT",
+      "namePlaceholder": "e.g. Tether USD",
+      "decimalsPlaceholder": "e.g. 18",
+      "previewSubtitle": "Review token details before adding it to your wallet.",
+      "confirmRemove": "Remove Token"
     }
   }
 }

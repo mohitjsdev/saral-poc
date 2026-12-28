@@ -1,5 +1,6 @@
 import BigNumber from 'bignumber.js'
 
+import { formatTokenAmount, makeCustomTokenId, normalizeNetworkHost } from './customTokens'
 import {
   BSC_MAINNET,
   BSC_MAINNET_URL,
@@ -26,13 +27,6 @@ const NETWORK_RPC_MAP = {
 }
 
 const REQUEST_TIMEOUT_MS = 5000
-
-function formatTokenAmount(rawBalance, decimals = 18) {
-  const num = new BigNumber(rawBalance || '0').dividedBy(new BigNumber(10).pow(Number(decimals) || 18))
-  if (!num.isFinite() || num.isZero()) return '0'
-  if (num.lt(0.0001)) return num.toPrecision(3)
-  return num.decimalPlaces(6, BigNumber.ROUND_DOWN).toString(10)
-}
 
 async function fetchJsonWithTimeout(url, options = {}) {
   const controller = new AbortController()
@@ -115,18 +109,20 @@ export function getVisibleNetworks(supportedNetworks = {}) {
   }))
 }
 
-export async function fetchAllNetworkAssets(address, supportedNetworks = {}, vuexTokenData = {}) {
+export async function fetchAllNetworkAssets(address, supportedNetworks = {}, vuexTokenData = {}, customTokens = [], customTokenBalances = {}) {
   if (!address) return { nativeItems: [], tokenItems: [] }
   const networks = getVisibleNetworks(supportedNetworks)
   const storeTokens = Array.isArray(vuexTokenData && vuexTokenData[address]) ? vuexTokenData[address] : []
+  const safeCustomTokens = Array.isArray(customTokens) ? customTokens : []
 
   const results = await Promise.all(
     networks.map(async (net) => {
+      const normalizedHost = normalizeNetworkHost(net.host)
       const [nativeWei, explorerTokens] = await Promise.all([fetchNativeWeiBalance(net.rpcUrl, address), fetchExplorerTokenList(net, address)])
       const nativeNum = new BigNumber(nativeWei).dividedBy(new BigNumber(10).pow(18))
       const nativeItem = {
-        id: `${net.host}:0x`,
-        networkHost: net.host,
+        id: `${normalizedHost}:0x`,
+        networkHost: normalizedHost,
         networkName: net.networkName,
         networkObj: net,
         rpcUrl: net.rpcUrl,
@@ -138,6 +134,7 @@ export async function fetchAllNetworkAssets(address, supportedNetworks = {}, vue
         computedBalance: nativeNum.isFinite() ? nativeNum : new BigNumber(0),
         computedBalanceRounded: formatTokenAmount(nativeWei, 18),
         erc20: false,
+        isCustom: false,
         logo: net.logo || 'eth.svg',
       }
 
@@ -146,16 +143,16 @@ export async function fetchAllNetworkAssets(address, supportedNetworks = {}, vue
         tokenMap.set(tok.tokenAddress.toLowerCase(), tok)
       })
       storeTokens
-        .filter((t) => t && t.network === net.host && t.tokenAddress && t.tokenAddress !== '0x')
+        .filter((t) => t && normalizeNetworkHost(t.network) === normalizedHost && t.tokenAddress && t.tokenAddress !== '0x')
         .forEach((t) => {
           const key = t.tokenAddress.toLowerCase()
           if (!tokenMap.has(key)) {
-            const decimals = Number(t.decimals) || 18
+            const decimals = t.decimals === undefined || t.decimals === null ? 18 : Number(t.decimals)
             const raw = String(t.balance || '0')
             const num = new BigNumber(raw).dividedBy(new BigNumber(10).pow(decimals))
             tokenMap.set(key, {
-              id: `${net.host}:${key}`,
-              networkHost: net.host,
+              id: `${normalizedHost}:${key}`,
+              networkHost: normalizedHost,
               networkName: net.networkName,
               networkObj: net,
               rpcUrl: net.rpcUrl,
@@ -167,9 +164,43 @@ export async function fetchAllNetworkAssets(address, supportedNetworks = {}, vue
               computedBalance: num.isFinite() ? num : new BigNumber(0),
               computedBalanceRounded: formatTokenAmount(raw, decimals),
               erc20: true,
-              logo: t.logo || 'eth.svg',
+              isCustom: Boolean(t.isCustom),
+              logo: t.logo || 'eth-badge.svg',
             })
           }
+        })
+
+      safeCustomTokens
+        .filter((t) => t && normalizeNetworkHost(t.network) === normalizedHost && t.tokenAddress && t.tokenAddress !== '0x')
+        .forEach((t) => {
+          const key = t.tokenAddress.toLowerCase()
+          const tokenId = t.id || makeCustomTokenId(normalizedHost, key)
+          const existing = tokenMap.get(key)
+          const decimals = t.decimals === undefined || t.decimals === null ? 18 : Number(t.decimals)
+          const liveRaw =
+            customTokenBalances && Object.prototype.hasOwnProperty.call(customTokenBalances, tokenId)
+              ? String(customTokenBalances[tokenId])
+              : undefined
+          const raw = liveRaw !== undefined ? liveRaw : (existing && existing.balance) || '0'
+          const num = new BigNumber(raw).dividedBy(new BigNumber(10).pow(decimals))
+          tokenMap.set(key, {
+            id: tokenId,
+            networkHost: normalizedHost,
+            networkName: net.networkName,
+            networkObj: net,
+            rpcUrl: net.rpcUrl,
+            tokenAddress: t.tokenAddress,
+            name: t.name || t.symbol || (existing && existing.name) || 'Token',
+            symbol: t.symbol || (existing && existing.symbol) || 'TOKEN',
+            decimals,
+            balance: raw,
+            computedBalance: num.isFinite() ? num : new BigNumber(0),
+            computedBalanceRounded: formatTokenAmount(raw, decimals),
+            erc20: true,
+            isCustom: true,
+            customTokenId: tokenId,
+            logo: t.logo || (existing && existing.logo) || 'eth-badge.svg',
+          })
         })
 
       return { nativeItem, tokens: [...tokenMap.values()] }

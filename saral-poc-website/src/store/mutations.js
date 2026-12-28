@@ -27,6 +27,16 @@ export default {
   setTokenData(state, tokenData) {
     state.tokenData = { ...state.tokenData, ...tokenData }
   },
+  setCustomTokens(state, customTokens) {
+    state.customTokens = Array.isArray(customTokens) ? customTokens : []
+  },
+  setCustomTokenBalances(state, balancesMap) {
+    state.customTokenBalances = balancesMap && typeof balancesMap === 'object' ? balancesMap : {}
+  },
+  mergeCustomTokenBalances(state, balancesMap) {
+    if (!balancesMap || typeof balancesMap !== 'object') return
+    state.customTokenBalances = { ...state.customTokenBalances, ...balancesMap }
+  },
   setTokenRates(state, tokenRates) {
     state.tokenRates = tokenRates
   },

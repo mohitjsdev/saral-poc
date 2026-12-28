@@ -133,6 +133,27 @@
                           <v-list-item-title class="body-2">{{ collectible.name }}</v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
+                      <v-list-item id="transfer-add-custom-token-item" @click="addTokenModalOpen = true">
+                        <v-list-item-icon class="ml-4 mr-2">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                          </svg>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                          <v-list-item-title class="body-2 font-weight-medium">{{ t('saral.tokens.addCustomShortcut') }}</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
                     </v-list>
                   </v-menu>
                 </div>
@@ -424,6 +445,7 @@
         </template>
       </MessageModal>
     </v-dialog>
+    <AddTokenModal v-model="addTokenModalOpen" @added="onCustomTokenAdded" />
   </v-container>
 </template>
 
@@ -442,9 +464,11 @@ import ComponentLoader from '../../components/helpers/ComponentLoader'
 import NetworkSwitcher from '../../components/helpers/NetworkSwitcher'
 import QuickAddress from '../../components/helpers/QuickAddress'
 import TransactionSpeedSelect from '../../components/helpers/TransactionSpeedSelect'
+import AddTokenModal from '../../components/WalletHome/AddTokenModal'
 import MessageModal from '../../components/WalletTransfer/MessageModal'
 import config from '../../config'
 import torus from '../../torus'
+import { formatTokenAmount } from '../../utils/customTokens'
 import {
   CONTRACT_TYPE_ERC20,
   CONTRACT_TYPE_ERC721,
@@ -474,6 +498,7 @@ export default {
     TransferConfirm,
     QuickAddress,
     NetworkSwitcher,
+    AddTokenModal,
   },
   data() {
     return {
@@ -535,6 +560,7 @@ export default {
       isSendingTransfer: false,
       allNetworkAssets: { nativeItems: [], tokenItems: [] },
       selectedExternalAsset: null,
+      addTokenModalOpen: false,
     }
   },
   computed: {
@@ -555,6 +581,8 @@ export default {
       'networkType',
       'supportedNetworks',
       'tokenData',
+      'customTokens',
+      'customTokenBalances',
       'wallet',
       'tssState',
     ]),
@@ -670,6 +698,34 @@ export default {
   watch: {
     selectedAddress(newValue, oldValue) {
       if (newValue !== oldValue && this.toEthAddress) this.calculateGas(this.toEthAddress)
+    },
+    customTokens: {
+      deep: true,
+      handler() {
+        this.loadAllNetworkAssets()
+      },
+    },
+    customTokenBalances: {
+      deep: true,
+      handler(nextBalances) {
+        if (!nextBalances || !Array.isArray(this.allNetworkAssets.tokenItems) || this.allNetworkAssets.tokenItems.length === 0) return
+        const updatedItems = this.allNetworkAssets.tokenItems.map((item) => {
+          if (!item || !item.isCustom) return item
+          const key = item.customTokenId || item.id
+          if (!key || !Object.prototype.hasOwnProperty.call(nextBalances, key)) return item
+          const raw = String(nextBalances[key])
+          if (raw === String(item.balance)) return item
+          const decimals = item.decimals === undefined || item.decimals === null ? 18 : Number(item.decimals)
+          const num = new BigNumber(raw).dividedBy(new BigNumber(10).pow(decimals))
+          return {
+            ...item,
+            balance: raw,
+            computedBalance: num.isFinite() ? num : new BigNumber(0),
+            computedBalanceRounded: formatTokenAmount(raw, decimals),
+          }
+        })
+        this.allNetworkAssets = { ...this.allNetworkAssets, tokenItems: updatedItems }
+      },
     },
   },
   mounted() {
@@ -918,9 +974,21 @@ export default {
     async loadAllNetworkAssets() {
       if (!this.selectedAddress) return
       try {
-        this.allNetworkAssets = await fetchAllNetworkAssets(this.selectedAddress, this.supportedNetworks, this.tokenData)
+        this.allNetworkAssets = await fetchAllNetworkAssets(
+          this.selectedAddress,
+          this.supportedNetworks,
+          this.tokenData,
+          this.customTokens,
+          this.customTokenBalances
+        )
       } catch (error) {
         log.warn('Failed to load multi-network assets:', error)
+      }
+    },
+    async onCustomTokenAdded(addedToken) {
+      await this.loadAllNetworkAssets()
+      if (addedToken) {
+        await this.selectNetworkAsset(addedToken)
       }
     },
     async selectNetworkAsset(asset) {
@@ -1200,11 +1268,12 @@ export default {
         this.totalCostBn = toSend.plus(gasPriceInEth)
       } else if (this.contractType === CONTRACT_TYPE_ERC20) {
         const displayedCurrency = this.toggle_exclusive === 0 ? this.selectedItem.symbol : this.selectedCurrency
+        const nativeTicker = (this.networkType && this.networkType.ticker) || 'ETH'
         this.totalCost = `${this.displayAmount.toString()} ${displayedCurrency} + ${significantDigits(
           this.getEthAmount(this.gas, this.activeGasPrice),
           false,
           18
-        )} ETH`
+        )} ${nativeTicker}`
       }
 
       this.convertedTotalCost = gasPriceInCurrency.plus(toSendConverted)

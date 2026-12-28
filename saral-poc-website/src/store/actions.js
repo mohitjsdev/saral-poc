@@ -145,6 +145,8 @@ export default {
       activeFactorPubHex: '',
       factors: [],
     })
+    commit('setCustomTokens', [])
+    commit('setCustomTokenBalances', {})
     torus.updateStaticData({ isUnlocked: false })
     if (isMain) router.push(reason ? { path: '/logout', query: { reason } } : { path: '/logout' }).catch(() => {})
   },
@@ -154,9 +156,10 @@ export default {
       else commit('setCurrencyData', data)
     })
   },
-  async forceFetchTokens({ state }) {
+  async forceFetchTokens({ state, dispatch }) {
     detectTokensController.refreshTokenBalances()
     assetDetectionController.restartAssetDetection()
+    await dispatch('refreshCustomTokenBalances').catch((error) => log.warn('custom token balance refresh failed:', error))
     const { selectedAddress } = state
     try {
       const response = await prefsController.getEtherScanTokenBalances(selectedAddress)
@@ -278,9 +281,11 @@ export default {
     if (payload.approved) commit('setUserInfoAccess', USER_INFO_REQUEST_APPROVED)
     else commit('setUserInfoAccess', USER_INFO_REQUEST_REJECTED)
   },
-  updateSelectedAddress(_, payload) {
+  updateSelectedAddress({ dispatch }, payload) {
     torus.updateStaticData({ selectedAddress: payload.selectedAddress })
     torusController.setSelectedAccount(payload.selectedAddress)
+    dispatch('hydrateCustomTokens', payload.selectedAddress)
+    dispatch('refreshCustomTokenBalances').catch((error) => log.warn('custom token refresh failed:', error))
   },
   updateNetworkId(context, payload) {
     context.commit('setNetworkId', payload.networkId)

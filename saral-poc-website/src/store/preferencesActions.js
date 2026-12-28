@@ -3,6 +3,13 @@ import log from 'loglevel'
 import { fromWei, isAddress, toBN, toChecksumAddress } from 'web3-utils'
 
 import torus from '../torus'
+import {
+  fetchCustomTokenBalancesForAddress,
+  loadCustomTokens,
+  makeCustomTokenId,
+  removeCustomToken as removeLocalCustomToken,
+  upsertCustomToken,
+} from '../utils/customTokens'
 import { COLLECTIBLE_METHOD_SAFE_TRANSFER_FROM, TOKEN_METHOD_TRANSFER_FROM } from '../utils/enums'
 import { storageAvailable, USER_LOCALE_STORAGE_KEY } from '../utils/utils'
 
@@ -59,6 +66,57 @@ export default {
   },
   deleteCustomToken(_, payload) {
     return prefsController.deleteCustomToken(payload)
+  },
+  hydrateCustomTokens({ state, commit }, addressOverride) {
+    const targetAddress = addressOverride || state.selectedAddress
+    if (!targetAddress) {
+      commit('setCustomTokens', [])
+      commit('setCustomTokenBalances', {})
+      return []
+    }
+    const tokens = loadCustomTokens(targetAddress)
+    commit('setCustomTokens', tokens)
+    return tokens
+  },
+  async refreshCustomTokenBalances({ state, commit }) {
+    const targetAddress = state.selectedAddress
+    const tokens = Array.isArray(state.customTokens) ? state.customTokens : []
+    if (!targetAddress || tokens.length === 0) return {}
+    const balancesMap = await fetchCustomTokenBalancesForAddress({
+      customTokens: tokens,
+      userAddress: targetAddress,
+      supportedNetworks: state.supportedNetworks,
+    })
+    if (Object.keys(balancesMap).length > 0) {
+      commit('mergeCustomTokenBalances', balancesMap)
+    }
+    return balancesMap
+  },
+  async addCustomTokenLocal({ state, commit, dispatch }, tokenPayload) {
+    const targetAddress = state.selectedAddress
+    if (!targetAddress) {
+      throw new Error('No active wallet address')
+    }
+    const updated = upsertCustomToken(targetAddress, tokenPayload)
+    commit('setCustomTokens', updated)
+    const tokenId = tokenPayload.id || makeCustomTokenId(tokenPayload.network, tokenPayload.tokenAddress)
+    if (tokenPayload && tokenPayload.balance !== undefined) {
+      commit('mergeCustomTokenBalances', { [tokenId]: String(tokenPayload.balance) })
+    }
+    commit('setSuccessMsg', 'saral.tokens.addedSuccess')
+    await dispatch('refreshCustomTokenBalances').catch((error) => log.warn('refreshCustomTokenBalances:', error))
+    return updated.find((item) => item.id === tokenId) || updated[updated.length - 1]
+  },
+  removeCustomTokenLocal({ state, commit }, tokenId) {
+    const targetAddress = state.selectedAddress
+    if (!targetAddress) return []
+    const updated = removeLocalCustomToken(targetAddress, tokenId)
+    commit('setCustomTokens', updated)
+    const nextBalances = { ...(state.customTokenBalances || {}) }
+    delete nextBalances[String(tokenId || '').toLowerCase()]
+    commit('setCustomTokenBalances', nextBalances)
+    commit('setSuccessMsg', 'saral.tokens.removedSuccess')
+    return updated
   },
   async setDefaultPublicAddress({ state, dispatch }, payload) {
     const { wallet } = state

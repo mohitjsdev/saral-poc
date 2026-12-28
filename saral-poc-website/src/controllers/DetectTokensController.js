@@ -71,7 +71,9 @@ class DetectTokensController {
     const userAddress = this.selectedAddress
     if (!userAddress) return
     if (this.network.getNetworkNameFromNetworkCode() !== MAINNET) {
-      this.detectedTokensStore.updateState({ [userAddress]: [] })
+      const currentTokens = this.detectedTokensStore.getState()[userAddress] || []
+      const preservedCustom = currentTokens.filter((token) => token && (token.customTokenId || token.isCustom))
+      this.detectedTokensStore.updateState({ [userAddress]: preservedCustom })
       return
     }
     const tokensToDetect = []
@@ -167,13 +169,14 @@ class DetectTokensController {
     }
   }
 
-  async getCustomTokenBalances(customTokens) {
+  async getCustomTokenBalances(customTokens = []) {
     const userAddress = this.selectedAddress
-    if (userAddress === '') return
-    this.selectedCustomTokens = customTokens.map((x) => x.token_address)
+    if (!userAddress) return
+    const safeCustomTokens = Array.isArray(customTokens) ? customTokens : []
+    this.selectedCustomTokens = safeCustomTokens.map((x) => `${x.network || ''}:${String(x.token_address || '').toLowerCase()}`).sort()
     const localNetwork = this.network.getNetworkNameFromNetworkCode()
-    const currentNetworkTokens = customTokens.reduce((acc, x) => {
-      if (x.network === localNetwork) acc.push(x)
+    const currentNetworkTokens = safeCustomTokens.reduce((acc, x) => {
+      if (x && x.network === localNetwork) acc.push(x)
       return acc
     }, [])
     let nonZeroTokens = await Promise.all(
@@ -264,14 +267,10 @@ class DetectTokensController {
     // set default maybe
     preferencesStore.subscribe((state) => {
       const { selectedAddress } = state
-      if (!selectedAddress) return
+      if (!selectedAddress || !state[selectedAddress]) return
       const { customTokens = [] } = state[selectedAddress]
-      if (
-        !isEqual(
-          this.selectedCustomTokens,
-          customTokens.map((x) => x.token_address)
-        )
-      ) {
+      const nextKeys = customTokens.map((x) => `${x.network || ''}:${String(x.token_address || '').toLowerCase()}`).sort()
+      if (!isEqual(this.selectedCustomTokens, nextKeys)) {
         this.getCustomTokenBalances(customTokens)
       }
     })

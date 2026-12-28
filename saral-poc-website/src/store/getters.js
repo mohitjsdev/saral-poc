@@ -1,6 +1,7 @@
 import BigNumber from 'bignumber.js'
 
 import config from '../config'
+import { makeCustomTokenId, normalizeNetworkHost } from '../utils/customTokens'
 import { ETH, MAINNET, SUPPORTED_NETWORK_TYPES, THEME_DARK_BLACK_NAME, THEME_LIGHT_BLUE_NAME } from '../utils/enums'
 import { significantDigits } from '../utils/utils'
 
@@ -109,12 +110,21 @@ const filteredContacts = (state) =>
   })
 
 function calculateBalances(state, y) {
-  const { weiBalance, tokenData: tokenDataState, tokenRates: tokenRatesState, selectedCurrency, networkType } = state || {}
+  const {
+    weiBalance,
+    tokenData: tokenDataState,
+    tokenRates: tokenRatesState,
+    customTokens: customTokensState,
+    customTokenBalances: customTokenBalancesState,
+    selectedCurrency,
+    networkType,
+  } = state || {}
   const tokenData = tokenDataState
   const tokenRates = tokenRatesState
+  const activeHost = normalizeNetworkHost(networkType && networkType.host)
   const formatter = selectedCurrency !== networkType.ticker ? 2 : 3
   const canonicalLogo = (SUPPORTED_NETWORK_TYPES[networkType.host] && SUPPORTED_NETWORK_TYPES[networkType.host].logo) || networkType.logo
-  let full = [
+  const full = [
     {
       balance: weiBalance[y] || '0',
       decimals: 18,
@@ -123,23 +133,67 @@ function calculateBalances(state, y) {
       name: networkType.tickerName || '',
       symbol: networkType.ticker,
       tokenAddress: '0x',
+      network: activeHost,
+      isCustom: false,
     },
   ]
+
+  const mergedByAddr = new Map()
   if (tokenData && tokenData[y] && Object.keys(tokenData[y]).length > 0) {
-    full = [...full, ...tokenData[y].filter((x) => x.network === networkType.host)]
+    tokenData[y]
+      .filter((x) => x && normalizeNetworkHost(x.network) === activeHost && x.tokenAddress && x.tokenAddress !== '0x')
+      .forEach((x) => {
+        mergedByAddr.set(x.tokenAddress.toLowerCase(), x)
+      })
   }
+
+  if (y === state.selectedAddress && Array.isArray(customTokensState)) {
+    customTokensState
+      .filter((x) => x && normalizeNetworkHost(x.network) === activeHost && x.tokenAddress && x.tokenAddress !== '0x')
+      .forEach((x) => {
+        const lowerAddr = x.tokenAddress.toLowerCase()
+        const existing = mergedByAddr.get(lowerAddr)
+        const tokenId = x.id || makeCustomTokenId(activeHost, lowerAddr)
+        const liveBalance =
+          customTokenBalancesState && Object.prototype.hasOwnProperty.call(customTokenBalancesState, tokenId)
+            ? customTokenBalancesState[tokenId]
+            : undefined
+        mergedByAddr.set(lowerAddr, {
+          ...(existing || {}),
+          decimals: x.decimals,
+          erc20: true,
+          logo: x.logo || (existing && existing.logo) || 'eth-badge.svg',
+          name: x.name || x.symbol,
+          symbol: x.symbol,
+          tokenAddress: x.tokenAddress,
+          balance: liveBalance !== undefined ? liveBalance : (existing && existing.balance) || '0',
+          network: activeHost,
+          isCustom: true,
+          customTokenId: tokenId,
+        })
+      })
+  }
+
+  mergedByAddr.forEach((entry) => {
+    full.push(entry)
+  })
+
   let totalPortfolioValue = new BigNumber(0)
   const finalBalancesArray = full.map((x) => {
-    const computedBalance = new BigNumber(x.balance).dividedBy(new BigNumber(10).pow(new BigNumber(x.decimals))) || new BigNumber(0)
+    const rawBalance = new BigNumber(x.balance || '0')
+    const safeDecimals = x.decimals === undefined || x.decimals === null ? 18 : Number(x.decimals)
+    const computedRaw = rawBalance.dividedBy(new BigNumber(10).pow(new BigNumber(safeDecimals)))
+    const computedBalance = computedRaw.isFinite() ? computedRaw : new BigNumber(0)
     let tokenRateMultiplierNumber = 1
     if (x.tokenAddress !== '0x') tokenRateMultiplierNumber = tokenRates[x.tokenAddress.toLowerCase()] || 0
     const tokenRateMultiplier = new BigNumber(tokenRateMultiplierNumber)
     const currencyRate = currencyMultiplier(state).times(tokenRateMultiplier)
     const currencyBalance = computedBalance.times(currencyRate) || new BigNumber(0)
     totalPortfolioValue = totalPortfolioValue.plus(currencyBalance)
+    const uniqueId = x.tokenAddress === '0x' ? `${activeHost}:0x` : makeCustomTokenId(activeHost, x.tokenAddress)
     return {
       ...x,
-      id: x.symbol,
+      id: uniqueId,
       computedBalance,
       computedBalanceRounded: significantDigits(computedBalance, false, formatter + 1),
       formattedBalance: `${x.symbol} ${significantDigits(computedBalance, false, formatter + 1)}`,
