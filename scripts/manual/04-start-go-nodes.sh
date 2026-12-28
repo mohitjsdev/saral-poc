@@ -25,7 +25,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   read -r -a svc_names <<<"$(cluster_service_names "$cluster")"
   ALL_GO_SERVICES+=("${svc_names[@]}")
 done
-compose_cmd up -d --force-recreate "${ALL_GO_SERVICES[@]}"
+compose_cmd up -d --force-recreate -V "${ALL_GO_SERVICES[@]}"
 
 ready=false
 for attempt in $(seq 1 180); do
@@ -64,11 +64,11 @@ for attempt in $(seq 1 180); do
 done
 
 if [ "$ready" != true ]; then
-  echo "ERROR: 3-cluster Torus Go nodes did not become ready within 180s." >&2
+  echo "ERROR: 3-cluster Saral Go nodes did not become ready within 180s." >&2
   "$SCRIPT_DIR/../local-status.sh" || true
   exit 1
 fi
 
-echo "All 3 Torus clusters ready (15/15 Go nodes BFT + DKG active)."
+echo "All 3 Saral clusters ready (15/15 Go nodes BFT + DKG active)."
 echo "Step 4/7 complete! Next: ./scripts/manual/05-start-metadata.sh"
 

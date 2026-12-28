@@ -36,7 +36,7 @@ else
   all_ok=1
 fi
 
-# 2. 15 Torus Go Nodes (3 clusters x 5)
+# 2. 15 Saral Go Nodes (3 clusters x 5)
 for cluster in "${CLUSTER_NAMES[@]}"; do
   jbase="$(cluster_jrpc_base "$cluster")"
   tmbase="$(cluster_tm_base "$cluster")"

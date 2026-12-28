@@ -5,12 +5,13 @@
         <div class="text_1--text font-weight-bold page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletActivity.transactionActivities') }}
         </div>
+        <!-- prettier-ignore -->
         <div class="caption text_3--text mt-1">
-          On-chain transfers &amp; deposits for
-          <span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>
+          {{ subtitleParts[0] }}<span class="font-weight-semibold text_2--text">{{ networkType.networkName }}</span>{{ subtitleParts[1] }}
         </div>
       </div>
-      <div class="ml-md-auto d-flex align-center flex-nowrap flex-sm-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
+      <div class="ml-md-auto d-flex align-center flex-wrap mt-3 mt-md-0" style="gap: 6px; max-width: 100%">
+        <NetworkSwitcher class="flex-shrink-0" />
         <v-menu offset-y>
           <template #activator="{ on }">
             <div class="d-flex align-center filter-selector px-2 px-sm-3" v-on="on">
@@ -72,13 +73,13 @@
           :class="$vuetify.breakpoint.xsOnly ? 'flex-shrink-0' : 'px-3'"
           style="height: 36px; min-width: 36px"
           :loading="loadingTx"
-          aria-label="Refresh"
+          :aria-label="t('saral.common.refresh')"
           @click="fetchExplorerTx"
         >
           <v-icon :left="!$vuetify.breakpoint.xsOnly" :small="$vuetify.breakpoint.xsOnly" :x-small="!$vuetify.breakpoint.xsOnly">
             $vuetify.icons.refresh
           </v-icon>
-          <span v-if="!$vuetify.breakpoint.xsOnly">Refresh</span>
+          <span v-if="!$vuetify.breakpoint.xsOnly">{{ t('saral.common.refresh') }}</span>
         </v-btn>
       </div>
     </div>
@@ -86,14 +87,14 @@
     <v-alert v-if="explorerError" type="warning" dense text border="left" class="mb-4 body-2">
       <div class="d-flex align-center flex-wrap">
         <span>{{ explorerError }}</span>
-        <v-btn x-small text color="warning" class="font-weight-bold ml-auto" @click="fetchExplorerTx">Retry</v-btn>
+        <v-btn x-small text color="warning" class="font-weight-bold ml-auto" @click="fetchExplorerTx">{{ t('saral.common.retry') }}</v-btn>
       </div>
     </v-alert>
 
     <v-card class="saral-ledger-card">
       <div v-if="loadingTx && calculatedFinalTx.length === 0" class="py-12 text-center">
         <v-progress-circular indeterminate color="torusBrand1" size="28" width="2.5" class="mb-3" />
-        <div class="caption text_3--text">Loading transactions...</div>
+        <div class="caption text_3--text">{{ t('saral.history.loading') }}</div>
       </div>
       <TxHistoryTable v-else :selected-action="selectedAction" :selected-period="selectedPeriod" :transactions="paginatedTx" />
       <div
@@ -101,7 +102,7 @@
         class="d-flex flex-column flex-sm-row align-center justify-sm-space-between px-4 py-3"
         style="gap: 8px"
       >
-        <span class="caption text_3--text">Showing {{ paginationStart }}–{{ paginationEnd }} of {{ calculatedFinalTx.length }}</span>
+        <span class="caption text_3--text">{{ t('saral.history.showing', paginationStart, paginationEnd, calculatedFinalTx.length) }}</span>
         <v-pagination v-model="currentPage" :length="totalPages" :total-visible="5" color="torusBrand1" circle />
       </div>
     </v-card>
@@ -112,6 +113,7 @@
 import { mapState } from 'vuex'
 import { fromWei, toBN } from 'web3-utils'
 
+import NetworkSwitcher from '../../components/helpers/NetworkSwitcher'
 import TxHistoryTable from '../../components/WalletHistory/TxHistoryTable'
 import {
   ACTIVITY_ACTION_ALL,
@@ -138,7 +140,7 @@ import { formatDate, formatPastTx } from '../../utils/utils'
 
 export default {
   name: 'WalletHistory',
-  components: { TxHistoryTable },
+  components: { NetworkSwitcher, TxHistoryTable },
   data() {
     return {
       selectedAction: ACTIVITY_ACTION_ALL,
@@ -157,6 +159,9 @@ export default {
       networkType: 'networkType',
       selectedAddress: 'selectedAddress',
     }),
+    subtitleParts() {
+      return this.tParts('saral.history.subtitle')
+    },
     actionTypes() {
       return [
         { text: this.t(ACTIVITY_ACTION_ALL), value: ACTIVITY_ACTION_ALL },
@@ -175,15 +180,17 @@ export default {
     calculatedFinalTx() {
       const currentHost = this.networkType && this.networkType.host
       const scopedPastTx = (this.pastTx || []).filter((tx) => !tx.networkType || !currentHost || tx.networkType === currentHost)
-      let finalTx = [...scopedPastTx, ...this.etherscanTx, ...this.explorerTx]
+      let finalTx = [...this.explorerTx, ...this.etherscanTx, ...scopedPastTx]
       finalTx = finalTx.reduce((accumulator, x) => {
         x.actionIcon = this.getIcon(x)
         x.actionText = this.getActionText(x)
         x.statusText = this.getStatusText(x.status)
         x.dateFormatted = formatDate(x.date)
         x.timeFormatted = this.formatTime(x.date)
-        const dedupeKey = x.transaction_hash || x.etherscanLink
-        if (!dedupeKey || accumulator.findIndex((y) => (y.transaction_hash || y.etherscanLink) === dedupeKey) === -1) accumulator.push(x)
+        const dedupeKey = (x.transaction_hash || x.etherscanLink || '').toLowerCase()
+        if (!dedupeKey || accumulator.findIndex((y) => (y.transaction_hash || y.etherscanLink || '').toLowerCase() === dedupeKey) === -1) {
+          accumulator.push(x)
+        }
         return accumulator
       }, [])
       return finalTx.sort((a, b) => b.date - a.date) || []
@@ -238,12 +245,63 @@ export default {
       this.loadingTx = true
       this.explorerError = ''
       try {
-        const res = await fetch(`${explorer.apiUrl}?module=account&action=txlist&address=${encodeURIComponent(this.selectedAddress)}&sort=desc`)
-        if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
-        const json = await res.json()
-        const list = Array.isArray(json?.result) ? json.result : []
         const lowerAddr = this.selectedAddress.toLowerCase()
-        this.explorerTx = list.map((tx) =>
+        let rawList = []
+        if (explorer.provider === 'moralis') {
+          const url = `${explorer.apiUrl}/${encodeURIComponent(this.selectedAddress)}?chain=${encodeURIComponent(explorer.chain)}&order=DESC&limit=50`
+          const res = await fetch(url, {
+            headers: {
+              Accept: 'application/json',
+              'X-API-Key': explorer.apiKey,
+            },
+          })
+          if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
+          const json = await res.json()
+          rawList = (Array.isArray(json?.result) ? json.result : []).map((tx) => ({
+            value: tx.value || '0',
+            timeStampMs: tx.block_timestamp ? new Date(tx.block_timestamp).getTime() : 0,
+            from: tx.from_address || '',
+            to: tx.to_address || '',
+            hash: tx.hash || '',
+            status: String(tx.receipt_status) === '0' ? 'failed' : 'confirmed',
+            input: tx.input || '',
+            contractAddress: tx.receipt_contract_address || '',
+          }))
+        } else {
+          const params = new URLSearchParams({
+            module: 'account',
+            action: 'txlist',
+            address: this.selectedAddress,
+            sort: 'desc',
+          })
+          if (explorer.provider === 'etherscan_v2') {
+            params.set('chainid', String(explorer.chainId))
+            params.set('apikey', explorer.apiKey)
+          }
+          const res = await fetch(`${explorer.apiUrl}?${params.toString()}`)
+          if (!res.ok) throw new Error(`Explorer returned HTTP ${res.status}`)
+          const json = await res.json()
+          if (
+            explorer.provider === 'etherscan_v2' &&
+            json?.status === '0' &&
+            typeof json?.result === 'string' &&
+            !/no transactions/i.test(json.result)
+          ) {
+            throw new Error(json.result)
+          }
+          rawList = (Array.isArray(json?.result) ? json.result : []).map((tx) => ({
+            value: tx.value || '0',
+            timeStampMs: Number(tx.timeStamp || 0) * 1000,
+            from: tx.from || '',
+            to: tx.to || '',
+            hash: tx.hash || '',
+            status: tx.isError === '0' && tx.txreceipt_status !== '0' ? 'confirmed' : 'failed',
+            input: tx.input || '',
+            contractAddress: tx.contractAddress || '',
+          }))
+        }
+
+        this.explorerTx = rawList.map((tx) =>
           formatPastTx(
             {
               type: CONTRACT_TYPE_ETH,
@@ -251,22 +309,22 @@ export default {
               type_name: explorer.ticker,
               symbol: explorer.ticker,
               total_amount: tx.value ? fromWei(toBN(tx.value)) : '0',
-              created_at: Number(tx.timeStamp || 0) * 1000,
-              from: tx.from || '',
-              to: tx.to || '',
-              transaction_hash: tx.hash || '',
+              created_at: tx.timeStampMs || 0,
+              from: tx.from,
+              to: tx.to,
+              transaction_hash: tx.hash,
               network: explorer.network,
-              status: tx.isError === '0' ? 'confirmed' : 'failed',
+              status: tx.status,
               isEtherscan: true,
-              input: tx.input || '',
-              contract_address: tx.contractAddress || '',
+              input: tx.input,
+              contract_address: tx.contractAddress,
             },
             lowerAddr
           )
         )
       } catch {
         this.explorerTx = []
-        this.explorerError = `Unable to reach block explorer for ${this.networkType.networkName}. Showing locally recorded activity only.`
+        this.explorerError = this.t('saral.history.explorerError', this.networkType.networkName)
       } finally {
         this.loadingTx = false
       }

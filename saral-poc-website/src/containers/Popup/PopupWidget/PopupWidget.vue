@@ -145,7 +145,7 @@
     </v-btn>
     <v-btn v-else class="torus-widget__login-btn" color="primary" fab @click="login">
       <img class="torus-widget__login" src="../../../assets/images/login.png" alt="Login Icon" />
-      <span class="torus-widget__login-with">Login</span>
+      <span class="torus-widget__login-with">{{ t('saral.common.login') }}</span>
     </v-btn>
   </div>
 </template>
@@ -228,7 +228,7 @@ export default {
       }
     },
     userEmail() {
-      return 'TSS Threshold Wallet'
+      return 'Wallet'
     },
     userIcon() {
       return getUserIcon(this.accountType, this.userInfo.typeOfLogin)

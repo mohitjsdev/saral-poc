@@ -14,8 +14,8 @@
               @click="selectSpeed('average', averageGasPrice)"
             >
               <div class="d-flex align-center justify-space-between">
-                <span class="btn-speed__label">Standard</span>
-                <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }}m</span>
+                <span class="btn-speed__label">{{ t('saral.speed.standard') }}</span>
+                <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutesShort', averageGasPriceSpeed) }}</span>
               </div>
               <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
             </button>
@@ -28,8 +28,8 @@
               @click="selectSpeed('fastest', fastestGasPrice)"
             >
               <div class="d-flex align-center justify-space-between">
-                <span class="btn-speed__label">Fast</span>
-                <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }}m</span>
+                <span class="btn-speed__label">{{ t('saral.speed.fast') }}</span>
+                <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutesShort', fastestGasPriceSpeed) }}</span>
               </div>
               <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
             </button>
@@ -56,8 +56,8 @@
       <v-col cols="6">
         <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'average' }" @click="selectSpeed('average', averageGasPrice)">
           <div class="d-flex align-center justify-space-between">
-            <span class="btn-speed__label">Standard</span>
-            <span class="btn-speed__time tabular-nums">~{{ averageGasPriceSpeed }} min</span>
+            <span class="btn-speed__label">{{ t('saral.speed.standard') }}</span>
+            <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutes', averageGasPriceSpeed) }}</span>
           </div>
           <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(averageGasPrice) }}</div>
         </button>
@@ -65,8 +65,8 @@
       <v-col cols="6">
         <button type="button" class="btn-speed" :class="{ selected: speedSelected === 'fastest' }" @click="selectSpeed('fastest', fastestGasPrice)">
           <div class="d-flex align-center justify-space-between">
-            <span class="btn-speed__label">Fast</span>
-            <span class="btn-speed__time tabular-nums">~{{ fastestGasPriceSpeed }} min</span>
+            <span class="btn-speed__label">{{ t('saral.speed.fast') }}</span>
+            <span class="btn-speed__time tabular-nums">{{ t('saral.speed.minutes', fastestGasPriceSpeed) }}</span>
           </div>
           <div class="btn-speed__price tabular-nums mt-1">{{ getGasDisplayString(fastestGasPrice) }}</div>
         </button>
@@ -89,7 +89,6 @@
 import BigNumber from 'bignumber.js'
 import log from 'loglevel'
 
-import config from '../../../config'
 import torus from '../../../torus'
 import { CONTRACT_TYPE_ETH, MAINNET } from '../../../utils/enums'
 import { significantDigits } from '../../../utils/utils'
@@ -179,28 +178,9 @@ export default {
   methods: {
     async setGasPrices() {
       try {
-        log.info('setting gas prices for ', this.networkHost)
-        if (this.networkHost === MAINNET && !config.localCluster) {
-          const resp = await fetch('https://ethgasstation.info/json/ethgasAPI.json', {
-            headers: {},
-            referrer: 'http://ethgasstation.info/json/',
-            referrerPolicy: 'no-referrer-when-downgrade',
-            body: null,
-            method: 'GET',
-            mode: 'cors',
-          })
-          const { average: averageTimes10, avgWait, fastest: fastestTimes10, fastestWait } = await resp.json()
-
-          this.averageGasPrice = new BigNumber(averageTimes10).div(new BigNumber('10'))
-          this.fastestGasPrice = new BigNumber(fastestTimes10).div(new BigNumber('10'))
-          this.averageGasPriceSpeed = avgWait
-          this.fastestGasPriceSpeed = fastestWait
-        } else {
-          const gasPrice = await torus.web3.eth.getGasPrice()
-          log.info(gasPrice)
-          this.averageGasPrice = new BigNumber(gasPrice).div(new BigNumber(10).pow(new BigNumber(9)))
-          this.fastestGasPrice = this.averageGasPrice.plus(new BigNumber('5'))
-        }
+        const gasPrice = await torus.web3.eth.getGasPrice()
+        this.averageGasPrice = new BigNumber(gasPrice).div(new BigNumber(10).pow(new BigNumber(9)))
+        this.fastestGasPrice = this.averageGasPrice.plus(new BigNumber('5'))
 
         if (this.activeGasPriceConfirm) {
           this.setSelectedSpeed()

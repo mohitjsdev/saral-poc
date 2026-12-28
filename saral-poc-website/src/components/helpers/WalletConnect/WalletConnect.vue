@@ -3,13 +3,27 @@
     <v-dialog v-model="showQrScanner" :eager="true" :width="qrLoading ? 0 : 600" @click:outside="closeQRScanner">
       <div v-if="showQrScanner" class="qr-scan-container">
         <QrcodeStream :camera="camera" :style="camera === 'off' && { display: 'none' }" @decode="onDecodeQr" @init="onInit" />
-        <v-btn class="close-btn" icon aria-label="Close QR Scanner" title="Close QR Scanner" @click="closeQRScanner">
+        <v-btn
+          class="close-btn"
+          icon
+          :aria-label="t('saral.common.closeQrScanner')"
+          :title="t('saral.common.closeQrScanner')"
+          @click="closeQRScanner"
+        >
           <v-icon>$vuetify.icons.close</v-icon>
         </v-btn>
       </div>
     </v-dialog>
 
-    <v-btn v-if="hasStreamApiSupport" small class="wallet-connect-btn ml-2" icon title="Capture QR" aria-label="Capture QR" @click="toggleWC">
+    <v-btn
+      v-if="hasStreamApiSupport"
+      small
+      class="wallet-connect-btn ml-2"
+      icon
+      :title="t('saral.common.scanQr')"
+      :aria-label="t('saral.common.scanQr')"
+      @click="toggleWC"
+    >
       <v-icon v-if="(wcConnectorSession && wcConnectorSession.connected) || false" size="16">$vuetify.icons.disconnect</v-icon>
       <v-icon v-else size="16">$vuetify.icons.walletconnect</v-icon>
     </v-btn>

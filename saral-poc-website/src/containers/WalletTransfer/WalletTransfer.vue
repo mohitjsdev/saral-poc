@@ -5,18 +5,26 @@
         <div class="font-weight-bold text_1--text page-title" :class="$vuetify.breakpoint.width > 390 ? 'display-1' : 'headline'">
           {{ t('walletTransfer.transferDetails') }}
         </div>
-        <div class="caption text_3--text mt-1">Send native funds securely</div>
+        <div class="caption text_3--text mt-1">{{ t('saral.transfer.subtitle') }}</div>
       </div>
       <div v-if="tssState.initialized" class="ml-auto mt-2 mt-sm-0">
         <QuickAddress />
       </div>
     </div>
 
-    <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" class="pa-6 pa-sm-7" style="max-width: 560px">
-      <div class="headline font-weight-bold text_1--text mb-2">No TSS Wallet Found</div>
-      <p class="body-2 text_2--text mb-5">Create or recover your TSS wallet first to view account balances and send transfers.</p>
-      <v-btn id="transfer-go-home-btn" color="torusBrand1" class="white--text px-6" @click="$router.push({ name: 'walletHome' }).catch(() => {})">
-        Go to Home
+    <v-card v-if="!tssState.initialized" id="transfer-no-tss-card" flat class="saral-no-wallet-card pa-6 pa-sm-7">
+      <div class="title font-weight-bold text_1--text mb-2">{{ t('saral.transfer.noWalletTitle') }}</div>
+      <p class="body-2 text_2--text mb-6" style="line-height: 1.5">
+        {{ t('saral.transfer.noWalletDesc') }}
+      </p>
+      <v-btn
+        id="transfer-go-home-btn"
+        depressed
+        height="42"
+        class="saral-go-home-btn px-7"
+        @click="$router.push({ name: 'walletHome' }).catch(() => {})"
+      >
+        {{ t('saral.transfer.goHome') }}
       </v-btn>
     </v-card>
 
@@ -26,7 +34,7 @@
           <div class="d-flex align-center">
             <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
-              <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
+              <NetworkSwitcher />
             </div>
           </div>
           <div class="d-flex mt-3">
@@ -50,6 +58,16 @@
                   <v-menu transition="slide-y-transition" bottom>
                     <template #activator="{ on }">
                       <v-chip class="select-coin" label large :outlined="$vuetify.theme.dark" v-on="on">
+                        <img
+                          v-if="selectedItemDisplay.logo"
+                          :src="resolveAssetLogo(selectedItemDisplay.logo)"
+                          width="20"
+                          height="20"
+                          class="mr-2 flex-shrink-0"
+                          style="object-fit: contain; border-radius: 50%"
+                          onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
+                          :alt="selectedItemDisplay.name"
+                        />
                         <span class="select-coin-name">{{ selectedItemDisplay.name }}</span>
                         <div class="flex-grow-1 text-right pr-2">
                           <v-icon right>$vuetify.icons.select</v-icon>
@@ -57,40 +75,49 @@
                       </v-chip>
                     </template>
                     <v-list class="select-item-list">
-                      <v-list-item
-                        v-for="token in finalBalancesArrayEthOnly"
-                        :key="token.id"
-                        class="select-coin-eth"
-                        @click="selectedItemChanged(token.tokenAddress)"
-                      >
-                        <v-list-item-icon class="mr-1">
+                      <v-list-item v-for="token in allNetworkNativeItems" :key="token.id" class="select-coin-eth" @click="selectNetworkAsset(token)">
+                        <v-list-item-icon class="mr-2">
                           <img
-                            :src="`${logosUrl}/${token.logo}`"
-                            height="20px"
-                            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
+                            :src="resolveAssetLogo(token.logo)"
+                            width="22"
+                            height="22"
+                            style="object-fit: contain; border-radius: 50%"
+                            onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
                             :alt="token.name"
                           />
                         </v-list-item-icon>
                         <v-list-item-content>
-                          <v-list-item-title class="body-2">{{ token.name }} ({{ token.symbol }})</v-list-item-title>
+                          <v-list-item-title class="body-2 d-flex align-center justify-space-between">
+                            <span>{{ token.name }} ({{ token.symbol }})</span>
+                            <span class="caption text_3--text ml-3 tabular-nums">
+                              {{ token.computedBalanceRounded }} {{ token.symbol }} · {{ token.networkName }}
+                            </span>
+                          </v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
-                      <v-divider class="mx-3"></v-divider>
-                      <v-subheader v-if="finalBalancesArrayTokens.length > 0" class="body-2">
+                      <v-divider v-if="allNetworkTokenItems.length > 0" class="mx-3"></v-divider>
+                      <v-subheader v-if="allNetworkTokenItems.length > 0" class="body-2">
                         <v-icon small left class="mr-2">$vuetify.icons.token</v-icon>
                         {{ t('walletTransfer.tokens') }}
                       </v-subheader>
-                      <v-list-item v-for="token in finalBalancesArrayTokens" :key="token.id" @click="selectedItemChanged(token.tokenAddress)">
+                      <v-list-item v-for="token in allNetworkTokenItems" :key="token.id" @click="selectNetworkAsset(token)">
                         <v-list-item-icon class="ml-8 mr-1">
                           <img
-                            :src="`${logosUrl}/${token.logo}`"
-                            height="20px"
-                            onerror="if (!this.src.includes('images/logos/eth.svg')) this.src = '/images/logos/eth.svg';"
+                            :src="resolveAssetLogo(token.logo)"
+                            width="22"
+                            height="22"
+                            style="object-fit: contain; border-radius: 50%"
+                            onerror="if (!this.src.includes('images/logos/eth-badge.svg')) this.src = '/images/logos/eth-badge.svg';"
                             :alt="token.name"
                           />
                         </v-list-item-icon>
                         <v-list-item-content>
-                          <v-list-item-title class="body-2">{{ token.name }} ({{ token.symbol }})</v-list-item-title>
+                          <v-list-item-title class="body-2 d-flex align-center justify-space-between">
+                            <span>{{ token.name }} ({{ token.symbol }})</span>
+                            <span class="caption text_3--text ml-3 tabular-nums">
+                              {{ token.computedBalanceRounded }} {{ token.symbol }} · {{ token.networkName }}
+                            </span>
+                          </v-list-item-title>
                         </v-list-item-content>
                       </v-list-item>
                       <v-divider class="mx-3"></v-divider>
@@ -128,12 +155,20 @@
                       outlined
                       item-text="name"
                       item-value="value"
-                      aria-label="Recipient Address"
+                      :aria-label="t('saral.transfer.recipientAddress')"
                       :return-object="false"
                       @input="contactChanged"
                     >
                       <template v-if="apiStreamSupported" #append>
-                        <v-btn icon small color="torusBrand1" title="Capture QR" tabindex="-1" aria-label="Capture QR" @click="startQrScanning">
+                        <v-btn
+                          icon
+                          small
+                          color="torusBrand1"
+                          :title="t('saral.common.scanQr')"
+                          tabindex="-1"
+                          :aria-label="t('saral.common.scanQr')"
+                          @click="startQrScanning"
+                        >
                           <v-icon small>$vuetify.icons.scan</v-icon>
                         </v-btn>
                       </template>
@@ -144,7 +179,13 @@
                     <v-dialog v-model="showQrScanner" width="600" @click:outside="closeQRScanner">
                       <div v-if="showQrScanner" class="qr-scan-container">
                         <QrcodeStream :camera="camera" :style="camera === 'off' && { display: 'none' }" @decode="onDecodeQr" @init="onInit" />
-                        <v-btn class="close-btn" icon aria-label="Close QR Scanner" title="Close QR Scanner" @click="closeQRScanner">
+                        <v-btn
+                          class="close-btn"
+                          icon
+                          :aria-label="t('saral.common.closeQrScanner')"
+                          :title="t('saral.common.closeQrScanner')"
+                          @click="closeQRScanner"
+                        >
                           <v-icon>$vuetify.icons.close</v-icon>
                         </v-btn>
                       </div>
@@ -167,7 +208,7 @@
                       item-text="name"
                       item-value="value"
                       :rules="[rules.contactRequired]"
-                      aria-label="Recipient Selector"
+                      :aria-label="t('saral.transfer.recipientType')"
                       @blur="verifierChangedManual"
                     >
                       <template #selection="{ item }">
@@ -206,7 +247,7 @@
                   item-text="name"
                   append-icon="$vuetify.icons.select"
                   return-object
-                  aria-label="Asset selector"
+                  :aria-label="t('saral.transfer.assetSelector')"
                 >
                   <template #prepend-inner>
                     <img :src="assetSelected.image" height="24px" :alt="assetSelected.name" />
@@ -226,7 +267,7 @@
                   :value="displayAmount"
                   :readonly="isSendAll"
                   :rules="[rules.required, lesserThan, moreThanZero]"
-                  aria-label="Amount you send"
+                  :aria-label="t('saral.transfer.amountYouSend')"
                   :error-messages="sendAmountError"
                   class="tabular-nums"
                   @change="onChangeDisplayAmount"
@@ -273,11 +314,12 @@
                   block
                   depressed
                   color="torusBrand1"
-                  :disabled="!formValid || speedSelected === '' || selectedVerifier === ''"
+                  :loading="isPreparingTransfer || isSendingTransfer"
+                  :disabled="!formValid || speedSelected === '' || selectedVerifier === '' || isPreparingTransfer || isSendingTransfer"
                   class="white--text gmt-wallet-transfer"
                   @click="onTransferClick"
                 >
-                  {{ t('walletTransfer.transfer') }}
+                  {{ isSendingTransfer ? 'Sending...' : t('walletTransfer.transfer') }}
                 </v-btn>
                 <v-dialog v-model="confirmDialog" max-width="375" persistent>
                   <TransferConfirm
@@ -326,7 +368,7 @@
           <div class="d-flex align-center">
             <span class="saral-section-label">{{ t('walletTransfer.accountBalance') }}</span>
             <div class="ml-auto">
-              <NetworkDisplay :store-network-type="networkType"></NetworkDisplay>
+              <NetworkSwitcher />
             </div>
           </div>
           <div class="d-flex mt-4 mb-5">
@@ -340,22 +382,29 @@
           </div>
           <v-divider class="mb-4" />
           <div class="d-flex align-center justify-space-between caption mb-2">
-            <span class="text_3--text">Network</span>
+            <span class="text_3--text">{{ t('saral.transfer.network') }}</span>
             <span class="font-weight-medium text_1--text">{{ networkType.networkName }}</span>
           </div>
           <div class="d-flex align-center justify-space-between caption mb-2">
-            <span class="text_3--text">Estimated Fee</span>
+            <span class="text_3--text">{{ t('saral.transfer.estimatedFee') }}</span>
             <span class="font-weight-medium text_1--text tabular-nums">
               {{ getEthAmount(gas, activeGasPrice).toString() }} {{ networkType.ticker }}
             </span>
           </div>
           <div class="d-flex align-center justify-space-between caption">
-            <span class="text_3--text">Signing Mode</span>
-            <span class="font-weight-medium text_1--text">Threshold (TSS)</span>
+            <span class="text_3--text">{{ t('saral.transfer.signingMode') }}</span>
+            <span class="font-weight-medium text_1--text">{{ t('saral.common.wallet') }}</span>
           </div>
         </v-card>
       </v-col>
     </v-row>
+    <v-dialog v-model="isSendingTransfer" max-width="375" persistent>
+      <v-card id="transfer-sending-modal" class="pa-8 text-center">
+        <v-progress-circular indeterminate color="torusBrand1" size="52" width="4" class="mb-5" />
+        <div class="headline font-weight-bold text_1--text mb-2">{{ t('saral.transfer.sendingTitle') }}</div>
+        <p class="body-2 text_2--text mb-0">{{ t('saral.transfer.sendingDesc', networkType.networkName || t('saral.transfer.theNetwork')) }}</p>
+      </v-card>
+    </v-dialog>
     <v-dialog v-model="messageModalShow" max-width="375" persistent>
       <MessageModal
         :detail-text="messageModalDetails.replace(/\{time\}/gi, timeTaken)"
@@ -369,7 +418,7 @@
             <div class="mb-4 text_2--text body-2">{{ t('walletTransfer.transferShare') }}</div>
             <v-btn text class="share-btn" :href="tweetData" target="_blank">
               <v-icon size="20" class="mr-1">$vuetify.icons.twitter</v-icon>
-              <span class="body-2 font-weight-bold">Tweet</span>
+              <span class="body-2 font-weight-bold">{{ t('saral.transfer.tweet') }}</span>
             </v-btn>
           </div>
         </template>
@@ -390,7 +439,7 @@ import { isAddress, toChecksumAddress } from 'web3-utils'
 
 import TransferConfirm from '../../components/Confirm/TransferConfirm'
 import ComponentLoader from '../../components/helpers/ComponentLoader'
-import NetworkDisplay from '../../components/helpers/NetworkDisplay'
+import NetworkSwitcher from '../../components/helpers/NetworkSwitcher'
 import QuickAddress from '../../components/helpers/QuickAddress'
 import TransactionSpeedSelect from '../../components/helpers/TransactionSpeedSelect'
 import MessageModal from '../../components/WalletTransfer/MessageModal'
@@ -407,10 +456,12 @@ import {
   MESSAGE_MODAL_TYPE_FAIL,
   MESSAGE_MODAL_TYPE_SUCCESS,
   OLD_ERC721_LIST,
+  RPC,
   TWITTER,
   UNSTOPPABLE_DOMAINS,
 } from '../../utils/enums'
 import { get } from '../../utils/httpHelpers'
+import { fetchAllNetworkAssets } from '../../utils/multiNetworkAssets'
 import { apiStreamSupported, getEtherScanHashLink, getUserIcon, getVerifierOptions, significantDigits, validateVerifierId } from '../../utils/utils'
 
 export default {
@@ -422,7 +473,7 @@ export default {
     ComponentLoader,
     TransferConfirm,
     QuickAddress,
-    NetworkDisplay,
+    NetworkSwitcher,
   },
   data() {
     return {
@@ -480,6 +531,10 @@ export default {
       nonce: -1,
       camera: 'off',
       showQrScanner: false,
+      isPreparingTransfer: false,
+      isSendingTransfer: false,
+      allNetworkAssets: { nativeItems: [], tokenItems: [] },
+      selectedExternalAsset: null,
     }
   },
   computed: {
@@ -498,6 +553,8 @@ export default {
       'selectedAddress',
       'userInfo',
       'networkType',
+      'supportedNetworks',
+      'tokenData',
       'wallet',
       'tssState',
     ]),
@@ -516,8 +573,21 @@ export default {
     finalBalancesArrayEthOnly() {
       return this.tokenBalances.finalBalancesArray.filter((token) => token.tokenAddress === '0x') || []
     },
+    allNetworkNativeItems() {
+      return this.allNetworkAssets.nativeItems.length > 0 ? this.allNetworkAssets.nativeItems : this.finalBalancesArrayEthOnly
+    },
+    allNetworkTokenItems() {
+      return this.allNetworkAssets.tokenItems.length > 0 ? this.allNetworkAssets.tokenItems : this.finalBalancesArrayTokens
+    },
     selectedItem() {
-      return this.finalBalancesArray.find((x) => x.tokenAddress === this.selectedTokenAddress)
+      return (
+        this.finalBalancesArray.find((x) => x.tokenAddress === this.selectedTokenAddress) ||
+        (this.selectedExternalAsset &&
+        this.selectedExternalAsset.networkHost === this.networkType.host &&
+        this.selectedExternalAsset.tokenAddress.toLowerCase() === this.selectedTokenAddress.toLowerCase()
+          ? this.selectedExternalAsset
+          : undefined)
+      )
     },
     selectedItemDisplay() {
       if (this.contractType !== CONTRACT_TYPE_ERC721) return this.selectedItem
@@ -617,17 +687,20 @@ export default {
     this.$watch('collectibles', (newValue, oldValue) => {
       if (newValue !== oldValue && newValue?.length > 0) {
         this.updateFieldsBasedOnRoute()
+        this.loadAllNetworkAssets()
       }
     })
 
     const tokensUnwatch = this.$watch('finalBalancesArray', (newValue, oldValue) => {
       if (newValue !== oldValue && newValue?.length > 0) {
         this.updateFieldsBasedOnRoute()
+        this.loadAllNetworkAssets()
         tokensUnwatch()
       }
     })
 
     this.updateFieldsBasedOnRoute()
+    this.loadAllNetworkAssets()
 
     torus.nodeDetailManager
       .getNodeDetails()
@@ -842,12 +915,35 @@ export default {
       }
       throw new Error('Invalid Contract Type')
     },
+    async loadAllNetworkAssets() {
+      if (!this.selectedAddress) return
+      try {
+        this.allNetworkAssets = await fetchAllNetworkAssets(this.selectedAddress, this.supportedNetworks, this.tokenData)
+      } catch (error) {
+        log.warn('Failed to load multi-network assets:', error)
+      }
+    },
+    async selectNetworkAsset(asset) {
+      if (!asset) return
+      if (asset.networkHost && asset.networkHost !== this.networkType.host && asset.networkObj) {
+        const isBuiltIn = Boolean(asset.networkObj.host && !/^https?:\/\//i.test(asset.networkObj.host))
+        await this.$store.dispatch('setProviderType', isBuiltIn ? { network: asset.networkObj } : { network: asset.networkObj, type: RPC })
+      }
+      this.selectedExternalAsset = asset.erc20 ? asset : null
+      await this.selectedItemChanged(asset.tokenAddress)
+    },
     async selectedItemChanged(address, tokenId) {
       const foundInBalances = this.finalBalancesArray.find((token) => token.tokenAddress.toLowerCase() === address.toLowerCase())
       const foundInCollectibles = this.collectibles.find((token) => token.address.toLowerCase() === address.toLowerCase())
       if (foundInBalances) {
+        this.selectedExternalAsset = null
         this.tokenAddress = foundInBalances.tokenAddress
         this.contractType = foundInBalances.erc20 ? CONTRACT_TYPE_ERC20 : CONTRACT_TYPE_ETH
+        this.collectibleSelected = {}
+        this.assetSelected = {}
+      } else if (this.selectedExternalAsset && this.selectedExternalAsset.tokenAddress.toLowerCase() === address.toLowerCase()) {
+        this.tokenAddress = this.selectedExternalAsset.tokenAddress
+        this.contractType = CONTRACT_TYPE_ERC20
         this.collectibleSelected = {}
         this.assetSelected = {}
       } else if (foundInCollectibles) {
@@ -917,23 +1013,29 @@ export default {
       return toAddress
     },
     async onTransferClick() {
+      if (this.isPreparingTransfer || this.isSendingTransfer) return
       if (this.$refs.form.validate()) {
-        const toAddress = await this.calculateEthAddress()
-        if (!isAddress(toAddress)) {
-          // Show error body
-          this.messageModalShow = true
-          this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-          this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-          this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-          log.error('Invalid to Address')
-          return
+        this.isPreparingTransfer = true
+        try {
+          const toAddress = await this.calculateEthAddress()
+          if (!isAddress(toAddress)) {
+            // Show error body
+            this.messageModalShow = true
+            this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
+            this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
+            this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
+            log.error('Invalid to Address')
+            return
+          }
+          this.toEthAddress = toAddress
+          if (!this.hasCustomGasLimit) {
+            this.gas = await this.calculateGas(toAddress)
+          }
+          this.updateTotalCost()
+          this.confirmDialog = true
+        } finally {
+          this.isPreparingTransfer = false
         }
-        this.toEthAddress = toAddress
-        if (!this.hasCustomGasLimit) {
-          this.gas = await this.calculateGas(toAddress)
-        }
-        this.updateTotalCost()
-        this.confirmDialog = true
       }
     },
     changeSelectedToCurrency(value) {
@@ -971,110 +1073,93 @@ export default {
       this.isSendAll = false
       this.changeSelectedToCurrency(0)
     },
+    handleTransferCallback(error, transactionHash, emailSymbol) {
+      this.isSendingTransfer = false
+      if (error) {
+        const regEx = /user denied transaction signature/i
+        const errorMessage = (error && error.message) || ''
+        if (!errorMessage.match(regEx)) {
+          this.messageModalShow = true
+          this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
+          if (/oauth session/i.test(errorMessage)) {
+            this.messageModalTitle = this.t('saral.transfer.sessionExpiredTitle')
+            this.messageModalDetails = this.t('saral.transfer.sessionExpiredDesc')
+          } else {
+            this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
+            this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
+          }
+        }
+        log.error(error)
+      } else {
+        // Send email to the user
+        this.sendEmail(emailSymbol, transactionHash)
+        this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
+
+        this.messageModalShow = true
+        this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
+        this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
+        this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
+      }
+    },
     async sendCoin() {
+      if (this.isSendingTransfer) return
       const toAddress = this.toEthAddress
       const fastGasPrice = `0x${this.activeGasPrice.times(new BigNumber(10).pow(new BigNumber(9))).toString(16)}`
       const customNonceValue = this.nonce >= 0 ? `0x${this.nonce.toString(16)}` : undefined
-      if (this.contractType === CONTRACT_TYPE_ETH) {
-        const value = `0x${this.amount
-          .times(new BigNumber(10).pow(new BigNumber(18)))
-          .dp(0, BigNumber.ROUND_DOWN)
-          .toString(16)}`
-        log.info(this.gas.toString())
-        torus.web3.eth.sendTransaction(
-          {
-            from: this.selectedAddress,
-            to: toAddress,
-            value,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.selectedItem.symbol, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
-      } else if (this.contractType === CONTRACT_TYPE_ERC20) {
-        const value = `0x${this.amount
-          .times(new BigNumber(10).pow(new BigNumber(this.selectedItem.decimals)))
-          .dp(0, BigNumber.ROUND_DOWN)
-          .toString(16)}`
-        this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, value).send(
-          {
-            from: this.selectedAddress,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.selectedItem.symbol, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
-      } else if (this.contractType === CONTRACT_TYPE_ERC721) {
-        this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, this.assetSelected.tokenId).send(
-          {
-            from: this.selectedAddress,
-            gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
-            gasPrice: fastGasPrice,
-            customNonceValue,
-          },
-          (error, transactionHash) => {
-            if (error) {
-              const regEx = /user denied transaction signature/i
-              if (!error.message.match(regEx)) {
-                this.messageModalShow = true
-                this.messageModalType = MESSAGE_MODAL_TYPE_FAIL
-                this.messageModalTitle = this.t('walletTransfer.transferFailTitle')
-                this.messageModalDetails = this.t('walletTransfer.transferFailMessage')
-              }
-              log.error(error)
-            } else {
-              // Send email to the user
-              this.sendEmail(this.assetSelected.name, transactionHash)
-              this.etherscanLink = getEtherScanHashLink(transactionHash, this.networkType.host)
-              this.messageModalShow = true
-              this.messageModalType = MESSAGE_MODAL_TYPE_SUCCESS
-              this.messageModalTitle = this.t('walletTransfer.transferSuccessTitle')
-              this.messageModalDetails = this.t('walletTransfer.transferSuccessMessage')
-            }
-          }
-        )
+      this.isSendingTransfer = true
+      try {
+        let txPromiEvent = null
+        if (this.contractType === CONTRACT_TYPE_ETH) {
+          const value = `0x${this.amount
+            .times(new BigNumber(10).pow(new BigNumber(18)))
+            .dp(0, BigNumber.ROUND_DOWN)
+            .toString(16)}`
+          log.info(this.gas.toString())
+          txPromiEvent = torus.web3.eth.sendTransaction(
+            {
+              from: this.selectedAddress,
+              to: toAddress,
+              value,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.selectedItem.symbol)
+          )
+        } else if (this.contractType === CONTRACT_TYPE_ERC20) {
+          const value = `0x${this.amount
+            .times(new BigNumber(10).pow(new BigNumber(this.selectedItem.decimals)))
+            .dp(0, BigNumber.ROUND_DOWN)
+            .toString(16)}`
+          txPromiEvent = this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, value).send(
+            {
+              from: this.selectedAddress,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.selectedItem.symbol)
+          )
+        } else if (this.contractType === CONTRACT_TYPE_ERC721) {
+          txPromiEvent = this.getTransferMethod(this.contractType, this.selectedAddress, toAddress, this.assetSelected.tokenId).send(
+            {
+              from: this.selectedAddress,
+              gas: this.gas.eq(new BigNumber('0')) ? undefined : `0x${this.gas.toString(16)}`,
+              gasPrice: fastGasPrice,
+              customNonceValue,
+            },
+            (error, transactionHash) => this.handleTransferCallback(error, transactionHash, this.assetSelected.name)
+          )
+        } else {
+          this.isSendingTransfer = false
+        }
+        // Prevent web3 PromiEvent rejections from triggering unhandled runtime overlays
+        // (errors are already handled by handleTransferCallback).
+        if (txPromiEvent && typeof txPromiEvent.catch === 'function') {
+          txPromiEvent.catch(() => {})
+        }
+      } catch (error) {
+        this.handleTransferCallback(error, null, '')
       }
     },
     getEthAmount(gas, gasPrice) {
@@ -1182,22 +1267,22 @@ export default {
       } catch (error) {
         log.error(error)
         if (error.name === 'NotAllowedError') {
-          this.qrErrorMsg = 'ERROR: you need to grant camera access permisson'
+          this.qrErrorMsg = this.t('saral.transfer.cameraPermission')
           log.error('ERROR: you need to grant camera access permisson')
         } else if (error.name === 'NotFoundError') {
-          this.qrErrorMsg = 'ERROR: no camera on this device'
+          this.qrErrorMsg = this.t('saral.transfer.cameraNotFound')
           log.error('ERROR: no camera on this device')
         } else if (error.name === 'NotSupportedError') {
-          this.qrErrorMsg = 'ERROR: secure context required (HTTPS, localhost)'
+          this.qrErrorMsg = this.t('saral.transfer.cameraSecureContext')
           log.error('ERROR: secure context required (HTTPS, localhost)')
         } else if (error.name === 'NotReadableError') {
-          this.qrErrorMsg = 'ERROR: is the camera already in use?'
+          this.qrErrorMsg = this.t('saral.transfer.cameraInUse')
           log.error('ERROR: is the camera already in use?')
         } else if (error.name === 'OverconstrainedError') {
-          this.qrErrorMsg = 'ERROR: installed cameras are not suitable'
+          this.qrErrorMsg = this.t('saral.transfer.cameraNotSuitable')
           log.error('ERROR: installed cameras are not suitable')
         } else if (error.name === 'StreamApiNotSupportedError') {
-          this.qrErrorMsg = 'ERROR: Stream Api Not Supported'
+          this.qrErrorMsg = this.t('saral.transfer.cameraUnsupported')
           log.error('ERROR: Stream Api Not Supported')
         }
       }
@@ -1212,10 +1297,50 @@ export default {
         this.$refs.contactSelected.$refs.input.name = randomId()
       }
     },
+    resolveAssetLogo(logo) {
+      if (!logo) return `${this.logosUrl}/eth-badge.svg`
+      if (/^https?:\/\//i.test(logo) || logo.startsWith('data:')) return logo
+      return `${this.logosUrl}/${logo}`
+    },
   },
 }
 </script>
 
 <style lang="scss" scoped>
 @import 'WalletTransfer.scss';
+
+.saral-no-wallet-card {
+  max-width: 560px;
+  border-radius: 18px !important;
+  border: 1px solid #d7e0d9 !important;
+  background: #ffffff !important;
+}
+
+.saral-go-home-btn {
+  border-radius: 12px !important;
+  background: #046c32 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+
+  &:hover {
+    background: #065f46 !important;
+  }
+}
+
+.theme--dark .saral-no-wallet-card {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: #181b1a !important;
+}
+
+.theme--dark .saral-go-home-btn {
+  background: #6ee787 !important;
+  color: #0b1f13 !important;
+
+  &:hover {
+    background: #86ef9b !important;
+  }
+}
 </style>

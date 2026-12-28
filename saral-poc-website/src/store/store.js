@@ -9,6 +9,7 @@ import config from '../config'
 import PopupWithBcHandler from '../handlers/Popup/PopupWithBcHandler'
 import torus from '../torus'
 import {
+  DEFAULT_NETWORK_VERSION,
   FEATURES_CONFIRM_WINDOW,
   TX_ETH_DECRYPT,
   TX_GET_ENCRYPTION_KEY,
@@ -33,9 +34,21 @@ Vue.use(Vuex)
 let vuexPersist
 
 if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
+  const storage = isPwa ? window.localStorage : window.sessionStorage
+  try {
+    const saved = JSON.parse(storage.getItem('saral-poc-app') || 'null')
+    if (saved && saved.defaultNetworkVersion !== DEFAULT_NETWORK_VERSION) {
+      saved.networkType = defaultState.networkType
+      saved.selectedCurrency = defaultState.selectedCurrency
+      saved.defaultNetworkVersion = DEFAULT_NETWORK_VERSION
+      storage.setItem('saral-poc-app', JSON.stringify(saved))
+    }
+  } catch {
+    // ignore invalid persisted state
+  }
   vuexPersist = new VuexPersistence({
     key: 'saral-poc-app',
-    storage: isPwa ? window.localStorage : window.sessionStorage,
+    storage,
     reducer: (state) => ({
       userInfo: state.userInfo,
       userInfoAccess: state.userInfoAccess,
@@ -43,6 +56,7 @@ if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
       // weiBalance: state.weiBalance,
       selectedAddress: state.selectedAddress,
       networkType: state.networkType,
+      defaultNetworkVersion: state.defaultNetworkVersion,
       networkId: state.networkId,
       currencyData: state.currencyData,
       // tokenData: state.tokenData,
@@ -62,6 +76,8 @@ if (storageAvailable(isPwa ? 'localStorage' : 'sessionStorage')) {
       defaultPublicAddress: state.defaultPublicAddress,
       wcConnectorSession: state.wcConnectorSession,
       postboxKey: state.postboxKey,
+      sessionExpiresAt: state.sessionExpiresAt,
+      lastActivityAt: state.lastActivityAt,
     }),
   })
 }
@@ -200,51 +216,41 @@ function handleConfirm(ev) {
   const { state } = VuexStore
   if (ev.data.txType === TX_PERSONAL_MESSAGE) {
     const { msgParams } = state.unapprovedPersonalMsgs[ev.data.id]
-    log.info('PERSONAL MSG PARAMS:', msgParams)
     msgParams.metamaskId = Number.parseInt(ev.data.id, 10)
     torusController.signPersonalMessage(msgParams)
   } else if (ev.data.txType === TX_MESSAGE) {
     const { msgParams } = state.unapprovedMsgs[ev.data.id]
-    log.info(' MSG PARAMS:', msgParams)
     msgParams.metamaskId = Number.parseInt(ev.data.id, 10)
     torusController.signMessage(msgParams)
   } else if (ev.data.txType === TX_TYPED_MESSAGE) {
     const { msgParams } = state.unapprovedTypedMessages[ev.data.id]
-    log.info('TYPED MSG PARAMS:', msgParams)
     msgParams.metamaskId = Number.parseInt(ev.data.id, 10)
     torusController.signTypedMessage(msgParams)
   } else if (ev.data.txType === TX_GET_ENCRYPTION_KEY) {
     const msgParams = state.unapprovedEncryptionPublicKeyMsgs[ev.data.id]
-    log.info('TYPED MSG PARAMS:', msgParams)
     msgParams.metamaskId = Number.parseInt(ev.data.id, 10)
     torusController.signEncryptionPublicKey(msgParams)
   } else if (ev.data.txType === TX_ETH_DECRYPT) {
     const { msgParams } = state.unapprovedDecryptMsgs[ev.data.id]
-    log.info('TYPED MSG PARAMS:', msgParams)
     msgParams.metamaskId = Number.parseInt(ev.data.id, 10)
     torusController.signEthDecrypt(msgParams)
   } else if (ev.data.txType === TX_TRANSACTION) {
     const { unApprovedTransactions } = VuexStore.getters
     let txMeta = unApprovedTransactions.find((x) => x.id === ev.data.id)
-    log.info('STANDARD TX PARAMS:', txMeta)
 
     if (ev.data.gasPrice || ev.data.gas || ev.data.customNonceValue) {
       const newTxMeta = JSON.parse(JSON.stringify(txMeta))
       if (ev.data.gasPrice) {
-        log.info('Changed gas price to:', ev.data.gasPrice)
         newTxMeta.txParams.gasPrice = ev.data.gasPrice
       }
       if (ev.data.gas) {
-        log.info('Changed gas limit to:', ev.data.gas)
         newTxMeta.txParams.gas = ev.data.gas
       }
       if (ev.data.customNonceValue) {
-        log.info('Changed nonce to:', ev.data.customNonceValue)
         newTxMeta.txParams.customNonceValue = ev.data.customNonceValue
       }
       torusController.txController.updateTransaction(newTxMeta)
       txMeta = newTxMeta
-      log.info('New txMeta: ', txMeta)
     }
     torusController.updateAndApproveTransaction(txMeta)
   } else {

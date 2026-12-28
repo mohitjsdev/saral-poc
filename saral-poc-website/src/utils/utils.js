@@ -13,6 +13,10 @@ import {
   ACTIVITY_ACTION_SEND,
   ALLOWED_VERIFIERS,
   APPLE,
+  BSC_MAINNET_CHAIN_ID,
+  BSC_MAINNET_CODE,
+  BSC_TESTNET_CHAIN_ID,
+  BSC_TESTNET_CODE,
   CONTRACT_TYPE_ERC20,
   CONTRACT_TYPE_ERC721,
   DISCORD,
@@ -41,8 +45,9 @@ import {
   MOONPAY,
   MST_CORAL_TESTNET_CHAIN_ID,
   MST_CORAL_TESTNET_CODE,
-  MST_TESTNET_CHAIN_ID,
-  MST_TESTNET_CODE,
+  MST_MAINNET,
+  MST_MAINNET_CHAIN_ID,
+  MST_MAINNET_CODE,
   PASSWORDLESS,
   PLATFORM_BRAVE,
   PLATFORM_CHROME,
@@ -503,8 +508,10 @@ export function capitalizeFirstLetter(string) {
 export const standardNetworkId = {
   [MAINNET_CODE.toString()]: MAINNET_CHAIN_ID,
   [GOERLI_CODE.toString()]: GOERLI_CHAIN_ID,
-  [MST_TESTNET_CODE.toString()]: MST_TESTNET_CHAIN_ID,
+  [MST_MAINNET_CODE.toString()]: MST_MAINNET_CHAIN_ID,
   [MST_CORAL_TESTNET_CODE.toString()]: MST_CORAL_TESTNET_CHAIN_ID,
+  [BSC_MAINNET_CODE.toString()]: BSC_MAINNET_CHAIN_ID,
+  [BSC_TESTNET_CODE.toString()]: BSC_TESTNET_CHAIN_ID,
 }
 
 export function selectChainId(network, store) {
@@ -541,7 +548,14 @@ export function formatSmallNumbers(number, currency = 'usd', noTilde = false) {
   return `${currency.toLowerCase() === 'usd' || noTilde ? '' : tilde}${Number(value)} ${currency.toUpperCase()}`
 }
 
+export const USER_LOCALE_STORAGE_KEY = 'saral-locale'
+
 export const getUserLanguage = () => {
+  // A language the user picked in the selector wins over the browser language
+  if (storageAvailable('localStorage')) {
+    const savedLanguage = localStorage.getItem(USER_LOCALE_STORAGE_KEY)
+    if (savedLanguage && Object.prototype.hasOwnProperty.call(languages, savedLanguage)) return savedLanguage
+  }
   let userLanguage = window.navigator.userLanguage || window.navigator.language || 'en-US'
   userLanguage = userLanguage.split('-')
   userLanguage = Object.prototype.hasOwnProperty.call(languages, userLanguage[0]) ? userLanguage[0] : 'en'
@@ -623,7 +637,6 @@ export const handleRedirectParameters = (hash, queryParameters) => {
     result[part0] = part1
     return result
   }, {})
-  log.info(hashParameters, queryParameters)
   let instanceParameters = {}
   let error = ''
   if (!queryParameters.preopenInstanceId) {
@@ -760,9 +773,11 @@ export function isValidHttpUrl(value) {
 }
 
 export function sanitizeNetworkType(networkType) {
-  const defaultKey = process.env.VUE_APP_DEFAULT_NETWORK === LOCALHOST ? LOCALHOST : MAINNET
+  const envDefault = process.env.VUE_APP_DEFAULT_NETWORK
+  const defaultKey = envDefault && SUPPORTED_NETWORK_TYPES[envDefault] ? envDefault : MST_MAINNET
   const defaultNetwork = SUPPORTED_NETWORK_TYPES[defaultKey]
   if (!networkType || !networkType.host) return defaultNetwork
+  if (defaultKey === MST_MAINNET && (networkType.host === MAINNET || networkType.host === LOCALHOST)) return defaultNetwork
   if (SUPPORTED_NETWORK_TYPES[networkType.host]) return SUPPORTED_NETWORK_TYPES[networkType.host]
   if (isValidHttpUrl(networkType.host)) return { ...networkType, host: networkType.host.trim() }
   return defaultNetwork

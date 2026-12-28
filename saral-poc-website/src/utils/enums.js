@@ -17,34 +17,57 @@ export const MAINNET = 'mainnet'
 export const LOCALHOST = 'localhost'
 export const GOERLI = 'goerli'
 export const RPC = 'rpc'
-export const MST_TESTNET = 'mst_testnet'
+export const MST_MAINNET = 'mst_mainnet'
+export const DEFAULT_NETWORK_VERSION = 2
 export const MST_CORAL_TESTNET = 'mst_coral_testnet'
+export const ETH_MAINNET = 'eth_mainnet'
+export const BSC_MAINNET = 'bsc_mainnet'
+export const BSC_TESTNET = 'bsc_testnet'
 
 export const MAINNET_CODE = 1
 export const GOERLI_CODE = 5
 export const LOCALHOST_CODE = 5777
-export const MST_TESTNET_CODE = 91562037
+export const MST_MAINNET_CODE = 4646
 export const MST_CORAL_TESTNET_CODE = 54635
+export const BSC_MAINNET_CODE = 56
+export const BSC_TESTNET_CODE = 97
 
 export const MAINNET_CHAIN_ID = '0x1'
 export const GOERLI_CHAIN_ID = '0x5'
-export const MST_TESTNET_CHAIN_ID = '0x5752035'
+export const MST_MAINNET_CHAIN_ID = '0x1226'
 export const MST_CORAL_TESTNET_CHAIN_ID = '0xd56b'
+export const BSC_MAINNET_CHAIN_ID = '0x38'
+export const BSC_TESTNET_CHAIN_ID = '0x61'
 
 export const MAINNET_DISPLAY_NAME = 'Main Ethereum Network'
 export const GOERLI_DISPLAY_NAME = 'Goerli Test Network'
 export const RPC_DISPLAY_NAME = 'RPC'
 export const LOCALHOST_DISPLAY_NAME = resolveLocalOriginUrl('/local-rpc', process.env.VUE_APP_PROXY_NETWORK || 'https://localhost:8545')
-export const MST_TESTNET_DISPLAY_NAME = 'MST Testnet'
+export const MST_MAINNET_DISPLAY_NAME = 'MST Mainnet'
 export const MST_CORAL_TESTNET_DISPLAY_NAME = 'MST Coral Testnet'
+export const ETH_MAINNET_DISPLAY_NAME = 'Ethereum Mainnet'
+export const BSC_MAINNET_DISPLAY_NAME = 'BSC Mainnet'
+export const BSC_TESTNET_DISPLAY_NAME = 'BSC Testnet'
 
-export const MST_TESTNET_URL = 'https://testnetrpc.mstblockchain.com'
-export const MST_TESTNET_BLOCK_EXPLORER = 'https://testnet.mstscan.com'
+export const MST_MAINNET_URL = 'https://mariorpc.mstblockchain.com'
+export const MST_MAINNET_BLOCK_EXPLORER = 'https://mstscan.com'
 
 export const MST_CORAL_TESTNET_URL = 'https://coralrpc.mstblockchain.com'
 export const MST_CORAL_TESTNET_BLOCK_EXPLORER = 'https://coral.mstscan.com'
 
+export const ETH_MAINNET_URL = 'https://ethereum-rpc.publicnode.com'
+export const ETH_MAINNET_BLOCK_EXPLORER = 'https://etherscan.io'
+
+export const BSC_MAINNET_URL = 'https://bsc-dataseed.bnbchain.org'
+export const BSC_MAINNET_BLOCK_EXPLORER = 'https://bscscan.com'
+
+export const BSC_TESTNET_URL = 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'
+export const BSC_TESTNET_BLOCK_EXPLORER = 'https://testnet.bscscan.com'
+
+export const MST_MAINNET_TICKER = 'MSTC'
 export const MST_TESTNET_TICKER = 'tMSTC'
+export const BSC_MAINNET_TICKER = 'BNB'
+export const BSC_TESTNET_TICKER = 'tBNB'
 
 export const TX_MESSAGE = 'message'
 export const TX_PERSONAL_MESSAGE = 'personal_message'
@@ -102,16 +125,16 @@ export const createNetwork = (host, networkName, chainId, blockExplorer, ticker,
 })
 
 export const SUPPORTED_NETWORK_TYPES = {
-  [MAINNET]: createNetwork(MAINNET, MAINNET_DISPLAY_NAME, MAINNET_CODE, getInfuraBlockExplorerUrl(MAINNET), 'ETH', 'Ethereum', 'eth.svg'),
-  [LOCALHOST]: createNetwork(LOCALHOST, LOCALHOST_DISPLAY_NAME, LOCALHOST_CODE, '', 'ETH', 'Ethereum', 'eth.svg'),
-  [MST_TESTNET]: createNetwork(
-    MST_TESTNET,
-    MST_TESTNET_DISPLAY_NAME,
-    MST_TESTNET_CODE,
-    MST_TESTNET_BLOCK_EXPLORER,
-    MST_TESTNET_TICKER,
-    'MST Testnet Coin',
-    'eth.svg'
+  [MAINNET]: createNetwork(MAINNET, MAINNET_DISPLAY_NAME, MAINNET_CODE, getInfuraBlockExplorerUrl(MAINNET), 'ETH', 'Ethereum', 'eth-badge.svg'),
+  [LOCALHOST]: createNetwork(LOCALHOST, LOCALHOST_DISPLAY_NAME, LOCALHOST_CODE, '', 'ETH', 'Ethereum', 'eth-badge.svg'),
+  [MST_MAINNET]: createNetwork(
+    MST_MAINNET,
+    MST_MAINNET_DISPLAY_NAME,
+    MST_MAINNET_CODE,
+    MST_MAINNET_BLOCK_EXPLORER,
+    MST_MAINNET_TICKER,
+    'MST Mainnet Coin',
+    'mstc.png'
   ),
   [MST_CORAL_TESTNET]: createNetwork(
     MST_CORAL_TESTNET,
@@ -120,8 +143,27 @@ export const SUPPORTED_NETWORK_TYPES = {
     MST_CORAL_TESTNET_BLOCK_EXPLORER,
     MST_TESTNET_TICKER,
     'MST Coral Testnet Coin',
-    'eth.svg'
+    'tmstc.svg'
   ),
+  [BSC_MAINNET]: createNetwork(
+    BSC_MAINNET,
+    BSC_MAINNET_DISPLAY_NAME,
+    BSC_MAINNET_CODE,
+    BSC_MAINNET_BLOCK_EXPLORER,
+    BSC_MAINNET_TICKER,
+    'BNB Smart Chain',
+    'bnb.svg'
+  ),
+  [BSC_TESTNET]: createNetwork(
+    BSC_TESTNET,
+    BSC_TESTNET_DISPLAY_NAME,
+    BSC_TESTNET_CODE,
+    BSC_TESTNET_BLOCK_EXPLORER,
+    BSC_TESTNET_TICKER,
+    'BNB Smart Chain Testnet',
+    'tbnb.svg'
+  ),
+  [ETH_MAINNET]: createNetwork(ETH_MAINNET, ETH_MAINNET_DISPLAY_NAME, MAINNET_CODE, ETH_MAINNET_BLOCK_EXPLORER, 'ETH', 'Ethereum', 'eth-badge.svg'),
 }
 
 export const WALLET_HEADERS_HOME = 'My Wallet'
@@ -177,23 +219,6 @@ export const WECHAT_VERIFIER = process.env.VUE_APP_WECHAT_VERIFIER
 export const LINE_VERIFIER = process.env.VUE_APP_LINE_VERIFIER
 export const APPLE_VERIFIER = process.env.VUE_APP_APPLE_VERIFIER
 export const HOSTED_EMAIL_PASSWORDLESS_VERIFIER = process.env.VUE_APP_HOSTED_EMAIL_PASSWORDLESS_VERIFIER
-
-export const GOOGLE_LINKED_VERIFIER = process.env.VUE_APP_GOOGLE_LINKED_VERIFIER
-export const FACEBOOK_LINKED_VERIFIER = process.env.VUE_APP_FACEBOOK_LINKED_VERIFIER
-export const REDDIT_LINKED_VERIFIER = process.env.VUE_APP_REDDIT_LINKED_VERIFIER
-export const DISCORD_LINKED_VERIFIER = process.env.VUE_APP_DISCORD_LINKED_VERIFIER
-export const TWITCH_LINKED_VERIFIER = process.env.VUE_APP_TWITCH_LINKED_VERIFIER
-export const GITHUB_LINKED_VERIFIER = process.env.VUE_APP_GITHUB_LINKED_VERIFIER
-export const KAKAO_LINKED_VERIFIER = process.env.VUE_APP_KAKAO_LINKED_VERIFIER
-export const LINKEDIN_LINKED_VERIFIER = process.env.VUE_APP_LINKEDIN_LINKED_VERIFIER
-export const TWITTER_LINKED_VERIFIER = process.env.VUE_APP_TWITTER_LINKED_VERIFIER
-export const WEIBO_LINKED_VERIFIER = process.env.VUE_APP_WEIBO_LINKED_VERIFIER
-export const WECHAT_LINKED_VERIFIER = process.env.VUE_APP_WECHAT_LINKED_VERIFIER
-export const LINE_LINKED_VERIFIER = process.env.VUE_APP_LINE_LINKED_VERIFIER
-export const APPLE_LINKED_VERIFIER = process.env.VUE_APP_APPLE_LINKED_VERIFIER
-export const HOSTED_EMAIL_PASSWORDLESS_LINKED_VERIFIER = process.env.VUE_APP_HOSTED_EMAIL_PASSWORDLESS_LINKED_VERIFIER
-
-export const LINKED_VERIFIER_SUBIDENTIFIER = process.env.VUE_APP_LINKED_VERIFIER_SUBIDENTIFIER
 
 export const ENS = 'ENS'
 export const UNSTOPPABLE_DOMAINS = 'Unstoppable_Domains'

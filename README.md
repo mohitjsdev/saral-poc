@@ -129,3 +129,16 @@ The default Compose project is `saral-poc`. [Local script configuration](./scrip
 - [TSS-only wallet browser walkthrough](./scripts/verify-chrome-ui.js)
 
 > The local test verifier, Ganache seed, deployer keys, and node configuration keys are development fixtures for this local stack only.
+
+
+cd ~/saral-poc
+git pull origin saral-poc
+
+# Sirf agar saral-poc-website/package.json badla ho:
+# (cd saral-poc-website && npm install --legacy-peer-deps)
+
+# Sirf agar tkey/ folder badla ho:
+# (cd tkey && npm run build)
+
+pm2 restart saral-wallet --update-env
+pm2 logs saral-wallet --lines 20   # confirm http://localhost:3001/ dikhe

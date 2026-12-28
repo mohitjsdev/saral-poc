@@ -2,16 +2,11 @@
   <div v-if="selectedAddress" class="quick-address d-flex align-center">
     <div class="ml-auto">
       <ShowToolTip :address="selectedAddress">
-        <v-btn small class="address-btn" aria-label="Copy Address">
+        <v-btn small class="address-btn" :aria-label="t('saral.common.copyAddress')">
           <v-icon left size="9" v-text="'$vuetify.icons.address'" />
           <span>{{ slicedAddress }}</span>
         </v-btn>
       </ShowToolTip>
-    </div>
-    <div class="ml-2">
-      <ExportQrCode>
-        <v-icon x-small v-text="'$vuetify.icons.qr'" />
-      </ExportQrCode>
     </div>
   </div>
 </template>
@@ -19,11 +14,10 @@
 <script>
 import { mapState } from 'vuex'
 
-import ExportQrCode from '../ExportQrCode'
 import ShowToolTip from '../ShowToolTip'
 
 export default {
-  components: { ExportQrCode, ShowToolTip },
+  components: { ShowToolTip },
   computed: {
     ...mapState(['selectedAddress']),
     slicedAddress() {

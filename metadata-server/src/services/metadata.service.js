@@ -64,7 +64,7 @@ async function upsertBulkShares(shares = []) {
     )
     await client.query('COMMIT')
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => {})
+    await client.query('ROLLBACK').catch(() => { })
     throw err
   } finally {
     client.release()
@@ -87,7 +87,7 @@ async function acquireLock(lockKey) {
     await client.query('COMMIT')
     return ins.rowCount === 1 ? { status: 1, id } : { status: 0 }
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => {})
+    await client.query('ROLLBACK').catch(() => { })
     throw err
   } finally {
     client.release()

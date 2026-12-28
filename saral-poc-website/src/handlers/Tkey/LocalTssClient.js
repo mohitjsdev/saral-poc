@@ -93,7 +93,7 @@ class LocalTssClient {
 
   _requireReady() {
     if (!this.tKey || !this.activeFactorKeyHex) {
-      throw new Error('TSS wallet is not initialized or unlocked on this device')
+      throw new Error('Saral wallet is not initialized or unlocked on this device')
     }
   }
 
@@ -396,13 +396,13 @@ class LocalTssClient {
       await this._unlockOuterTKey(tKey, candidateFactorHex)
 
       if (!candidateFactorHex) {
-        const recoveryError = new Error('TSS wallet already exists for this account. Enter your backup factor key to recover it on this device.')
+        const recoveryError = new Error('Saral wallet already exists for this account. Enter your backup factor key to recover it on this device.')
         recoveryError.code = 'TSS_RECOVERY_REQUIRED'
         throw recoveryError
       }
       if (tKey.getKeyDetails().requiredShares > 0) {
         const recoveryError = new Error(
-          'Unable to unlock TSS wallet on this device. Please verify your backup factor key or recover from the original browser.'
+          'Unable to unlock Saral wallet on this device. Please verify your backup factor key or recover from the original browser.'
         )
         recoveryError.code = 'TSS_RECOVERY_REQUIRED'
         throw recoveryError

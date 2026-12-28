@@ -28,8 +28,13 @@ stop_pid_file "$RUN_DIR/metadata-mock.pid" "metadata-mock"
   load_tss_node
   cd "$ROOT_DIR/metadata-server"
   node -c src/server.js
-  setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node src/server.js \
-    </dev/null >"$RUN_DIR/metadata-mock.log" 2>&1 &
+  if [ -f .env ]; then
+    setsid node --env-file-if-exists=.env src/server.js \
+      </dev/null >"$RUN_DIR/metadata-mock.log" 2>&1 &
+  else
+    setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node src/server.js \
+      </dev/null >"$RUN_DIR/metadata-mock.log" 2>&1 &
+  fi
   echo $! >"$RUN_DIR/metadata-mock.pid"
 )
 

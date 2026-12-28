@@ -28,7 +28,7 @@
         <div>
           <div class="caption font-weight-semibold text_1--text d-flex align-center flex-wrap">
             <span>{{ transaction.actionText }}</span>
-            <span v-if="transaction.isEtherscan" class="saral-ext-tag ml-2">External</span>
+            <span v-if="transaction.isEtherscan" class="saral-ext-tag ml-2">{{ t('saral.history.external') }}</span>
           </div>
           <div v-if="$vuetify.breakpoint.xsOnly" class="caption-2 text_3--text saral-mono">
             {{
@@ -44,8 +44,8 @@
         {{ transaction.action === ACTIVITY_ACTION_SEND ? transaction.slicedTo : transaction.slicedFrom }}
       </div>
 
-      <div class="col-amount text-right">
-        <div class="caption font-weight-semibold text_1--text tabular-nums">
+      <div class="col-amount">
+        <div class="caption font-weight-bold text_1--text tabular-nums">
           <span v-if="transaction.type !== CONTRACT_TYPE_ERC721 && transaction.action === ACTIVITY_ACTION_SEND">-</span>
           {{ transaction.totalAmountString }}
         </div>
@@ -82,16 +82,16 @@
         </div>
 
         <template v-if="transaction.transaction_hash">
-          <div class="saral-detail-label">Tx Hash</div>
+          <div class="saral-detail-label">{{ t('saral.history.txHash') }}</div>
           <div class="saral-detail-value text_2--text saral-mono" style="word-break: break-all">
             {{ transaction.transaction_hash }}
           </div>
         </template>
       </div>
 
-      <div v-if="transaction.etherscanLink" class="d-flex justify-end mt-3">
-        <v-btn small outlined class="torus-btn1 px-4" :href="transaction.etherscanLink" target="_blank" rel="noreferrer noopener">
-          {{ t('walletActivity.viewOnEtherscan') }}
+      <div v-if="transaction.etherscanLink" class="d-flex justify-end mt-4">
+        <v-btn outlined height="36" class="saral-explorer-btn px-5" :href="transaction.etherscanLink" target="_blank" rel="noreferrer noopener">
+          {{ explorerButtonLabel }}
         </v-btn>
       </div>
     </div>
@@ -140,6 +140,13 @@ export default {
       if (this.transaction.statusText === ACTIVITY_STATUS_SUCCESSFUL) return 'is-success'
       if (this.transaction.statusText === ACTIVITY_STATUS_UNSUCCESSFUL) return 'is-error'
       return 'is-pending'
+    },
+    explorerButtonLabel() {
+      const link = (this.transaction && this.transaction.etherscanLink) || ''
+      if (/mstscan\.com/i.test(link)) return this.t('saral.history.viewOn', 'MSTScan')
+      if (/bscscan\.com/i.test(link)) return this.t('saral.history.viewOn', 'BscScan')
+      if (/etherscan\.io/i.test(link)) return this.t('saral.history.viewOn', 'Etherscan')
+      return this.t('walletActivity.viewOnEtherscan')
     },
   },
 }

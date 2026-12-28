@@ -5,6 +5,7 @@ import Web3 from 'web3'
 
 import TorusController from './controllers/TorusController'
 import setupMultiplex from './controllers/utils/setupMultiplex'
+import { DEFAULT_NETWORK_VERSION } from './utils/enums'
 import createLocalNodeDetailManager from './utils/localNodeDetails'
 import { resolveLocalOriginUrl } from './utils/localOrigin'
 import { getIFrameOrigin, isMain, isPwa, sanitizeNetworkType, storageAvailable } from './utils/utils'
@@ -30,7 +31,6 @@ export function injectStore(s) {
 }
 
 function triggerUi(type, payload, request) {
-  log.info(`TRIGGERUI:${type}`, payload, request)
   getStore().dispatch('showPopup', { payload, request })
 }
 
@@ -44,7 +44,8 @@ function onloadTorus(torus) {
 
   let parsedSessionNetwork
   try {
-    parsedSessionNetwork = sessionData && JSON.parse(sessionData).networkType
+    const parsedSession = sessionData ? JSON.parse(sessionData) : null
+    parsedSessionNetwork = parsedSession && parsedSession.defaultNetworkVersion === DEFAULT_NETWORK_VERSION ? parsedSession.networkType : undefined
   } catch {
     parsedSessionNetwork = undefined
   }
@@ -73,19 +74,16 @@ function onloadTorus(torus) {
   torus.web3 = new Web3(torusController.provider)
 
   const proxyNetwork = resolveLocalOriginUrl('/local-rpc', process.env.VUE_APP_PROXY_NETWORK)
-  torus.nodeDetailManager =
-    proxyNetwork && proxyNetwork.startsWith('http://')
-      ? createLocalNodeDetailManager({
-          rpcUrl: proxyNetwork,
-          proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
-          publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
-          privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
-        })
-      : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
-  torus.nodeDetailManager
-    .getNodeDetails()
-    .then((nodeDetails) => log.info(nodeDetails))
-    .catch((error) => log.error(error))
+  const useLocalNodeDetailManager = Boolean(proxyNetwork) && (process.env.VUE_APP_LOCAL_CLUSTER === 'true' || proxyNetwork.startsWith('http://'))
+  torus.nodeDetailManager = useLocalNodeDetailManager
+    ? createLocalNodeDetailManager({
+        rpcUrl: proxyNetwork,
+        proxyAddress: process.env.VUE_APP_PROXY_ADDRESS,
+        publicProxyAddress: process.env.VUE_APP_PUBLIC_PROXY_ADDRESS,
+        privateProxyAddress: process.env.VUE_APP_PRIVATE_PROXY_ADDRESS,
+      })
+    : new NodeDetailManager({ network: proxyNetwork, proxyAddress: process.env.VUE_APP_PROXY_ADDRESS })
+  torus.nodeDetailManager.getNodeDetails().catch((error) => log.error(error))
 
   // we use this to start accounttracker balances
   torusController.setupControllerConnection()
