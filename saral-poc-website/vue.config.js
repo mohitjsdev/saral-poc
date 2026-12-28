@@ -294,7 +294,11 @@ module.exports = {
           (firstMinimizer.options.minimizer && firstMinimizer.options.minimizer.options) || firstMinimizer.options.terserOptions || {}
         targetOpts.keep_fnames = true
         targetOpts.mangle = typeof targetOpts.mangle === 'object' ? { ...targetOpts.mangle, keep_fnames: true } : { keep_fnames: true }
-        targetOpts.compress = typeof targetOpts.compress === 'object' ? { ...targetOpts.compress, keep_fnames: true } : { keep_fnames: true }
+        const stripConsoleFuncs = ['console.log', 'console.info', 'console.debug', 'console.trace']
+        targetOpts.compress =
+          typeof targetOpts.compress === 'object'
+            ? { ...targetOpts.compress, keep_fnames: true, pure_funcs: stripConsoleFuncs }
+            : { keep_fnames: true, pure_funcs: stripConsoleFuncs }
         if (firstMinimizer.options.minimizer) {
           firstMinimizer.options.minimizer.options = targetOpts
         } else {

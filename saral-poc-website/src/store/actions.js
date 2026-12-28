@@ -25,6 +25,7 @@ import {
   USER_INFO_REQUEST_REJECTED,
 } from '../utils/enums'
 import { remove } from '../utils/httpHelpers'
+import { evaluateSessionStatus } from '../utils/sessionTimer'
 import { fakeStream, getIFrameOriginObject, isMain, isValidHttpUrl, sanitizeNetworkType } from '../utils/utils'
 import {
   accountTrackerHandler,
@@ -106,9 +107,10 @@ function resetStore(store, handler, initState) {
 }
 
 export default {
-  async logOut({ commit, state }, _) {
+  async logOut({ commit }, payload = {}) {
+    const reason = payload && typeof payload.reason === 'string' ? payload.reason : ''
     controllersSubscribed = false
-    commit('logOut', { ...initialState, networkType: state.networkType, networkId: state.networkId })
+    commit('logOut', { ...initialState, networkType: sanitizeNetworkType(), networkId: 0 })
     // commit('setTheme', THEME_LIGHT_BLUE_NAME)
     // if (storageAvailable('sessionStorage')) window.sessionStorage.clear()
     statusStream.write({ loggedIn: false })
@@ -144,7 +146,7 @@ export default {
       factors: [],
     })
     torus.updateStaticData({ isUnlocked: false })
-    if (isMain) router.push({ path: '/logout' }).catch(() => {})
+    if (isMain) router.push(reason ? { path: '/logout', query: { reason } } : { path: '/logout' }).catch(() => {})
   },
   setSelectedCurrency({ commit }, payload) {
     torusController.setCurrentCurrency(payload, (error, data) => {
@@ -314,14 +316,15 @@ export default {
       const currentVeriferConfig = state.embedState.loginConfig[verifier]
       const locale = vuetify.framework.lang.current
       if (!currentVeriferConfig) throw new Error('Invalid verifier')
-      const { typeOfLogin, clientId, jwtParameters } = currentVeriferConfig
+      const { typeOfLogin, clientId, jwtParameters, targetVerifier } = currentVeriferConfig
       const useLocalBypass = config.bypassOAuth
-      const effectiveVerifier = useLocalBypass ? 'test' : verifier
+      const handlerVerifier = useLocalBypass ? 'test' : verifier
+      const effectiveVerifier = useLocalBypass ? 'test' : targetVerifier || verifier
       const effectiveTypeOfLogin = useLocalBypass ? LOCAL_TEST : typeOfLogin
       const loginHandler = createHandler({
         typeOfLogin: effectiveTypeOfLogin,
         clientId: clientId || 'local-test',
-        verifier: effectiveVerifier,
+        verifier: handlerVerifier,
         redirect_uri: config.redirect_uri,
         preopenInstanceId,
         jwtParameters: deepmerge(
@@ -424,7 +427,6 @@ export default {
       throw new Error('No TSS account available')
     }
     dispatch('updateSelectedAddress', { selectedAddress }) // synchronous
-    prefsController.getBillboardContents()
     // continue enable function
     if (calledFromEmbed) {
       setTimeout(() => {
@@ -434,6 +436,7 @@ export default {
     }
     // TODO: deprecate rehydrate false for the next major version bump
     statusStream.write({ loggedIn: true, rehydrate: false, verifier })
+    commit('setRehydrationStatus', true)
     torus.updateStaticData({ isUnlocked: true })
   },
   async checkPendingTssSetup({ state }) {
@@ -450,7 +453,7 @@ export default {
 
     const postboxKeyHex = state.postboxKey?.privateKey || ''
     if (!postboxKeyHex) {
-      throw new Error('Missing user postbox key for TSS wallet setup')
+      throw new Error('Missing user postbox key for Saral wallet setup')
     }
     const { hasExistingTss } = await localTssClient.probeExistingTssWallet({
       postboxKeyHex,
@@ -524,6 +527,21 @@ export default {
       wcConnectorSession,
     } = state
     try {
+      const hasPersistedSession = Object.keys(wallet || {}).length > 0 || Boolean(state.postboxKey?.privateKey)
+      if (hasPersistedSession && (state.sessionExpiresAt > 0 || state.lastActivityAt > 0)) {
+        const sessionStatus = evaluateSessionStatus({
+          nowMs: Date.now(),
+          sessionExpiresAt: state.sessionExpiresAt,
+          lastActivityAt: state.lastActivityAt,
+          idleTimeoutMs: config.idleTimeoutMs,
+          warningMs: config.sessionWarningMs,
+        })
+        if (sessionStatus.expired) {
+          await dispatch('logOut', { reason: sessionStatus.reason })
+          commit('setRehydrationStatus', true)
+          return
+        }
+      }
       const safeNetworkType = sanitizeNetworkType(networkType)
       if (SUPPORTED_NETWORK_TYPES[safeNetworkType.host]) await dispatch('setProviderType', { network: safeNetworkType })
       else await dispatch('setProviderType', { network: safeNetworkType, type: RPC })
@@ -571,6 +589,7 @@ export default {
       commit('setRehydrationStatus', true)
     } catch (error) {
       log.error('Failed to rehydrate', error)
+      commit('setRehydrationStatus', true)
     }
   },
   cancelLogin({ commit, dispatch }) {

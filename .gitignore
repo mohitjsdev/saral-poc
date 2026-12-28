@@ -21,6 +21,7 @@ saral-node/config/config.cat2.*.json
 saral-node/config/config.cat3.*.json
 
 # Local env files
+.env
 .env.local
 .env.*.local
 
@@ -33,3 +34,4 @@ pdf/
 # OS junk
 .DS_Store
 Thumbs.db
+saral-node/cmd/localdeploy/main.go

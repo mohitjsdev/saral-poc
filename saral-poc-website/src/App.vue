@@ -13,15 +13,10 @@ export default {
     const pageBody = document.querySelector('body')
     const pageApplication = document.querySelector('.v-application')
 
-    if (this.$route.name === 'popup') {
-      pageHtml.style.background = 'none'
-      pageBody.style.background = 'none'
-      pageApplication.style.background = 'none'
-    } else {
-      pageHtml.style.background = ''
-      pageBody.style.background = ''
-      pageApplication.style.background = ''
-    }
+    const bg = this.$route.name === 'popup' ? 'none' : ''
+    if (pageHtml) pageHtml.style.background = bg
+    if (pageBody) pageBody.style.background = bg
+    if (pageApplication) pageApplication.style.background = bg
   },
 }
 </script>

@@ -5,7 +5,7 @@
   "description": "Local 5-node RSS + DKLS23 TSS service paired with local torus-node cluster",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test test/tss-nodes.test.js"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ package dkgnode
 import (
 	"context"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"math/big"
 	"sort"
@@ -198,57 +199,14 @@ func (h ShareRequestHandler) ServeJSONRPC(c context.Context, params *bijson.RawM
 		if len(validSignatures) < numberOfThresholdNodes {
 			return nil, &jsonrpc.Error{Code: -32602, Message: "Internal error", Data: "Not enough valid signatures. Only " + strconv.Itoa(len(validSignatures)) + "valid signatures found."}
 		}
-		// Find common data string, and filter valid signatures on the wrong data
-		// this is to prevent nodes from submitting valid signatures on wrong data
-		commonDataMap := make(map[string]int)
-		for i := 0; i < len(validSignatures); i++ {
-			var commitmentRequestResultData CommitmentRequestResultData
-			ok, err := commitmentRequestResultData.FromString(validSignatures[i].Data)
-			if !ok || err != nil {
-				logging.WithField("ok", ok).WithError(err).Error("could not get commitmentRequestResultData from string")
-			}
-			stringData := strings.Join([]string{
-				commitmentRequestResultData.MessagePrefix,
-				commitmentRequestResultData.TokenCommitment,
-				commitmentRequestResultData.VerifierIdentifier,
-			}, pcmn.Delimiter1)
-			commonDataMap[stringData]++
+		// Keep only the commitment that enough distinct nodes signed, this node among them.
+		// This also prevents nodes from submitting valid signatures on wrong data.
+		commitment, tempPubKey, err := selectSignedCommitment(validSignatures, numberOfThresholdNodes, serviceLibrary.EthereumMethods().GetSelfPublicKey())
+		if err != nil {
+			return nil, &jsonrpc.Error{Code: -32602, Message: "Internal error", Data: err.Error()}
 		}
-		var commonDataString string
-		var commonDataCount int
-		for k, v := range commonDataMap {
-			if v > commonDataCount {
-				commonDataString = k
-			}
-		}
-		var validCommonSignatures []ValidatedNodeSignature
-		for i := 0; i < len(validSignatures); i++ {
-			var commitmentRequestResultData CommitmentRequestResultData
-			ok, err := commitmentRequestResultData.FromString(validSignatures[i].Data)
-			if !ok || err != nil {
-				logging.WithField("ok", ok).WithError(err).Error("could not get commitmentRequestResultData from string")
-			}
-			stringData := strings.Join([]string{
-				commitmentRequestResultData.MessagePrefix,
-				commitmentRequestResultData.TokenCommitment,
-				commitmentRequestResultData.VerifierIdentifier,
-			}, pcmn.Delimiter1)
-			if stringData == commonDataString {
-				validCommonSignatures = append(validCommonSignatures, validSignatures[i])
-			}
-		}
-		if len(validCommonSignatures) < numberOfThresholdNodes {
-			return nil, &jsonrpc.Error{Code: -32602, Message: "Internal error", Data: "Not enough valid signatures on the same data, " + strconv.Itoa(len(validCommonSignatures)) + " valid signatures."}
-		}
-
-		commonData := strings.Split(commonDataString, pcmn.Delimiter1)
-
-		if len(commonData) != 3 {
-			return nil, &jsonrpc.Error{Code: -32602, Message: "Internal error", Data: "Could not parse common data"}
-		}
-
-		commonTokenCommitment := commonData[1]
-		commonVerifierIdentifier := commonData[2]
+		commonTokenCommitment := commitment.TokenCommitment
+		commonVerifierIdentifier := commitment.VerifierIdentifier
 
 		// Lookup verifier and
 		// verify that hash of token = tokenCommitment
@@ -275,7 +233,11 @@ func (h ShareRequestHandler) ServeJSONRPC(c context.Context, params *bijson.RawM
 			allKeyIndexes[index.Text(16)] = index
 		}
 
-		pubKey = serviceLibrary.CacheMethods().GetTokenCommitKey(commonVerifierIdentifier, commonTokenCommitment)
+		// Encrypt to the temporary key this requester committed, not the one in the token
+		// cache. The cache keeps only the latest commitment per token, and the TSS nodes
+		// of a cluster commit the same token at the same time when they sign, so the
+		// cached key can belong to another requester, who then gets "bad MAC" decrypting.
+		pubKey = tempPubKey
 
 		allValidVerifierIDs[strings.Join([]string{parsedVerifierParams.VerifierIdentifier, targetVerifierID}, pcmn.Delimiter1)] = true
 	}
@@ -335,6 +297,78 @@ func (h ShareRequestHandler) ServeJSONRPC(c context.Context, params *bijson.RawM
 		}
 	}
 	return response, nil
+}
+
+// selectSignedCommitment returns the commitment that at least threshold distinct nodes
+// signed, this node among them, and the temporary public key in it. Signatures on other
+// commitments are ignored. It fails when no commitment qualifies, or more than one does,
+// so a share is never encrypted to a key that the requester did not commit.
+func selectSignedCommitment(signatures []ValidatedNodeSignature, threshold int, self common.Point) (CommitmentRequestResultData, common.Point, error) {
+	type candidate struct {
+		data       CommitmentRequestResultData
+		signers    map[string]bool // node index => signed
+		selfSigned bool
+	}
+	selfX, selfY := self.X.Text(16), self.Y.Text(16)
+	candidates := make(map[string]*candidate)
+	var order []string
+	for i := range signatures {
+		sig := &signatures[i]
+		var data CommitmentRequestResultData
+		if ok, err := data.FromString(sig.Data); !ok || err != nil {
+			logging.WithField("ok", ok).WithError(err).Error("could not get commitmentRequestResultData from string")
+			continue
+		}
+		// Every field but the time signed, which differs from node to node.
+		key := strings.Join([]string{
+			data.MessagePrefix,
+			data.TokenCommitment,
+			data.TempPubX,
+			data.TempPubY,
+			data.VerifierIdentifier,
+		}, pcmn.Delimiter1)
+		c, found := candidates[key]
+		if !found {
+			c = &candidate{data: data, signers: make(map[string]bool)}
+			candidates[key] = c
+			order = append(order, key)
+		}
+		c.signers[sig.NodeIndex.Text(16)] = true
+		if sig.NodePubKeyX == selfX && sig.NodePubKeyY == selfY {
+			c.selfSigned = true
+		}
+	}
+
+	var selected *candidate
+	mostSigners := 0
+	for _, key := range order {
+		c := candidates[key]
+		if len(c.signers) > mostSigners {
+			mostSigners = len(c.signers)
+		}
+		if len(c.signers) < threshold || !c.selfSigned {
+			continue
+		}
+		if selected != nil {
+			return CommitmentRequestResultData{}, common.Point{}, errors.New("node signatures cover more than one commitment")
+		}
+		selected = c
+	}
+	if selected == nil {
+		if mostSigners < threshold {
+			return CommitmentRequestResultData{}, common.Point{}, fmt.Errorf("not enough valid signatures on the same data: %d distinct nodes, need %d", mostSigners, threshold)
+		}
+		return CommitmentRequestResultData{}, common.Point{}, errors.New("commitment is not signed by this node")
+	}
+
+	x, okX := new(big.Int).SetString(selected.data.TempPubX, 16)
+	y, okY := new(big.Int).SetString(selected.data.TempPubY, 16)
+	if !okX || !okY || x.Sign() < 0 || y.Sign() < 0 ||
+		x.Cmp(secp256k1.FieldOrder) >= 0 || y.Cmp(secp256k1.FieldOrder) >= 0 ||
+		!secp256k1.Curve.IsOnCurve(x, y) {
+		return CommitmentRequestResultData{}, common.Point{}, errors.New("commitment has an invalid temporary public key")
+	}
+	return selected.data, common.Point{X: *x, Y: *y}, nil
 }
 
 func isValidExtendedVerifierID(verifierID, extendedVerifierID string) bool {

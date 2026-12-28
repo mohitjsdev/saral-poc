@@ -84,7 +84,7 @@ export default class EncryptionPublicKeyManager extends EventEmitter {
           case 'received':
             return resolve(data.rawData)
           case 'rejected':
-            return reject(ethErrors.provider.userRejectedRequest('Torus EncryptionPublicKey: User denied message EncryptionPublicKey.'))
+            return reject(ethErrors.provider.userRejectedRequest('Saral EncryptionPublicKey: User denied message EncryptionPublicKey.'))
           case 'errored':
             return reject(new Error(`Torus EncryptionPublicKey: ${data.error}`))
           default:

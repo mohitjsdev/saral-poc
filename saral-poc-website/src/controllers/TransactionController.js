@@ -22,12 +22,9 @@ import {
   CONTRACT_TYPE_ETH,
   DEPLOY_CONTRACT_ACTION_KEY,
   GOERLI_CODE,
-  KOVAN_CODE,
   MAINNET,
   MAINNET_CODE,
   OLD_ERC721_LIST,
-  RINKEBY_CODE,
-  ROPSTEN_CODE,
   SEND_ETHER_ACTION_KEY,
   TOKEN_METHOD_APPROVE,
   TOKEN_METHOD_TRANSFER,
@@ -47,7 +44,7 @@ import * as txUtils from './utils/txUtils'
 
 const tokenABIDecoder = new AbiDecoder(tokenAbi)
 const collectibleABIDecoder = new AbiDecoder(collectibleAbi)
-const SUPPORTED_CHAINS = new Set([GOERLI_CODE, KOVAN_CODE, MAINNET_CODE, RINKEBY_CODE, ROPSTEN_CODE])
+const SUPPORTED_CHAINS = new Set([GOERLI_CODE, MAINNET_CODE])
 
 /**
   Transaction Controller is an aggregate of sub-controllers and trackers
@@ -181,7 +178,7 @@ class TransactionController extends EventEmitter {
           case 'submitted':
             return resolve(finishedTxMeta.hash)
           case 'rejected':
-            return reject(cleanErrorStack(ethErrors.provider.userRejectedRequest('Torus Tx Signature: User denied transaction signature.')))
+            return reject(cleanErrorStack(ethErrors.provider.userRejectedRequest('Saral Tx Signature: User denied transaction signature.')))
           case 'failed':
             return reject(cleanErrorStack(ethErrors.rpc.internal(finishedTxMeta.err.message)))
           default:

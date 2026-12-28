@@ -22,7 +22,7 @@ Starts the Saral-poc 3-cluster local wallet stack (Share 1 = Foundation + Public
   - saral-poc-website Vue wallet UI (127.0.0.1:3001)
 
 Options:
-  --build, -b    Rebuild torus:latest Docker image from local torus-node source
+  --build, -b    Rebuild saral-node:latest Docker image from local torus-node source
 EOF
       exit 0
       ;;
@@ -121,13 +121,13 @@ done
 check_foreign_port 5051 "metadata-mock" "$RUN_DIR/metadata-mock.pid"
 check_foreign_port 3001 "saral-poc-website" "$RUN_DIR/saral-poc-website.pid"
 
-echo "[1/7] Checking torus:latest Docker image..."
+echo "[1/7] Checking saral-node:latest Docker image..."
 need_torus_build="$FORCE_BUILD"
 if [ "$need_torus_build" != true ]; then
-  if ! docker image inspect torus:latest >/dev/null 2>&1; then
+  if ! docker image inspect saral-node:latest >/dev/null 2>&1; then
     need_torus_build=true
   else
-    img_ts="$(docker image inspect -f '{{.Created}}' torus:latest 2>/dev/null || true)"
+    img_ts="$(docker image inspect -f '{{.Created}}' saral-node:latest 2>/dev/null || true)"
     if [ -n "$img_ts" ]; then
       img_epoch="$(python3 -c '
 import datetime, sys
@@ -136,17 +136,17 @@ print(int(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()))
 ' "$img_ts" 2>/dev/null || echo 0)"
       latest_src_epoch="$(find "$NODE_DIR" -maxdepth 3 \( -name '*.go' -o -name 'Dockerfile' \) -printf '%T@\n' | sort -nr | head -n1 | cut -d. -f1)"
       if [ "${latest_src_epoch:-0}" -gt "${img_epoch:-0}" ]; then
-        echo "torus-node source is newer than cached torus:latest; rebuilding image..."
+        echo "torus-node source is newer than cached saral-node:latest; rebuilding image..."
         need_torus_build=true
       fi
     fi
   fi
 fi
 if [ "$need_torus_build" = true ]; then
-  echo "Building torus:latest via docker compose build node_one..."
+  echo "Building saral-node:latest via docker compose build node_one..."
   compose_cmd build node_one
 else
-  echo "Found up-to-date local image torus:latest (pass --build to force rebuild)."
+  echo "Found up-to-date local image saral-node:latest (pass --build to force rebuild)."
 fi
 
 echo "[2/7] Checking PostgreSQL ($METADATA_PG_URL) & starting Ganache (127.0.0.1:8545)..."
@@ -225,7 +225,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
   read -r -a svc_names <<<"$(cluster_service_names "$cluster")"
   ALL_GO_SERVICES+=("${svc_names[@]}")
 done
-compose_cmd up -d --force-recreate "${ALL_GO_SERVICES[@]}"
+compose_cmd up -d --force-recreate -V "${ALL_GO_SERVICES[@]}"
 
 ready=false
 for attempt in $(seq 1 180); do
@@ -264,19 +264,19 @@ for attempt in $(seq 1 180); do
 done
 
 if [ "$ready" != true ]; then
-  echo "ERROR: 3-cluster Torus Go nodes did not become ready within 180s." >&2
+  echo "ERROR: 3-cluster Saral Go nodes did not become ready within 180s." >&2
   "$SCRIPT_DIR/local-status.sh" || true
   exit 1
 fi
-echo "All 3 Torus clusters ready (15/15 Go nodes BFT + DKG active)."
+echo "All 3 Saral clusters ready (15/15 Go nodes BFT + DKG active)."
 
 echo "[5/7] Starting PostgreSQL-backed metadata service on $METADATA_URL..."
 stop_pid_file "$RUN_DIR/metadata-mock.pid" "metadata-mock"
 (
   load_tss_node
   cd "$ROOT_DIR/metadata-server"
-  node -c metadata-server.js
-  setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node metadata-server.js \
+  node -c src/server.js
+  setsid env HOST=127.0.0.1 PORT=5051 DATABASE_URL="$METADATA_PG_URL" METADATA_REQUIRE_AUTH="${METADATA_REQUIRE_AUTH:-true}" ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" node --env-file-if-exists=.env src/server.js \
     </dev/null >"$RUN_DIR/metadata-mock.log" 2>&1 &
   echo $! >"$RUN_DIR/metadata-mock.pid"
 )
@@ -300,6 +300,7 @@ if [ ! -d "$TSS_DIR/node_modules" ]; then
   echo "ERROR: $TSS_DIR/node_modules missing. Run 'cd $TSS_DIR && npm install'." >&2
   exit 1
 fi
+load_env_defaults "$TSS_DIR/.env"
 for cluster in "${CLUSTER_NAMES[@]}"; do
   mkdir -p "$RUN_DIR/tss-nodes/$cluster"
   jbase="$(cluster_jrpc_base "$cluster")"
@@ -326,7 +327,7 @@ for cluster in "${CLUSTER_NAMES[@]}"; do
         ALL_TORUS_JRPC_URLS="$all_jrpc" \
         DATA_DIR="$RUN_DIR/tss-nodes/$cluster" \
         ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,$WEB_URL}" \
-        node src/server.js </dev/null >"$RUN_DIR/tss-node-${cluster}-${i}.log" 2>&1 &
+        node --env-file-if-exists=.env src/server.js </dev/null >"$RUN_DIR/tss-node-${cluster}-${i}.log" 2>&1 &
       echo $! >"$RUN_DIR/tss-node-${cluster}-${i}.pid"
     )
   done

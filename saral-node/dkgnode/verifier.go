@@ -41,6 +41,7 @@ func (v *VerifierService) OnStart() error {
 	// In the future we should allow a range of verifiers
 	verifiers := []auth.Verifier{
 		auth.NewGoogleVerifier(),
+		auth.NewAuth0EmailVerifier(),
 		auth.NewDiscordVerifier(),
 		auth.NewFacebookVerifier(),
 		auth.NewRedditVerifier(),

@@ -62,7 +62,7 @@ function addFetchListener(opts) {
       urlManipulation: urlManipulation,
     })
     if (!precachedURL) {
-      // console.log('Precacher did not find a match for', event.request.url)
+      // Precacher did not find a match for event.request.url
       return
     }
     var responsePromise = caches
@@ -799,11 +799,6 @@ self.addEventListener('fetch', function (event) {
               if (ev.success) {
                 clearTimeout(redirectFallbackTimer)
                 bc.close()
-                console.log('posted', {
-                  queryParams,
-                  instanceParams,
-                  hashParams,
-                })
                 window.close()
                 showCloseText()
               } else {

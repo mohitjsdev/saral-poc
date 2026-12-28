@@ -80,7 +80,6 @@ export default class JwtHandler extends AbstractLoginHandler {
             return
           }
           if (ev.data && returnedVerifier === this.verifier) {
-            log.info(ev.data)
             resolve({ accessToken, idToken: idToken || '' })
           }
         } catch (error) {
@@ -116,15 +115,10 @@ export default class JwtHandler extends AbstractLoginHandler {
           }
         )
         // using stringify and parse to remove undefined params
-        post(this.finalURL.href, JSON.parse(JSON.stringify(finalJwtParameters)))
-          .then((response) => {
-            log.info('posted', response)
-            return undefined
-          })
-          .catch((error) => {
-            log.error(error)
-            reject(error)
-          })
+        post(this.finalURL.href, JSON.parse(JSON.stringify(finalJwtParameters))).catch((error) => {
+          log.error(error)
+          reject(error)
+        })
       } catch (error) {
         log.error(error)
         reject(error)

@@ -87,14 +87,24 @@ func (g *GoogleVerifier) VerifyRequestIdentity(rawPayload *bijson.RawMessage) (b
 		return false, "", err
 	}
 
-	// Check if auth token has been signed within declared parameter
-	timeSignedInt, ok := new(big.Int).SetString(body.Iat, 10)
-	if !ok {
-		return false, "", errors.New("Could not get timesignedint from " + body.Iat)
-	}
-	timeSigned := time.Unix(timeSignedInt.Int64(), 0)
-	if timeSigned.Add(g.Timeout).Before(time.Now()) {
-		return false, "", errors.New("timesigned is more than 60 seconds ago " + timeSigned.String())
+	// Check token expiration using Google's exp claim (falling back to iat + Timeout)
+	if body.Exp != "" {
+		expInt, ok := new(big.Int).SetString(body.Exp, 10)
+		if !ok {
+			return false, "", errors.New("Could not get exp from " + body.Exp)
+		}
+		if time.Unix(expInt.Int64(), 0).Before(time.Now()) {
+			return false, "", errors.New("google id token expired at " + time.Unix(expInt.Int64(), 0).String())
+		}
+	} else {
+		timeSignedInt, ok := new(big.Int).SetString(body.Iat, 10)
+		if !ok {
+			return false, "", errors.New("Could not get timesignedint from " + body.Iat)
+		}
+		timeSigned := time.Unix(timeSignedInt.Int64(), 0)
+		if timeSigned.Add(g.Timeout).Before(time.Now()) {
+			return false, "", errors.New("timesigned is more than 1 hour ago " + timeSigned.String())
+		}
 	}
 
 	if strings.Compare(config.GlobalMutableConfig.GetS("GoogleClientID"), body.Azp) != 0 {
@@ -112,6 +122,6 @@ func NewGoogleVerifier() *GoogleVerifier {
 	return &GoogleVerifier{
 		Version:  "1.0",
 		Endpoint: "https://www.googleapis.com/oauth2/v3/tokeninfo?id_token=",
-		Timeout:  60 * time.Second,
+		Timeout:  time.Hour,
 	}
 }

@@ -62,7 +62,7 @@ function addFetchListener(opts) {
       urlManipulation: urlManipulation,
     })
     if (!precachedURL) {
-      // console.log('Precacher did not find a match for', event.request.url)
+      // Precacher did not find a match for event.request.url
       return
     }
     var responsePromise = caches

@@ -13,7 +13,7 @@ for arg in "$@"; do
       cat <<EOF
 Usage: ./scripts/local-down.sh [-v|--volumes]
 
-Stops all local Torus 3-cluster stack services cleanly while preserving persistent state by default:
+Stops all local Saral 3-cluster stack services cleanly while preserving persistent state by default:
   - saral-poc-website (127.0.0.1:3001)
   - metadata-mock (127.0.0.1:5051)
   - 15 local TSS nodes (foundation 19011..19015, public 19111..19115, private 19211..19215)
@@ -46,4 +46,4 @@ stop_pid_file "$RUN_DIR/metadata-mock.pid" "metadata-mock"
 echo "Stopping Docker Compose project '$COMPOSE_PROJECT'..."
 compose_cmd down --remove-orphans "${DOWN_ARGS[@]}"
 
-echo "Stopped local Torus 3-cluster stack cleanly."
+echo "Stopped local Saral 3-cluster stack cleanly."

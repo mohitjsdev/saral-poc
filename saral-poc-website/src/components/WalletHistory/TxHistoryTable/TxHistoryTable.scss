@@ -1,19 +1,30 @@
 .activity-table {
   .saral-ledger-header {
     display: grid;
-    grid-template-columns: 120px minmax(140px, 1.2fr) minmax(140px, 1fr) 150px 116px;
+    grid-template-columns: 140px minmax(180px, 1.3fr) minmax(150px, 1fr) 160px 130px;
     gap: 12px;
-    padding: 11px 20px;
+    padding: 13px 22px;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--v-text_3-base);
-    background: var(--v-torusGray4-base);
-    border-bottom: 1px solid var(--v-torusGray2-base);
+    background: #f6f8f7;
+    border-bottom: 1px solid #e3e8e5;
   }
 
   .border-top {
-    border-top: 1px solid var(--v-torusGray2-base);
+    border-top: 1px solid #e3e8e5;
+  }
+}
+
+.theme--dark .activity-table {
+  .saral-ledger-header {
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .border-top {
+    border-top-color: rgba(255, 255, 255, 0.08);
   }
 }

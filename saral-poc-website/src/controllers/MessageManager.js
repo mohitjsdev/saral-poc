@@ -84,7 +84,7 @@ export default class MessageManager extends EventEmitter {
           case 'signed':
             return resolve(data.rawSig)
           case 'rejected':
-            return reject(ethErrors.provider.userRejectedRequest('Torus Message Signature: User denied message signature.'))
+            return reject(ethErrors.provider.userRejectedRequest('Saral Message Signature: User denied message signature.'))
           default:
             return reject(new Error(`Torus Message Signature: Unknown problem: ${JSON.stringify(messageParameters)}`))
         }

@@ -2,53 +2,46 @@ import log from 'loglevel'
 
 import {
   APPLE,
-  APPLE_LINKED_VERIFIER,
   APPLE_VERIFIER,
   DISCORD,
-  DISCORD_LINKED_VERIFIER,
   DISCORD_VERIFIER,
   // EMAIL_PASSWORD,
   FACEBOOK,
-  FACEBOOK_LINKED_VERIFIER,
   FACEBOOK_VERIFIER,
   GITHUB,
-  GITHUB_LINKED_VERIFIER,
   GITHUB_VERIFIER,
   GOOGLE,
-  GOOGLE_LINKED_VERIFIER,
   GOOGLE_VERIFIER,
-  HOSTED_EMAIL_PASSWORDLESS_LINKED_VERIFIER,
   HOSTED_EMAIL_PASSWORDLESS_VERIFIER,
   JWT,
   // JWT,
   KAKAO,
-  KAKAO_LINKED_VERIFIER,
   KAKAO_VERIFIER,
   LINE,
-  LINE_LINKED_VERIFIER,
   LINE_VERIFIER,
   LINKEDIN,
-  LINKEDIN_LINKED_VERIFIER,
   LINKEDIN_VERIFIER,
   LOCAL_TEST,
   REDDIT,
-  REDDIT_LINKED_VERIFIER,
   REDDIT_VERIFIER,
   TEST_VERIFIER,
   TWITCH,
-  TWITCH_LINKED_VERIFIER,
   TWITCH_VERIFIER,
   TWITTER,
-  TWITTER_LINKED_VERIFIER,
   TWITTER_VERIFIER,
   WECHAT,
-  WECHAT_LINKED_VERIFIER,
   WECHAT_VERIFIER,
   // WEIBO,
   // WEIBO_VERIFIER,
-  // WEIBO_LINKED_VERIFIER,
 } from './utils/enums'
 import { resolveLocalOriginUrl } from './utils/localOrigin'
+import {
+  clampWarningMs,
+  DEFAULT_IDLE_TIMEOUT_MIN,
+  DEFAULT_SESSION_MAX_MIN,
+  DEFAULT_SESSION_WARNING_SEC,
+  parsePositiveNumber,
+} from './utils/sessionTimer'
 
 const {
   VUE_APP_ALLOW_HOST,
@@ -68,6 +61,7 @@ const {
   VUE_APP_TWITTER_CLIENT_ID,
   VUE_APP_LOGIN_DOMAIN,
   VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID,
+  VUE_APP_USE_AUTH0_FOR_GOOGLE,
   VUE_APP_WECHAT_CLIENT_ID,
   VUE_APP_KAKAO_CLIENT_ID,
   VUE_APP_LOCAL_CLUSTER,
@@ -76,9 +70,10 @@ const {
   VUE_APP_INFURA_KEY,
   VUE_APP_ETH_TRANSFER_ONLY,
   VUE_APP_SHOW_SPRING_FESTIVAL,
+  VUE_APP_IDLE_TIMEOUT_MIN,
+  VUE_APP_SESSION_MAX_MIN,
+  VUE_APP_SESSION_WARNING_SEC,
 } = process.env
-
-log.info('baseurl', VUE_APP_BASE_ROUTE)
 
 const baseUrl = resolveLocalOriginUrl('', VUE_APP_BASE_ROUTE || 'https://localhost:3000')
 
@@ -99,6 +94,18 @@ if (VUE_APP_BYPASS_OAUTH === 'true' && isProduction && !isLocalCluster) {
   log.error('Security guard: VUE_APP_BYPASS_OAUTH=true is ignored in production builds.')
 }
 
+const useAuth0ForGoogle =
+  VUE_APP_USE_AUTH0_FOR_GOOGLE === 'true' &&
+  Boolean(HOSTED_EMAIL_PASSWORDLESS_VERIFIER && VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID && LOGIN_DOMAIN)
+
+const idleTimeoutMs = parsePositiveNumber(VUE_APP_IDLE_TIMEOUT_MIN, DEFAULT_IDLE_TIMEOUT_MIN) * 60 * 1000
+const sessionMaxMs = parsePositiveNumber(VUE_APP_SESSION_MAX_MIN, DEFAULT_SESSION_MAX_MIN) * 60 * 1000
+const sessionWarningMs = clampWarningMs(
+  parsePositiveNumber(VUE_APP_SESSION_WARNING_SEC, DEFAULT_SESSION_WARNING_SEC) * 1000,
+  idleTimeoutMs,
+  sessionMaxMs
+)
+
 // In Modal, show 6 by default (view more)
 export default {
   baseUrl,
@@ -108,6 +115,9 @@ export default {
   allowHost: resolveLocalOriginUrl('/local-allow', VUE_APP_ALLOW_HOST || ''),
   localCluster: isLocalCluster,
   bypassOAuth,
+  idleTimeoutMs,
+  sessionMaxMs,
+  sessionWarningMs,
   api: VUE_APP_API_HOST || (isLocalCluster ? localApiBase : ''),
   infuraKey: VUE_APP_INFURA_KEY || '',
   supportUrl: process.env.VUE_APP_SUPPORT_URL || '',
@@ -127,11 +137,19 @@ export default {
   loginConfig: {
     ...(GOOGLE_VERIFIER && {
       [GOOGLE_VERIFIER]: {
-        typeOfLogin: GOOGLE,
+        typeOfLogin: useAuth0ForGoogle ? JWT : GOOGLE,
+        ...(useAuth0ForGoogle && { targetVerifier: HOSTED_EMAIL_PASSWORDLESS_VERIFIER }),
         name: GOOGLE,
         description: 'dappLogin.continue',
-        clientId: VUE_APP_GOOGLE_CLIENT_ID,
-        linkedVerifier: GOOGLE_LINKED_VERIFIER,
+        clientId: useAuth0ForGoogle ? VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID : VUE_APP_GOOGLE_CLIENT_ID,
+        ...(useAuth0ForGoogle && {
+          jwtParameters: {
+            domain: LOGIN_DOMAIN,
+            verifierIdField: 'email',
+            connection: 'google-oauth2',
+            isVerifierIdCaseSensitive: false,
+          },
+        }),
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -150,7 +168,6 @@ export default {
         typeOfLogin: FACEBOOK,
         name: FACEBOOK,
         clientId: VUE_APP_FACEBOOK_CLIENT_ID,
-        linkedVerifier: FACEBOOK_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -169,7 +186,6 @@ export default {
         typeOfLogin: TWITTER,
         name: TWITTER,
         clientId: VUE_APP_TWITTER_CLIENT_ID,
-        linkedVerifier: TWITTER_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -193,7 +209,6 @@ export default {
         typeOfLogin: DISCORD,
         name: DISCORD,
         clientId: VUE_APP_DISCORD_CLIENT_ID,
-        linkedVerifier: DISCORD_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -212,7 +227,6 @@ export default {
         typeOfLogin: LINE,
         name: 'LINE',
         clientId: VUE_APP_LINE_CLIENT_ID,
-        linkedVerifier: LINE_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -234,7 +248,6 @@ export default {
         typeOfLogin: REDDIT,
         name: REDDIT,
         clientId: VUE_APP_REDDIT_CLIENT_ID,
-        linkedVerifier: REDDIT_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -252,7 +265,6 @@ export default {
         typeOfLogin: APPLE,
         name: APPLE,
         clientId: VUE_APP_APPLE_CLIENT_ID,
-        linkedVerifier: APPLE_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -274,7 +286,6 @@ export default {
         typeOfLogin: GITHUB,
         name: 'GitHub',
         clientId: VUE_APP_GITHUB_CLIENT_ID,
-        linkedVerifier: GITHUB_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -297,7 +308,6 @@ export default {
         typeOfLogin: TWITCH,
         name: TWITCH,
         clientId: VUE_APP_TWITCH_CLIENT_ID,
-        linkedVerifier: TWITCH_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -315,7 +325,6 @@ export default {
         typeOfLogin: LINKEDIN,
         name: 'LinkedIn',
         clientId: VUE_APP_LINKEDIN_CLIENT_ID,
-        linkedVerifier: LINKEDIN_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -337,7 +346,6 @@ export default {
         typeOfLogin: WECHAT,
         name: 'WeChat',
         clientId: VUE_APP_WECHAT_CLIENT_ID,
-        linkedVerifier: WECHAT_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -359,7 +367,6 @@ export default {
         typeOfLogin: KAKAO,
         name: 'Kakao',
         clientId: VUE_APP_KAKAO_CLIENT_ID,
-        linkedVerifier: KAKAO_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -381,7 +388,6 @@ export default {
         typeOfLogin: JWT,
         name: 'email',
         clientId: VUE_APP_HOSTED_EMAIL_PASSWORDLESS_CLIENT_ID,
-        linkedVerifier: HOSTED_EMAIL_PASSWORDLESS_LINKED_VERIFIER,
         logoHover: '',
         logoLight: '',
         logoDark: '',
@@ -390,8 +396,8 @@ export default {
         showOnMobile: true,
         jwtParameters: {
           domain: LOGIN_DOMAIN,
-          verifierIdField: 'name',
-          connection: '',
+          verifierIdField: 'email',
+          connection: 'email',
           isVerifierIdCaseSensitive: false,
         },
         // For torus only
@@ -399,31 +405,30 @@ export default {
         torusDescription: 'login.signUpEmail',
       },
     }),
-    ...(TEST_VERIFIER && {
-      [TEST_VERIFIER]: {
-        description: '',
-        typeOfLogin: LOCAL_TEST,
-        name: 'jwt',
-        clientId: 'local-test',
-        linkedVerifier: TEST_VERIFIER,
-        logoHover: '',
-        logoLight: '',
-        logoDark: '',
-        showOnModal: true,
-        mainOption: true,
-        showOnDesktop: true,
-        showOnMobile: true,
-        hasLightLogo: false,
-        priority: 0,
-        torusDescription: 'Local Dev Login (Bypass OAuth)',
-      },
-    }),
+    ...(TEST_VERIFIER &&
+      (!isProduction || isLocalCluster || bypassOAuth) && {
+        [TEST_VERIFIER]: {
+          description: '',
+          typeOfLogin: LOCAL_TEST,
+          name: 'jwt',
+          clientId: 'local-test',
+          logoHover: '',
+          logoLight: '',
+          logoDark: '',
+          showOnModal: true,
+          mainOption: true,
+          showOnDesktop: true,
+          showOnMobile: true,
+          hasLightLogo: false,
+          priority: 0,
+          torusDescription: 'Local Dev Login (Bypass OAuth)',
+        },
+      }),
     // ...(WEIBO_VERIFIER && {
     //   [WEIBO_VERIFIER]: {
     //     description: '',
     //     typeOfLogin: WEIBO,
     //     clientId: VUE_APP_WEIBO_CLIENT_ID,
-    //     linkedVerifier: WEIBO_LINKED_VERIFIER,
     //     logoHover: '',
     //     logoLight: '',
     //     logoDark: '',
