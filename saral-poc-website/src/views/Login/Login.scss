@@ -6,13 +6,13 @@
   overflow-x: hidden;
 
   &.theme--light {
-    background: #f6f7f6;
-    color: #141715;
+    background: #eef4fd;
+    color: #0a1a38;
   }
 
   &.theme--dark {
-    background: #111312;
-    color: #ecefed;
+    background: #040a18;
+    color: #eaf1ff;
   }
 }
 
@@ -99,6 +99,17 @@
 
 .saral-login__headline-accent {
   color: var(--v-torusBrand1-base);
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    background: linear-gradient(100deg, #00758c 0%, #0b5cd6 48%, #5a4fc9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    .theme--dark & {
+      background-image: linear-gradient(100deg, #35d6ed 0%, #5b9dff 52%, #a9adff 100%);
+    }
+  }
 }
 
 .saral-login__subtitle {
@@ -187,7 +198,7 @@
   border-radius: 12px !important;
   border: 1px solid var(--v-torusGray2-base) !important;
   background: var(--v-surface-base, #ffffff) !important;
-  box-shadow: 0 1px 2px rgba(20, 23, 21, 0.04) !important;
+  box-shadow: 0 1px 2px rgba(10, 44, 104, 0.04) !important;
 
   @media (max-width: 600px) {
     padding: 28px 20px;

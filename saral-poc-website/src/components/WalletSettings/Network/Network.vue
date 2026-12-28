@@ -277,14 +277,14 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed rgba(15, 81, 50, 0.4);
-  color: #0f5132;
-  background: rgba(15, 81, 50, 0.06);
+  border: 1px dashed rgba(11, 92, 214, 0.4);
+  color: #0b5cd6;
+  background: rgba(11, 92, 214, 0.06);
 }
 
 .theme--dark .saral-rpc-icon-dot {
-  border-color: rgba(110, 231, 135, 0.45);
-  color: #6ee787;
-  background: rgba(110, 231, 135, 0.1);
+  border-color: rgba(91, 157, 255, 0.45);
+  color: #5b9dff;
+  background: rgba(91, 157, 255, 0.1);
 }
 </style>

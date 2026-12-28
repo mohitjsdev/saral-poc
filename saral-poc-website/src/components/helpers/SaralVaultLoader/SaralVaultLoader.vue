@@ -7,7 +7,7 @@
     :aria-label="title || t('saral.loader.ariaLabel')"
   >
     <div class="vault-stage">
-      <!-- Ambient emerald glow underneath the floating 3D vault -->
+      <!-- Ambient blue glow underneath the floating 3D vault -->
       <div class="vault-floor-glow" />
 
       <!-- 3 tilted orbital rings representing Saral's 3 security clusters converging -->
@@ -158,7 +158,7 @@ export default {
   width: 132px;
   height: 36px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(46, 139, 99, 0.42) 0%, rgba(15, 81, 50, 0.16) 45%, rgba(46, 139, 99, 0) 75%);
+  background: radial-gradient(ellipse at center, rgba(31, 111, 240, 0.42) 0%, rgba(11, 92, 214, 0.16) 45%, rgba(31, 111, 240, 0) 75%);
   filter: blur(6px);
   animation: vault-shadow-pulse 3.2s ease-in-out infinite;
 }
@@ -186,17 +186,17 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  border: 1.5px solid rgba(74, 222, 128, 0.52);
-  background: linear-gradient(145deg, rgba(46, 139, 99, 0.34), rgba(15, 81, 50, 0.62));
-  box-shadow: inset 0 0 22px rgba(74, 222, 128, 0.22), 0 0 24px rgba(46, 139, 99, 0.28);
+  border: 1.5px solid rgba(91, 157, 255, 0.52);
+  background: linear-gradient(145deg, rgba(31, 111, 240, 0.34), rgba(11, 92, 214, 0.62));
+  box-shadow: inset 0 0 22px rgba(91, 157, 255, 0.22), 0 0 24px rgba(31, 111, 240, 0.28);
   backface-visibility: visible;
   backdrop-filter: blur(4px);
 }
 
 .theme--light .vault-face {
-  border-color: rgba(15, 81, 50, 0.42);
-  background: linear-gradient(145deg, rgba(46, 139, 99, 0.2), rgba(15, 81, 50, 0.38));
-  box-shadow: inset 0 0 18px rgba(46, 139, 99, 0.18), 0 0 20px rgba(15, 81, 50, 0.18);
+  border-color: rgba(11, 92, 214, 0.42);
+  background: linear-gradient(145deg, rgba(31, 111, 240, 0.2), rgba(11, 92, 214, 0.38));
+  box-shadow: inset 0 0 18px rgba(31, 111, 240, 0.18), 0 0 20px rgba(11, 92, 214, 0.18);
 }
 
 .vault-face--front {
@@ -227,8 +227,8 @@ export default {
   margin-top: -13px;
   margin-left: -13px;
   border-radius: 50%;
-  background: radial-gradient(circle, #86efac 0%, #2e8b63 55%, rgba(15, 81, 50, 0) 100%);
-  box-shadow: 0 0 26px rgba(134, 239, 172, 0.72);
+  background: radial-gradient(circle, #9ac3ff 0%, #1f6ff0 55%, rgba(11, 92, 214, 0) 100%);
+  box-shadow: 0 0 26px rgba(154, 195, 255, 0.72);
   transform: translateZ(0);
   animation: vault-core-pulse 2.2s ease-in-out infinite;
 }
@@ -237,36 +237,36 @@ export default {
   font-size: 34px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #eafff3;
-  text-shadow: 0 0 14px rgba(134, 239, 172, 0.75);
+  color: #eaf1ff;
+  text-shadow: 0 0 14px rgba(154, 195, 255, 0.75);
 }
 
 .theme--light .vault-emblem {
-  color: #0f5132;
-  text-shadow: 0 0 10px rgba(46, 139, 99, 0.3);
+  color: #0b5cd6;
+  text-shadow: 0 0 10px rgba(31, 111, 240, 0.3);
 }
 
 .vault-grid {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1.5px solid rgba(134, 239, 172, 0.45);
-  box-shadow: inset 0 0 10px rgba(134, 239, 172, 0.2);
+  border: 1.5px solid rgba(154, 195, 255, 0.45);
+  box-shadow: inset 0 0 10px rgba(154, 195, 255, 0.2);
 }
 
 .theme--light .vault-grid {
-  border-color: rgba(15, 81, 50, 0.4);
+  border-color: rgba(11, 92, 214, 0.4);
 }
 
 .vault-diamond {
   width: 24px;
   height: 24px;
-  border: 1.5px solid rgba(134, 239, 172, 0.55);
+  border: 1.5px solid rgba(154, 195, 255, 0.55);
   transform: rotate(45deg);
 }
 
 .theme--light .vault-diamond {
-  border-color: rgba(15, 81, 50, 0.45);
+  border-color: rgba(11, 92, 214, 0.45);
 }
 
 /* 3 Orbital rings representing Saral's 3-cluster security architecture */
@@ -275,31 +275,31 @@ export default {
   width: 176px;
   height: 176px;
   border-radius: 50%;
-  border: 1.5px solid rgba(46, 139, 99, 0.32);
+  border: 1.5px solid rgba(31, 111, 240, 0.32);
   transform-style: preserve-3d;
   pointer-events: none;
 }
 
 .theme--light .orbit-ring {
-  border-color: rgba(15, 81, 50, 0.24);
+  border-color: rgba(11, 92, 214, 0.24);
 }
 
 .orbit-ring--one {
-  border-top-color: rgba(134, 239, 172, 0.78);
+  border-top-color: rgba(154, 195, 255, 0.78);
   animation: orbit-spin-1 4.4s linear infinite;
 }
 
 .orbit-ring--two {
   width: 196px;
   height: 196px;
-  border-right-color: rgba(74, 222, 128, 0.72);
+  border-right-color: rgba(91, 157, 255, 0.72);
   animation: orbit-spin-2 5.6s linear infinite;
 }
 
 .orbit-ring--three {
   width: 156px;
   height: 156px;
-  border-bottom-color: rgba(46, 139, 99, 0.85);
+  border-bottom-color: rgba(31, 111, 240, 0.85);
   animation: orbit-spin-3 3.8s linear infinite reverse;
 }
 
@@ -311,12 +311,12 @@ export default {
   height: 10px;
   margin-left: -5px;
   border-radius: 50%;
-  background: #86efac;
-  box-shadow: 0 0 12px 3px rgba(74, 222, 128, 0.75);
+  background: #9ac3ff;
+  box-shadow: 0 0 12px 3px rgba(91, 157, 255, 0.75);
 }
 
 .orbit-node--two {
-  background: #4ade80;
+  background: #5b9dff;
   width: 9px;
   height: 9px;
   margin-left: -4.5px;
@@ -324,13 +324,13 @@ export default {
 }
 
 .orbit-node--three {
-  background: #2e8b63;
-  box-shadow: 0 0 12px 3px rgba(46, 139, 99, 0.85);
+  background: #1f6ff0;
+  box-shadow: 0 0 12px 3px rgba(31, 111, 240, 0.85);
 }
 
 .theme--light .orbit-node {
-  background: #0f5132;
-  box-shadow: 0 0 10px 2px rgba(46, 139, 99, 0.55);
+  background: #0b5cd6;
+  box-shadow: 0 0 10px 2px rgba(31, 111, 240, 0.55);
 }
 
 .vault-meta {
@@ -353,7 +353,7 @@ export default {
   width: 180px;
   height: 3px;
   border-radius: 999px;
-  background: rgba(46, 139, 99, 0.16);
+  background: rgba(31, 111, 240, 0.16);
   overflow: hidden;
   margin-bottom: 10px;
 }
@@ -365,7 +365,7 @@ export default {
   width: 45%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(46, 139, 99, 0), #2e8b63, #86efac, rgba(46, 139, 99, 0));
+  background: linear-gradient(90deg, rgba(31, 111, 240, 0), #1f6ff0, #9ac3ff, rgba(31, 111, 240, 0));
   animation: vault-shimmer 1.6s ease-in-out infinite;
 }
 

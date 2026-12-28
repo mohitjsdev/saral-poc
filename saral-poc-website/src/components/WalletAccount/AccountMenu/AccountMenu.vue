@@ -1,7 +1,7 @@
 <template>
   <v-card
     :flat="$vuetify.breakpoint.smAndDown"
-    :color="$vuetify.breakpoint.smAndDown ? ($vuetify.theme.dark ? '#181B1A' : '#FFFFFF') : undefined"
+    :color="$vuetify.breakpoint.smAndDown ? ($vuetify.theme.dark ? '#081228' : '#FFFFFF') : undefined"
     :width="$vuetify.breakpoint.smAndDown ? '100%' : 380"
     style="max-width: 100vw"
     class="account-menu pa-1"

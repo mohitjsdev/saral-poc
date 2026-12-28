@@ -330,8 +330,8 @@ module.exports = {
   productionSourceMap: true,
   pwa: {
     name: 'Saral',
-    themeColor: '#0364ff',
-    msTileColor: '#000000',
+    themeColor: '#0b5cd6',
+    msTileColor: '#040a18',
     appleMobileWebAppCapable: 'yes',
     appleMobileWebAppStatusBarStyle: 'black-translucent',
     workboxPluginMode: 'InjectManifest',
@@ -355,7 +355,7 @@ module.exports = {
       short_name: 'Saral',
       start_url: getValueForCurrentEnvironment('index.html'),
       display: 'standalone',
-      theme_color: '#0364ff',
+      theme_color: '#0b5cd6',
       icons: [
         getAndroidIcon('72x72'),
         getAndroidIcon('96x96'),

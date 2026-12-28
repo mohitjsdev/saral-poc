@@ -3,7 +3,7 @@
     max-width: 600px;
     margin: 24px 0 0;
     border-radius: 20px !important;
-    border: 1px solid #d7e0d9 !important;
+    border: 1px solid #c3d0e6 !important;
     background: #ffffff !important;
     overflow: hidden;
   }
@@ -16,8 +16,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #c6efd1;
-    color: #064e3b;
+    background: #c7d8ff;
+    color: #00489c;
 
     &.is-warning {
       background: #fef3c7;
@@ -30,14 +30,14 @@
     font-size: 12px;
     font-weight: 500;
     color: #334155;
-    background: #e8f0ea;
+    background: #e6effd;
     border-radius: 999px;
     padding: 3px 11px;
   }
 
   .saral-create-cta {
     border-radius: 12px !important;
-    background: #046c32 !important;
+    background: #0b5cd6 !important;
     color: #ffffff !important;
     font-size: 14px !important;
     font-weight: 600 !important;
@@ -45,7 +45,7 @@
     letter-spacing: 0.01em !important;
 
     &:hover {
-      background: #065f46 !important;
+      background: #00489c !important;
     }
   }
 
@@ -104,12 +104,12 @@
 .theme--dark .saral-home {
   .saral-onboarding-card {
     border-color: rgba(255, 255, 255, 0.1) !important;
-    background: #181b1a !important;
+    background: #081228 !important;
   }
 
   .saral-icon-box {
-    background: rgba(110, 231, 135, 0.16);
-    color: #6ee787;
+    background: rgba(91, 157, 255, 0.16);
+    color: #5b9dff;
 
     &.is-warning {
       background: rgba(245, 158, 11, 0.16);
@@ -123,11 +123,11 @@
   }
 
   .saral-create-cta {
-    background: #6ee787 !important;
-    color: #0b1f13 !important;
+    background: #1f6ff0 !important;
+    color: #ffffff !important;
 
     &:hover {
-      background: #86ef9b !important;
+      background: #0b5cd6 !important;
     }
   }
 }

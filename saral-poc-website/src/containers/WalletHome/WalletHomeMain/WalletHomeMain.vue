@@ -456,23 +456,23 @@ export default {
 
 .saral-send-cta {
   border-radius: 10px !important;
-  background: #0f5132 !important;
+  background: #0b5cd6 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0.01em !important;
 
   &:hover {
-    background: #146c43 !important;
+    background: #00489c !important;
   }
 }
 
 .theme--dark .saral-send-cta {
-  background: #6ee787 !important;
-  color: #0b1f13 !important;
+  background: #1f6ff0 !important;
+  color: #ffffff !important;
 
   &:hover {
-    background: #86ef9b !important;
+    background: #0b5cd6 !important;
   }
 }
 
@@ -560,15 +560,15 @@ export default {
 
   &.is-active {
     opacity: 1;
-    background: #0f5132;
+    background: #0b5cd6;
     color: #ffffff;
   }
 }
 
 .theme--dark .saral-recover-tab {
   &.is-active {
-    background: #6ee787;
-    color: #0b1f13;
+    background: #1f6ff0;
+    color: #ffffff;
   }
 }
 
@@ -582,14 +582,14 @@ export default {
 
 .saral-recover-cta {
   border-radius: 10px !important;
-  background: #0f5132 !important;
+  background: #0b5cd6 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0.01em !important;
 
   &:hover:not(:disabled) {
-    background: #146c43 !important;
+    background: #00489c !important;
   }
 
   &.v-btn--disabled {
@@ -598,11 +598,11 @@ export default {
 }
 
 .theme--dark .saral-recover-cta {
-  background: #6ee787 !important;
-  color: #0b1f13 !important;
+  background: #1f6ff0 !important;
+  color: #ffffff !important;
 
   &:hover:not(:disabled) {
-    background: #86ef9b !important;
+    background: #0b5cd6 !important;
   }
 }
 
@@ -614,14 +614,14 @@ export default {
 
   &:hover,
   &.is-dragging {
-    border-color: #0f5132;
-    background: rgba(15, 81, 50, 0.04);
+    border-color: #0b5cd6;
+    background: rgba(11, 92, 214, 0.04);
   }
 
   &.is-loaded {
     border-style: solid;
-    border-color: #0f5132;
-    background: rgba(15, 81, 50, 0.06);
+    border-color: #0b5cd6;
+    background: rgba(11, 92, 214, 0.06);
   }
 }
 
@@ -630,14 +630,14 @@ export default {
 
   &:hover,
   &.is-dragging {
-    border-color: #6ee787;
-    background: rgba(110, 231, 135, 0.06);
+    border-color: #5b9dff;
+    background: rgba(91, 157, 255, 0.06);
   }
 
   &.is-loaded {
     border-style: solid;
-    border-color: #6ee787;
-    background: rgba(110, 231, 135, 0.08);
+    border-color: #5b9dff;
+    background: rgba(91, 157, 255, 0.08);
   }
 }
 </style>

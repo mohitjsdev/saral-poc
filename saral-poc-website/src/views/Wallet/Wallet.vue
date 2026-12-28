@@ -21,7 +21,7 @@
       clipped
       :width="$vuetify.breakpoint.xsOnly ? 256 : 300"
       style="top: 64px; height: calc(100% - 64px); max-width: 74vw; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1)"
-      :color="$vuetify.theme.dark ? '#181B1A' : '#FFFFFF'"
+      :color="$vuetify.theme.dark ? '#081228' : '#FFFFFF'"
     >
       <AccountMenu :show-nav="true" :show-language-selector="true" :header-items="headerItems"></AccountMenu>
     </v-navigation-drawer>

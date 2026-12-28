@@ -7,13 +7,13 @@
   transition: background-color 0.18s ease, color 0.18s ease;
 
   &.theme--light {
-    background-color: #f6f7f6 !important;
-    color: #141715;
+    background-color: #eef4fd !important;
+    color: #0a1a38;
   }
 
   &.theme--dark {
-    background-color: #111312 !important;
-    color: #ecefed;
+    background-color: #040a18 !important;
+    color: #eaf1ff;
   }
 
   // Flat hairline enterprise cards
@@ -25,33 +25,33 @@
 
   &.theme--light .v-card:not(.v-sheet--outlined):not(.v-card--flat) {
     background-color: #ffffff !important;
-    border: 1px solid #e3e6e4;
-    box-shadow: 0 1px 2px rgba(20, 23, 21, 0.04) !important;
+    border: 1px solid #dce5f4;
+    box-shadow: 0 1px 2px rgba(10, 44, 104, 0.04) !important;
   }
 
   &.theme--dark .v-card:not(.v-sheet--outlined):not(.v-card--flat) {
-    background-color: #181b1a !important;
-    border: 1px solid #2a2f2c;
+    background-color: #081228 !important;
+    border: 1px solid #182848;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
   }
 
   &.theme--light .v-card.v-sheet--outlined {
     background-color: #ffffff;
-    border-color: #e3e6e4 !important;
+    border-color: #dce5f4 !important;
   }
 
   &.theme--dark .v-card.v-sheet--outlined {
-    background-color: #181b1a;
-    border-color: #2a2f2c !important;
+    background-color: #081228;
+    border-color: #182848 !important;
   }
 
   // Crisp dividers
   &.theme--light .v-divider {
-    border-color: #e3e6e4 !important;
+    border-color: #dce5f4 !important;
   }
 
   &.theme--dark .v-divider {
-    border-color: #2a2f2c !important;
+    border-color: #182848 !important;
   }
 
   // Buttons — restrained 8px radius, zero heavy shadows
@@ -66,6 +66,10 @@
       border-radius: 8px !important;
     }
 
+    &.torusBrand1:not(.v-btn--disabled) {
+      background-image: linear-gradient(135deg, transparent 0%, rgba(0, 24, 80, 0.32) 100%);
+    }
+
     &.torusBrand1:hover {
       background-color: var(--v-torusBrandHover-base) !important;
     }
@@ -77,23 +81,23 @@
 
   &.theme--light .v-btn.torus-btn1 {
     background: #ffffff !important;
-    border: 1px solid #cdd2cf !important;
-    color: #141715 !important;
+    border: 1px solid #c3d0e6 !important;
+    color: #0a1a38 !important;
     box-shadow: none !important;
 
     &:hover {
-      background: #f0f2f1 !important;
+      background: #e6effd !important;
     }
   }
 
   &.theme--dark .v-btn.torus-btn1 {
-    background: #202422 !important;
-    border: 1px solid #3b423e !important;
-    color: #ecefed !important;
+    background: #0d1b3a !important;
+    border: 1px solid #2a3d66 !important;
+    color: #eaf1ff !important;
     box-shadow: none !important;
 
     &:hover {
-      background: #2a2f2c !important;
+      background: #182848 !important;
     }
   }
 
@@ -109,13 +113,13 @@
 
     &.theme--light {
       background: #ffffff !important;
-      border: 1px solid #e3e6e4 !important;
-      box-shadow: 0 8px 24px rgba(20, 23, 21, 0.08) !important;
+      border: 1px solid #dce5f4 !important;
+      box-shadow: 0 8px 24px rgba(10, 44, 104, 0.08) !important;
     }
 
     &.theme--dark {
-      background: #181b1a !important;
-      border: 1px solid #2a2f2c !important;
+      background: #081228 !important;
+      border: 1px solid #182848 !important;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
     }
   }
@@ -127,7 +131,7 @@
 
   &.theme--dark .v-list,
   &.theme--dark .v-expansion-panel {
-    background-color: #181b1a;
+    background-color: #081228;
   }
 
   // Alerts — hairline enterprise callouts
@@ -193,7 +197,7 @@
 
   &.theme--dark .v-input.v-text-field--outlined > .v-input__control {
     & > .v-input__slot {
-      background: #141715;
+      background: #0d1b3a;
     }
 
     .v-icon {
@@ -257,6 +261,15 @@
   .primary--text {
     color: var(--v-torusBrand1-base) !important;
     caret-color: var(--v-torusBrand1-base) !important;
+  }
+
+  // Brand blue is a fill colour on dark; text and icons use the lighter link blue to stay readable
+  &.theme--dark .torusBrand1--text,
+  &.theme--dark .primary--text,
+  &.theme--dark .body-link,
+  &.theme--dark .saral-theme-switch__btn.is-active {
+    color: var(--v-torusFontLink1-base) !important;
+    caret-color: var(--v-torusFontLink1-base) !important;
   }
 
   // Typographic scale — tight institutional tracking
@@ -371,7 +384,7 @@
 
 .saral-delete-dialog-card {
   border-radius: 20px !important;
-  border: 1px solid #d7e0d9 !important;
+  border: 1px solid #c3d0e6 !important;
   background: #ffffff !important;
 }
 
@@ -403,7 +416,7 @@
 
 .theme--dark .saral-delete-dialog-card {
   border-color: rgba(255, 255, 255, 0.14) !important;
-  background: #1b1f1d !important;
+  background: #081228 !important;
 }
 
 .theme--dark .saral-dialog-danger {

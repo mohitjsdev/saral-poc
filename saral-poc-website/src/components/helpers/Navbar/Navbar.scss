@@ -3,12 +3,12 @@
 
   &.theme--light {
     background: #ffffff !important;
-    border-bottom: 1px solid #e3e6e4 !important;
+    border-bottom: 1px solid #dce5f4 !important;
   }
 
   &.theme--dark {
-    background: #181b1a !important;
-    border-bottom: 1px solid #2a2f2c !important;
+    background: #081228 !important;
+    border-bottom: 1px solid #182848 !important;
   }
 
   ::v-deep .v-toolbar__content {
@@ -64,13 +64,13 @@
     }
 
     &.v-tab--active {
-      background: #dcfce7 !important;
-      color: #0f5132 !important;
+      background: #e6effd !important;
+      color: #0b5cd6 !important;
       font-weight: 600;
     }
 
     &:not(.v-tab--active):hover {
-      background: rgba(15, 81, 50, 0.06);
+      background: rgba(11, 92, 214, 0.06);
       color: var(--v-text_1-base) !important;
     }
   }
@@ -79,8 +79,8 @@
     height: 38px;
     padding: 3px;
     border-radius: 999px;
-    border: 1px solid rgba(15, 81, 50, 0.14);
-    background: #f1f5f3;
+    border: 1px solid rgba(11, 92, 214, 0.14);
+    background: #eef4fd;
 
     ::v-deep .saral-theme-switch__btn {
       width: 30px;
@@ -90,7 +90,7 @@
 
       &.is-active {
         background: #ffffff;
-        color: #0f5132;
+        color: #0b5cd6;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       }
     }
@@ -98,8 +98,8 @@
 
   .saral-account-pill {
     border-radius: 999px !important;
-    border: 1px solid rgba(15, 81, 50, 0.14) !important;
-    background: #f1f5f3 !important;
+    border: 1px solid rgba(11, 92, 214, 0.14) !important;
+    background: #eef4fd !important;
     padding: 0 14px 0 4px !important;
     height: 38px !important;
     min-width: auto !important;
@@ -112,8 +112,8 @@
     }
 
     &:hover {
-      border-color: rgba(15, 81, 50, 0.3) !important;
-      background: #e6eee8 !important;
+      border-color: rgba(11, 92, 214, 0.3) !important;
+      background: #dce5f4 !important;
     }
   }
 
@@ -124,7 +124,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: #0f5132;
+    background: #0b5cd6;
     color: #ffffff;
     font-size: 12px;
     font-weight: 700;
@@ -149,8 +149,8 @@
       color: rgba(241, 245, 249, 0.72) !important;
 
       &.v-tab--active {
-        background: #23422b !important;
-        color: #f0fdf4 !important;
+        background: #16336b !important;
+        color: #eaf1ff !important;
       }
 
       &:not(.v-tab--active):hover {
@@ -185,8 +185,8 @@
     }
 
     .saral-account-avatar {
-      background: #6ee787;
-      color: #0b1f13;
+      background: #1f6ff0;
+      color: #ffffff;
     }
 
     .saral-account-name {

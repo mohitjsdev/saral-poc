@@ -1,7 +1,7 @@
 import clone from 'clone'
 
 import config from '../config'
-import { DEFAULT_NETWORK_VERSION, LOCALE_EN, SUPPORTED_NETWORK_TYPES, THEME_LIGHT_BLUE_NAME, USER_INFO_REQUEST_NEW } from '../utils/enums'
+import { DEFAULT_NETWORK_VERSION, LOCALE_EN, SUPPORTED_NETWORK_TYPES, THEME_DARK_BLACK_NAME, USER_INFO_REQUEST_NEW } from '../utils/enums'
 import { sanitizeNetworkType } from '../utils/utils'
 
 const defaultNetworkType = sanitizeNetworkType()
@@ -45,7 +45,7 @@ const initialState = {
   selectedCurrency: 'USD',
   pastTransactions: [],
   paymentTx: [],
-  theme: THEME_LIGHT_BLUE_NAME,
+  theme: THEME_DARK_BLACK_NAME,
   crashReport: true,
   locale: LOCALE_EN,
   billboard: {},

@@ -552,7 +552,7 @@ self.addEventListener('fetch', function (event) {
 
       html,
       body {
-        background: #fcfcfc;
+        background: #eef4fd;
         height: 100%;
         padding: 0;
         margin: 0;
@@ -570,14 +570,14 @@ self.addEventListener('fetch', function (event) {
 
       h1.title {
         font-size: 14px;
-        color: #0f1222;
+        color: #0a1a38;
         font-family: 'Roboto', sans-serif !important;
         margin: 0;
         text-align: center;
       }
 
       .spinner .beat {
-        background-color: #0364ff;
+        background-color: #1f6ff0;
         height: 12px;
         width: 12px;
         margin: 24px 2px 10px;
@@ -722,7 +722,7 @@ self.addEventListener('fetch', function (event) {
       var isLocalStorageAvailable = storageAvailable('localStorage')
       var isSessionStorageAvailable = storageAvailable('sessionStorage')
       // set theme
-      let theme = 'light'
+      let theme = 'dark'
       if (isLocalStorageAvailable) {
         var torusTheme = localStorage.getItem('torus-theme')
         if (torusTheme) {
@@ -749,7 +749,8 @@ self.addEventListener('fetch', function (event) {
       }
 
       if (theme === 'dark') {
-        document.querySelector('body').style.backgroundColor = '#24252A'
+        document.querySelector('body').style.backgroundColor = '#040a18'
+        document.querySelector('h1.title').style.color = '#eaf1ff'
       }
       var bc
       var broadcastChannelOptions = {

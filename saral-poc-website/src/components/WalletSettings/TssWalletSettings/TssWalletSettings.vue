@@ -660,8 +660,8 @@ export default {
 
   .saral-tss-box {
     border-radius: 12px;
-    border: 1px solid rgba(15, 81, 50, 0.12);
-    background: #edf3ee;
+    border: 1px solid rgba(11, 92, 214, 0.12);
+    background: #eef4fd;
   }
 
   .saral-copy-btn {
@@ -694,8 +694,8 @@ export default {
 
   .tss-factor-item {
     border-radius: 10px;
-    border: 1px solid rgba(15, 81, 50, 0.1);
-    background: #edf3ee;
+    border: 1px solid rgba(11, 92, 214, 0.1);
+    background: #eef4fd;
   }
 
   .saral-factor-tag {
@@ -709,15 +709,15 @@ export default {
     background: #ffffff;
 
     &.is-device {
-      color: #065f46;
-      border-color: #86efac;
-      background: #bbf7d0;
+      color: #00489c;
+      border-color: #9ac3ff;
+      background: #c7d8ff;
     }
   }
 
   .saral-btn-primary {
     border-radius: 8px !important;
-    background: #0f5132 !important;
+    background: #0b5cd6 !important;
     color: #ffffff !important;
     font-size: 12px !important;
     font-weight: 600 !important;
@@ -725,15 +725,15 @@ export default {
     letter-spacing: 0.01em !important;
 
     &:hover {
-      background: #146c43 !important;
+      background: #00489c !important;
     }
   }
 
   .saral-btn-outline {
     border-radius: 8px !important;
-    border-color: rgba(15, 81, 50, 0.25) !important;
+    border-color: rgba(11, 92, 214, 0.25) !important;
     background: #ffffff !important;
-    color: #0f5132 !important;
+    color: #0b5cd6 !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     text-transform: none !important;
@@ -799,11 +799,11 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(248, 250, 249, 0.62);
+  background: rgba(238, 244, 253, 0.62);
   backdrop-filter: blur(2.5px);
 
   &.theme--dark {
-    background: rgba(5, 8, 7, 0.56);
+    background: rgba(4, 10, 24, 0.56);
   }
 }
 
@@ -845,25 +845,25 @@ export default {
     border-color: rgba(255, 255, 255, 0.14);
 
     &.is-device {
-      background: rgba(110, 231, 135, 0.16);
-      border-color: rgba(110, 231, 135, 0.35);
-      color: #6ee787;
+      background: rgba(91, 157, 255, 0.16);
+      border-color: rgba(91, 157, 255, 0.35);
+      color: #5b9dff;
     }
   }
 
   .saral-btn-primary {
-    background: #6ee787 !important;
-    color: #0b1f13 !important;
+    background: #1f6ff0 !important;
+    color: #ffffff !important;
 
     &:hover {
-      background: #86ef9b !important;
+      background: #0b5cd6 !important;
     }
   }
 
   .saral-btn-outline {
     background: transparent !important;
-    border-color: rgba(110, 231, 135, 0.35) !important;
-    color: #6ee787 !important;
+    border-color: rgba(91, 157, 255, 0.35) !important;
+    color: #5b9dff !important;
   }
 
   .saral-btn-amber {

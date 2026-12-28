@@ -1,5 +1,5 @@
 .saral-ledger-row {
-  border-bottom: 1px solid #e3e8e5;
+  border-bottom: 1px solid #dce5f4;
 
   &:last-child {
     border-bottom: 0;
@@ -15,7 +15,7 @@
     transition: background-color 0.12s ease;
 
     &:hover {
-      background: #f6f8f7;
+      background: #eef4fd;
     }
 
     @media (max-width: 599px) {
@@ -47,13 +47,13 @@
   }
 
   &.is-expanded .saral-ledger-row__main {
-    background: #f6f8f7;
+    background: #eef4fd;
   }
 
   &__details {
     padding: 18px 22px 20px;
-    border-top: 1px solid #e3e8e5;
-    background: #f9fbfa;
+    border-top: 1px solid #dce5f4;
+    background: #f6f9fe;
 
     @media (max-width: 599px) {
       padding: 12px 14px;
@@ -69,8 +69,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d7e0d9;
-  background: #f1f5f3;
+  border: 1px solid #c3d0e6;
+  background: #eef4fd;
 
   &.is-send {
     color: #475569;
@@ -162,7 +162,7 @@
 
 .saral-explorer-btn {
   border-radius: 10px !important;
-  border-color: #d7e0d9 !important;
+  border-color: #c3d0e6 !important;
   background: #ffffff !important;
   color: #0f172a !important;
   font-size: 13px !important;
@@ -171,7 +171,7 @@
   letter-spacing: 0 !important;
 
   &:hover {
-    border-color: #0f5132 !important;
+    border-color: #0b5cd6 !important;
   }
 }
 
@@ -246,7 +246,7 @@
     color: #f8fafc !important;
 
     &:hover {
-      border-color: rgba(110, 231, 135, 0.5) !important;
+      border-color: rgba(91, 157, 255, 0.5) !important;
     }
   }
 }

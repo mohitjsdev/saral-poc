@@ -1,5 +1,5 @@
 <template>
-  <v-app-bar app flat height="64" class="header-container" :color="$vuetify.theme.dark ? '#181B1A' : '#FFFFFF'">
+  <v-app-bar app flat height="64" class="header-container" :color="$vuetify.theme.dark ? '#081228' : '#FFFFFF'">
     <div class="header-inner d-flex align-center">
       <div v-if="!showNav" class="d-flex align-center">
         <img

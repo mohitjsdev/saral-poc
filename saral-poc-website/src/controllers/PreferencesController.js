@@ -18,7 +18,7 @@ import {
   BADGES_TRANSACTION,
   ERROR_TIME,
   SUCCESS_TIME,
-  THEME_LIGHT_BLUE_NAME,
+  THEME_DARK_BLACK_NAME,
 } from '../utils/enums'
 import { notifyUser } from '../utils/notifications'
 import { setSentryEnabled } from '../utils/sentry'
@@ -33,7 +33,7 @@ const DEFAULT_BADGES_COMPLETION = {
   [BADGES_TRANSACTION]: false,
 }
 
-let themeGlobal = THEME_LIGHT_BLUE_NAME
+let themeGlobal = THEME_DARK_BLACK_NAME
 if (storageAvailable('localStorage')) {
   const torusTheme = localStorage.getItem('torus-theme')
   if (torusTheme) {

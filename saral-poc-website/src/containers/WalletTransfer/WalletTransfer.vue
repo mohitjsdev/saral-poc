@@ -1312,13 +1312,13 @@ export default {
 .saral-no-wallet-card {
   max-width: 560px;
   border-radius: 18px !important;
-  border: 1px solid #d7e0d9 !important;
+  border: 1px solid #c3d0e6 !important;
   background: #ffffff !important;
 }
 
 .saral-go-home-btn {
   border-radius: 12px !important;
-  background: #046c32 !important;
+  background: #0b5cd6 !important;
   color: #ffffff !important;
   font-size: 14px !important;
   font-weight: 600 !important;
@@ -1326,21 +1326,21 @@ export default {
   letter-spacing: 0.01em !important;
 
   &:hover {
-    background: #065f46 !important;
+    background: #00489c !important;
   }
 }
 
 .theme--dark .saral-no-wallet-card {
   border-color: rgba(255, 255, 255, 0.12) !important;
-  background: #181b1a !important;
+  background: #081228 !important;
 }
 
 .theme--dark .saral-go-home-btn {
-  background: #6ee787 !important;
-  color: #0b1f13 !important;
+  background: #1f6ff0 !important;
+  color: #ffffff !important;
 
   &:hover {
-    background: #86ef9b !important;
+    background: #0b5cd6 !important;
   }
 }
 </style>

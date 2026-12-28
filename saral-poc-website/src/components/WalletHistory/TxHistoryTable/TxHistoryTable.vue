@@ -210,7 +210,7 @@ export default {
 
 .theme--dark .saral-empty-icon-wrap {
   background: rgba(255, 255, 255, 0.06);
-  color: #a3b3aa;
+  color: #8296bd;
 }
 
 .saral-empty-desc {
@@ -220,23 +220,23 @@ export default {
 
 .saral-send-cta {
   border-radius: 10px !important;
-  background: #0f5132 !important;
+  background: #0b5cd6 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0.01em !important;
 
   &:hover {
-    background: #146c43 !important;
+    background: #00489c !important;
   }
 }
 
 .theme--dark .saral-send-cta {
-  background: #6ee787 !important;
-  color: #0b1f13 !important;
+  background: #1f6ff0 !important;
+  color: #ffffff !important;
 
   &:hover {
-    background: #86ef9b !important;
+    background: #0b5cd6 !important;
   }
 }
 
