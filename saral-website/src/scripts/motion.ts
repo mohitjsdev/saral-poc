@@ -98,7 +98,7 @@ function initCounters() {
  * pinned section must be created after that pin exists.
  */
 export function afterSectionsReady(fn: () => void) {
-  if (document.readyState === 'complete') fn();
+  if (document.readyState !== 'loading') fn();
   else window.addEventListener('DOMContentLoaded', fn, { once: true });
 }
 
