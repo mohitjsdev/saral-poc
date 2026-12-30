@@ -484,11 +484,18 @@ export default {
       }
       return rawMessage || fallback
     },
+    async waitForLoaderPaint() {
+      await this.$nextTick()
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        await new Promise((resolve) => window.requestAnimationFrame(() => resolve()))
+      }
+    },
     async createTssWallet() {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'create'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         const status = await this.enableTssWallet({ makeDefault: true })
         this.hasExistingTss = false
@@ -507,8 +514,9 @@ export default {
     async recoverTssWallet() {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'recover'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         const status = await this.enableTssWallet({ factorKeyHex: this.factorInput.trim(), makeDefault: true })
         this.factorInput = ''
@@ -525,8 +533,9 @@ export default {
     async addFactor() {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'add'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         const result = await this.addTssFactor({ label: `Backup Factor ${this.tssState.factors.length + 1}` })
         this.lastGeneratedFactorKey = result.newFactorKeyHex
@@ -542,8 +551,9 @@ export default {
     async refreshShares() {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'refresh'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         const status = await this.refreshTssShares()
         this.successMsg = this.t('saral.factors.refreshed', status.tssNonce)
@@ -569,8 +579,9 @@ export default {
     async deleteFactor(factorPubX) {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'delete'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         const status = await this.deleteTssFactor({ factorPubX })
         this.successMsg = this.t('saral.factors.deleted', status.factors.length, status.tssNonce)
@@ -590,8 +601,9 @@ export default {
     async switchFactor() {
       if (this.busy) return
       this.clearAlerts()
-      this.busy = true
       this.activeAction = 'switch'
+      this.busy = true
+      await this.waitForLoaderPaint()
       try {
         await this.switchTssFactor({ factorKeyHex: this.factorInput.trim() })
         this.factorInput = ''
@@ -799,17 +811,18 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(238, 244, 253, 0.62);
-  backdrop-filter: blur(2.5px);
+  background: rgba(238, 244, 253, 0.86);
+  contain: layout style paint;
 
   &.theme--dark {
-    background: rgba(4, 10, 24, 0.56);
+    background: rgba(4, 10, 24, 0.82);
   }
 }
 
 .saral-overlay-fade-enter-active,
 .saral-overlay-fade-leave-active {
   transition: opacity 0.2s ease;
+  will-change: opacity;
 }
 
 .saral-overlay-fade-enter,

@@ -123,6 +123,7 @@ export default {
   width: 100%;
   padding: 40px 16px;
   user-select: none;
+  contain: layout style;
 
   &--compact {
     min-height: 0;
@@ -154,12 +155,19 @@ export default {
 
 .vault-floor-glow {
   position: absolute;
-  bottom: 18px;
-  width: 132px;
-  height: 36px;
+  bottom: 14px;
+  width: 152px;
+  height: 46px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(31, 111, 240, 0.42) 0%, rgba(11, 92, 214, 0.16) 45%, rgba(31, 111, 240, 0) 75%);
-  filter: blur(6px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(31, 111, 240, 0.4) 0%,
+    rgba(11, 92, 214, 0.2) 38%,
+    rgba(31, 111, 240, 0.05) 65%,
+    rgba(31, 111, 240, 0) 80%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
   animation: vault-shadow-pulse 3.2s ease-in-out infinite;
 }
 
@@ -168,6 +176,7 @@ export default {
   width: 82px;
   height: 82px;
   transform-style: preserve-3d;
+  will-change: transform;
   animation: vault-float 3.2s ease-in-out infinite;
 }
 
@@ -176,7 +185,8 @@ export default {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: vault-spin 9s linear infinite;
+  will-change: transform;
+  animation: vault-spin 7.5s linear infinite;
 }
 
 .vault-face {
@@ -186,17 +196,16 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  border: 1.5px solid rgba(91, 157, 255, 0.52);
-  background: linear-gradient(145deg, rgba(31, 111, 240, 0.34), rgba(11, 92, 214, 0.62));
-  box-shadow: inset 0 0 22px rgba(91, 157, 255, 0.22), 0 0 24px rgba(31, 111, 240, 0.28);
+  border: 1.5px solid rgba(120, 178, 255, 0.62);
+  background: linear-gradient(145deg, rgba(46, 130, 255, 0.48) 0%, rgba(15, 92, 214, 0.72) 55%, rgba(8, 62, 160, 0.8) 100%);
+  box-shadow: inset 0 1px 16px rgba(154, 195, 255, 0.28), inset 0 -10px 20px rgba(4, 24, 72, 0.32);
   backface-visibility: visible;
-  backdrop-filter: blur(4px);
 }
 
 .theme--light .vault-face {
-  border-color: rgba(11, 92, 214, 0.42);
-  background: linear-gradient(145deg, rgba(31, 111, 240, 0.2), rgba(11, 92, 214, 0.38));
-  box-shadow: inset 0 0 18px rgba(31, 111, 240, 0.18), 0 0 20px rgba(11, 92, 214, 0.18);
+  border-color: rgba(11, 92, 214, 0.48);
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.32) 0%, rgba(20, 102, 224, 0.5) 100%);
+  box-shadow: inset 0 1px 14px rgba(255, 255, 255, 0.35), inset 0 -8px 18px rgba(11, 92, 214, 0.16);
 }
 
 .vault-face--front {
@@ -222,14 +231,14 @@ export default {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 26px;
-  height: 26px;
-  margin-top: -13px;
-  margin-left: -13px;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  margin-left: -22px;
   border-radius: 50%;
-  background: radial-gradient(circle, #9ac3ff 0%, #1f6ff0 55%, rgba(11, 92, 214, 0) 100%);
-  box-shadow: 0 0 26px rgba(154, 195, 255, 0.72);
-  transform: translateZ(0);
+  background: radial-gradient(circle, #c4dcff 0%, #3b82f6 34%, rgba(31, 111, 240, 0.22) 60%, rgba(11, 92, 214, 0) 78%);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
   animation: vault-core-pulse 2.2s ease-in-out infinite;
 }
 
@@ -276,8 +285,8 @@ export default {
   height: 176px;
   border-radius: 50%;
   border: 1.5px solid rgba(31, 111, 240, 0.32);
-  transform-style: preserve-3d;
   pointer-events: none;
+  will-change: transform;
 }
 
 .theme--light .orbit-ring {
@@ -339,6 +348,7 @@ export default {
   align-items: center;
   margin-top: 12px;
   min-width: 220px;
+  contain: layout style;
 }
 
 .vault-title {
@@ -361,12 +371,14 @@ export default {
 .vault-progress-bar {
   position: absolute;
   top: 0;
-  left: -45%;
+  left: 0;
   width: 45%;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, rgba(31, 111, 240, 0), #1f6ff0, #9ac3ff, rgba(31, 111, 240, 0));
-  animation: vault-shimmer 1.6s ease-in-out infinite;
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
+  animation: vault-shimmer 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .vault-subtitle {
@@ -388,6 +400,7 @@ export default {
 .vault-text-fade-enter-active,
 .vault-text-fade-leave-active {
   transition: opacity 0.28s ease, transform 0.28s ease;
+  will-change: opacity, transform;
 }
 
 .vault-text-fade-enter {
@@ -402,13 +415,10 @@ export default {
 
 @keyframes vault-spin {
   0% {
-    transform: rotateX(-24deg) rotateY(0deg) rotateZ(0deg);
-  }
-  50% {
-    transform: rotateX(22deg) rotateY(180deg) rotateZ(8deg);
+    transform: rotateX(-22deg) rotateY(0deg);
   }
   100% {
-    transform: rotateX(-24deg) rotateY(360deg) rotateZ(0deg);
+    transform: rotateX(-22deg) rotateY(360deg);
   }
 }
 
@@ -425,11 +435,11 @@ export default {
 @keyframes vault-shadow-pulse {
   0%,
   100% {
-    transform: scale(1.06);
+    transform: scale3d(1.06, 1.06, 1);
     opacity: 0.72;
   }
   50% {
-    transform: scale(0.84);
+    transform: scale3d(0.84, 0.84, 1);
     opacity: 0.42;
   }
 }
@@ -437,11 +447,11 @@ export default {
 @keyframes vault-core-pulse {
   0%,
   100% {
-    transform: scale(0.92);
+    transform: translate3d(0, 0, 0) scale3d(0.92, 0.92, 1);
     opacity: 0.75;
   }
   50% {
-    transform: scale(1.22);
+    transform: translate3d(0, 0, 0) scale3d(1.18, 1.18, 1);
     opacity: 1;
   }
 }
@@ -475,16 +485,18 @@ export default {
 
 @keyframes vault-shimmer {
   0% {
-    left: -45%;
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    left: 100%;
+    transform: translate3d(225%, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vault-cube,
   .vault-float,
+  .vault-floor-glow,
+  .vault-core,
   .orbit-ring--one,
   .orbit-ring--two,
   .orbit-ring--three,
@@ -493,7 +505,7 @@ export default {
   }
 
   .vault-cube {
-    transform: rotateX(-24deg) rotateY(32deg);
+    transform: rotateX(-22deg) rotateY(32deg);
   }
 
   .orbit-ring--one {
@@ -509,7 +521,7 @@ export default {
   }
 
   .vault-progress-bar {
-    left: 0;
+    transform: translate3d(0, 0, 0);
     width: 100%;
     opacity: 0.65;
   }
