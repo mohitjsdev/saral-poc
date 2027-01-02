@@ -169,12 +169,7 @@
             <span>{{ t('dappLogin.termsAuth01') }}</span>
             <br />
             <span>{{ thirdPartyAuthenticators }}.</span>
-            <a
-              class="privacy-learn-more text_3--text"
-              href="https://docs.saral.wallet/how-saral-works/oauth2-vs-proxy-sign-in"
-              target="_blank"
-              rel="noreferrer noopener"
-            >
+            <a class="privacy-learn-more text_3--text" :href="docsUrl" target="_blank" rel="noreferrer noopener">
               {{ t('dappLogin.termsLearnMore') }}
             </a>
           </div>
@@ -200,6 +195,7 @@
 import log from 'loglevel'
 import { mapActions, mapGetters, mapState } from 'vuex'
 
+import config from '../../../config'
 import { GITHUB, GOOGLE_VERIFIER, TWITTER } from '../../../utils/enums'
 import { thirdPartyAuthenticators } from '../../../utils/utils'
 
@@ -260,8 +256,11 @@ export default {
     localeSelected() {
       return this.$vuetify.lang.current
     },
+    docsUrl() {
+      return config.docsUrl
+    },
     tncLink() {
-      let finalLink = 'https://docs.saral.wallet/legal/terms-and-conditions'
+      let finalLink = config.termsUrl
       const { isActive, tncLink } = this.whiteLabel
       if (isActive && tncLink) {
         finalLink = tncLink[this.localeSelected] || tncLink[Object.keys(tncLink)[0]]
@@ -269,7 +268,7 @@ export default {
       return finalLink
     },
     privacyPolicy() {
-      let finalLink = 'https://docs.saral.wallet/legal/privacy-policy'
+      let finalLink = config.privacyUrl
       const { isActive, privacyPolicy } = this.whiteLabel
       if (isActive && privacyPolicy) {
         finalLink = privacyPolicy[this.localeSelected] || privacyPolicy[Object.keys(privacyPolicy)[0]]
@@ -277,7 +276,7 @@ export default {
       return finalLink
     },
     contactLink() {
-      let finalLink = 'https://saral.wallet/contact'
+      let finalLink = config.supportUrl || config.baseUrl
       const { isActive, contactLink } = this.whiteLabel
       if (isActive && contactLink) {
         finalLink = contactLink[this.localeSelected] || contactLink[Object.keys(contactLink)[0]]

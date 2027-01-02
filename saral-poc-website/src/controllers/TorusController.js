@@ -680,10 +680,15 @@ export default class TorusController extends EventEmitter {
    * @param {string} sender - The URI of the requesting resource.
    */
   setupProviderConnection(outStream, sender) {
-    // break violently
-    const senderUrl = new URL(sender)
+    let senderOrigin = 'unknown'
+    try {
+      const senderUrl = new URL(sender)
+      senderOrigin = senderUrl.origin
+    } catch {
+      log.warn('Invalid provider sender origin:', sender)
+    }
 
-    const engine = this.setupProviderEngine({ origin: senderUrl.hostname, location: sender })
+    const engine = this.setupProviderEngine({ origin: senderOrigin, location: sender })
 
     // setup connection
     const providerStream = createEngineStream({ engine })

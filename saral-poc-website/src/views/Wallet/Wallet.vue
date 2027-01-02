@@ -149,7 +149,19 @@ export default {
       ]
     },
   },
+  watch: {
+    isRehydrationComplete(done) {
+      if (done && Object.keys(this.wallet).length === 0 && !this.$store.state.postboxKey?.privateKey) {
+        this.$router.push({ name: 'login' }).catch((_) => {})
+      } else if (done && !this.sessionTimerId) {
+        this.startSessionGuard()
+      }
+    },
+  },
   mounted() {
+    if (!this.isRehydrationComplete) {
+      return
+    }
     if (Object.keys(this.wallet).length === 0 && !this.$store.state.postboxKey?.privateKey) {
       this.$router.push({ name: 'login' }).catch((_) => {})
       return

@@ -1,0 +1,40 @@
+{
+  "name": "@saral/embed",
+  "version": "1.0.0",
+  "description": "Production EIP-1193 & EIP-6963 embedded wallet SDK for Saral TSS Wallet",
+  "type": "module",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "npm run build && node --test ./test/sdk.test.mjs ./test/balances.test.mjs ./test/tokens.test.mjs",
+    "typecheck": "node ./scripts/build.mjs --typecheck-only"
+  },
+  "keywords": [
+    "saral",
+    "wallet",
+    "embedded-wallet",
+    "eip-1193",
+    "eip-6963",
+    "tss",
+    "mpc",
+    "ethereum"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
+

@@ -42,5 +42,8 @@ module.exports = {
   RATE_LIMIT_RPM: Math.max(10, Number(process.env.METADATA_RATE_LIMIT_RPM || (IS_PROD ? 120 : 1200))),
   RATE_WINDOW_MS: 60 * 1000,
   NAMESPACE_RE: /^[a-zA-Z0-9_-]{1,32}$/,
+  PARTNER_ADMIN_TOKEN: String(process.env.PARTNER_ADMIN_TOKEN || '').trim(),
+  PARTNER_APPS_JSON: String(process.env.PARTNER_APPS_JSON || '').trim(),
+  ALLOW_LOCAL_PARTNER_ORIGIN: !IS_PROD || process.env.ALLOW_LOCAL_PARTNER_ORIGIN === 'true',
   isOriginAllowed,
 }

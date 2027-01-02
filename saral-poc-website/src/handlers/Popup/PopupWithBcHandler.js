@@ -7,18 +7,23 @@ import PopupHandler from './PopupHandler'
 class PopupWithBcHandler extends PopupHandler {
   constructor({ url, target, features, preopenInstanceId, channelName }) {
     super({ url, target, features, preopenInstanceId })
+    this.channelName = channelName
     this.bc = new BroadcastChannel(channelName, broadcastChannelOptions)
   }
 
   handle(successExtraFn) {
     return new Promise((resolve, reject) => {
-      this.once('close', () => {
+      let settled = false
+      let onWindowMessage
+      const cleanup = () => {
+        if (onWindowMessage) window.removeEventListener('message', onWindowMessage)
         this.bc.close()
-        reject(new Error('user closed popup'))
-      })
-      this.bc.addEventListener('message', async (ev) => {
+      }
+      const processResult = async (payload) => {
+        if (settled) return
+        settled = true
         try {
-          const { error, data } = ev
+          const { error, data } = payload || {}
           if (error) {
             reject(new Error(error))
             return
@@ -28,9 +33,26 @@ class PopupWithBcHandler extends PopupHandler {
         } catch (error) {
           reject(error)
         } finally {
-          this.bc.close()
+          cleanup()
           this.close()
         }
+      }
+      onWindowMessage = (event) => {
+        if (event.origin !== window.location.origin) return
+        const msg = event.data
+        if (!msg || msg.type !== 'saral:oauth-redirect' || !msg.payload) return
+        if (this.channelName && msg.instanceId && !this.channelName.endsWith(msg.instanceId)) return
+        processResult(msg.payload)
+      }
+      this.once('close', () => {
+        if (settled) return
+        settled = true
+        cleanup()
+        reject(new Error('user closed popup'))
+      })
+      window.addEventListener('message', onWindowMessage)
+      this.bc.addEventListener('message', async (ev) => {
+        await processResult(ev)
       })
       return this.open()
     })

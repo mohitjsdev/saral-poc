@@ -73,6 +73,13 @@ const {
   VUE_APP_IDLE_TIMEOUT_MIN,
   VUE_APP_SESSION_MAX_MIN,
   VUE_APP_SESSION_WARNING_SEC,
+  VUE_APP_TSS_NETWORK,
+  VUE_APP_WEB3AUTH_CLIENT_ID,
+  VUE_APP_PARTNER_REGISTRY_URL,
+  VUE_APP_ALLOWED_EMBED_ORIGINS,
+  VUE_APP_TERMS_URL,
+  VUE_APP_PRIVACY_URL,
+  VUE_APP_DOCS_URL,
 } = process.env
 
 const baseUrl = resolveLocalOriginUrl('', VUE_APP_BASE_ROUTE || 'https://localhost:3000')
@@ -121,6 +128,16 @@ export default {
   api: VUE_APP_API_HOST || (isLocalCluster ? localApiBase : ''),
   infuraKey: VUE_APP_INFURA_KEY || '',
   supportUrl: process.env.VUE_APP_SUPPORT_URL || '',
+  tssNetwork: VUE_APP_TSS_NETWORK || (isLocalCluster ? 'testnet' : 'mainnet'),
+  web3AuthClientId: VUE_APP_WEB3AUTH_CLIENT_ID || (isLocalCluster ? 'local-test' : ''),
+  partnerRegistryUrl: VUE_APP_PARTNER_REGISTRY_URL || resolveLocalOriginUrl('/local-meta', VUE_APP_METADATA_HOST || ''),
+  allowedEmbedOrigins: String(VUE_APP_ALLOWED_EMBED_ORIGINS || '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean),
+  termsUrl: VUE_APP_TERMS_URL || `${baseUrl}/terms`,
+  privacyUrl: VUE_APP_PRIVACY_URL || `${baseUrl}/privacy`,
+  docsUrl: VUE_APP_DOCS_URL || `${baseUrl}/docs`,
 
   // show spring festival slide
   showSpringFestival: VUE_APP_SHOW_SPRING_FESTIVAL === 'true',

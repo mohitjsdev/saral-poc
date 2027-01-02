@@ -161,6 +161,11 @@ class TorusExtended extends Torus {
     return token
   }
 
+  getCachedSessionToken(verifier, verifierId) {
+    if (!verifier || !verifierId) return ''
+    return this._getSessionToken(`${verifier}:${String(verifierId)}`)
+  }
+
   async getPublicAddress(endpoints, torusNodePub, verifierParams, isExtended) {
     const { verifier, verifierId, extendedVerifierId } = verifierParams
     const extId = extendedVerifierId || (isExtended ? verifierId : undefined)

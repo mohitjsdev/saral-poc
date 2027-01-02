@@ -103,6 +103,7 @@ type Config struct {
 	JRPCAuth        bool   `json:"jrpcAuth" env:"JRPC_AUTH" mutable:"yes"`
 	JRPCAuthPubKeyX string `json:"jrpcAuthPubKeyX" env:"JRPC_AUTH_PUB_KEY_X" mutable:"yes"`
 	JRPCAuthPubKeyY string `json:"jrpcAuthPubKeyY" env:"JRPC_AUTH_PUB_KEY_Y" mutable:"yes"`
+	AllowedOrigins  string `json:"allowedOrigins" env:"ALLOWED_ORIGINS"`
 
 	PSSShareDelayMS         int  `json:"pssShareDelayMS" env:"PSS_SHARE_DELAY_MS" mutable:"yes"`
 	DiskQueueReadRateMS     int  `json:"diskQueueReadRateMS" env:"DISK_QUEUE_READ_RATE_MS" mutable:"yes"`

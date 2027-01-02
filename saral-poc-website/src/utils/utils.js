@@ -6,6 +6,7 @@ import { isAddress, toChecksumAddress } from 'web3-utils'
 
 import config from '../config'
 import languages from '../plugins/locales'
+import { isEmbeddedFrame } from './embedProtocol'
 import {
   ACCOUNT_TYPE,
   ACTIVE,
@@ -519,7 +520,7 @@ export function selectChainId(network, store) {
   return standardNetworkId[network] || networkId.toString().startsWith('0x') ? networkId : `0x${Number.parseInt(networkId, 10).toString(16)}`
 }
 
-export const isMain = window.location === window.parent.location && (window.location.origin === config.baseUrl || config.localCluster)
+export const isMain = !isEmbeddedFrame() && (window.location.origin === config.baseUrl || config.localCluster)
 
 export const getIFrameOrigin = () => {
   const originHref = window.location.ancestorOrigins?.length > 0 ? window.location.ancestorOrigins[0] : document.referrer

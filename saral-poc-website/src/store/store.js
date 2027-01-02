@@ -8,6 +8,7 @@ import { fromWei, hexToUtf8 } from 'web3-utils'
 import config from '../config'
 import PopupWithBcHandler from '../handlers/Popup/PopupWithBcHandler'
 import torus from '../torus'
+import { isEmbeddedFrame } from '../utils/embedProtocol'
 import {
   DEFAULT_NETWORK_VERSION,
   FEATURES_CONFIRM_WINDOW,
@@ -144,7 +145,8 @@ const VuexStore = new Vuex.Store({
       }
       popupPayload.balance = fromWei(weiBalance.toString())
 
-      if (request.isWalletConnectRequest && window.location === window.parent.location && window.location.origin === config.baseUrl) {
+      const isStandaloneMain = !isEmbeddedFrame() && window.location.origin === config.baseUrl
+      if (request.isWalletConnectRequest && isStandaloneMain) {
         const originObj = { href: '', hostname: '' }
         try {
           const peerMetaURL = new URL(torus.torusController.walletConnectController.getPeerMetaURL())
@@ -155,7 +157,7 @@ const VuexStore = new Vuex.Store({
         }
         popupPayload.origin = originObj
         commit('addConfirmModal', JSON.parse(JSON.stringify(popupPayload)))
-      } else if (window.location === window.parent.location && window.location.origin === config.baseUrl) {
+      } else if (isStandaloneMain) {
         handleConfirm({ data: { txType: popupPayload.type, id: popupPayload.id } })
       } else if (popupPayload.type === TX_MESSAGE && isCustomSignedMessage(popupPayload.msgParams.msgParams)) {
         handleConfirm({ data: { txType: popupPayload.type, id: popupPayload.id } })

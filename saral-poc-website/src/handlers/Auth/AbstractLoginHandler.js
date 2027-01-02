@@ -1,5 +1,6 @@
 import randomId from '@chaitanyapotti/random-id'
 
+import { validateOAuthRedirect } from '../../utils/oauthSecurity'
 import PopupWithBcHandler from '../Popup/PopupWithBcHandler'
 
 class AbstractLoginHandler {
@@ -30,12 +31,10 @@ class AbstractLoginHandler {
     const channelName = `redirect_channel_${this.nonce}`
     const verifierWindow = new PopupWithBcHandler({ channelName, url: this.finalURL, preopenInstanceId: this.preopenInstanceId })
     const localVerifier = this.verifier
+    const expectedNonce = this.nonce
     const result = await verifierWindow.handle(function successHandler(data) {
-      const {
-        instanceParams: { verifier: returnedVerifier },
-      } = data
-      if (returnedVerifier === localVerifier) return this.bc.postMessage({ success: true })
-      return undefined
+      validateOAuthRedirect({ expectedVerifier: localVerifier, expectedNonce, returnedData: data })
+      return this.bc.postMessage({ success: true })
     })
     const {
       hashParams: { access_token: accessToken, id_token: idToken },

@@ -53,6 +53,17 @@ async function initDb() {
         );
         CREATE INDEX IF NOT EXISTS idx_metadata_locks_expires_at
           ON metadata_locks (expires_at);
+        CREATE TABLE IF NOT EXISTS partner_apps (
+          client_id               TEXT PRIMARY KEY,
+          app_name                TEXT NOT NULL,
+          allowed_origins         TEXT[] NOT NULL DEFAULT '{}',
+          allowed_chains          INTEGER[] NOT NULL DEFAULT '{}',
+          allowed_login_providers TEXT[] NOT NULL DEFAULT '{}',
+          white_label             JSONB NOT NULL DEFAULT '{}'::jsonb,
+          enabled                 BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
       `)
 
       const legacyEntries = parseLegacyJsonIfPresent()

@@ -6,6 +6,8 @@ import { WalletHome, WalletHomeMain } from './containers/WalletHome'
 import WalletSettings from './containers/WalletSettings'
 import WalletTransfer from './containers/WalletTransfer'
 import Confirm from './views/Confirm'
+import EmbedApprove from './views/EmbedApprove'
+import EmbedConnect from './views/EmbedConnect'
 import Login from './views/Login'
 import Popup from './views/Popup'
 import ProviderChange from './views/ProviderChange'
@@ -48,6 +50,18 @@ const router = new Router({
       name: 'confirm',
       component: Confirm,
       meta: { requiresAuth: false },
+    },
+    {
+      path: '/embed/connect',
+      name: 'embedConnect',
+      component: EmbedConnect,
+      meta: { requiresAuth: false, embed: true },
+    },
+    {
+      path: '/embed/approve',
+      name: 'embedApprove',
+      component: EmbedApprove,
+      meta: { requiresAuth: false, embed: true },
     },
     {
       path: '/providerchange',

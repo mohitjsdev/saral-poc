@@ -12,6 +12,7 @@ import localTssClient from '../handlers/Tkey/LocalTssClient'
 import vuetify from '../plugins/vuetify'
 import router from '../router'
 import torus from '../torus'
+import { clearEmbedSessionAsync, loadEmbedSessionAsync, saveEmbedSessionAsync } from '../utils/embedSessionStore'
 import {
   ACCOUNT_TYPE,
   DISCORD,
@@ -136,6 +137,7 @@ export default {
     if (typeof torus.clearLocalAuthCache === 'function') {
       torus.clearLocalAuthCache()
     }
+    await clearEmbedSessionAsync()
     commit('setTssState', {
       initialized: false,
       tssAddress: '',
@@ -146,7 +148,8 @@ export default {
       factors: [],
     })
     torus.updateStaticData({ isUnlocked: false })
-    if (isMain) router.push(reason ? { path: '/logout', query: { reason } } : { path: '/logout' }).catch(() => {})
+    const isEmbedRoute = typeof window !== 'undefined' && window.location && /^\/embed\//.test(String(window.location.pathname || ''))
+    if (isMain && !isEmbedRoute) router.push(reason ? { path: '/logout', query: { reason } } : { path: '/logout' }).catch(() => {})
   },
   setSelectedCurrency({ commit }, payload) {
     torusController.setCurrentCurrency(payload, (error, data) => {
@@ -438,6 +441,19 @@ export default {
     statusStream.write({ loggedIn: true, rehydrate: false, verifier })
     commit('setRehydrationStatus', true)
     torus.updateStaticData({ isUnlocked: true })
+    const oauthToken = typeof torus.getCachedSessionToken === 'function' ? torus.getCachedSessionToken(verifier, state.userInfo?.verifierId) : ''
+    await saveEmbedSessionAsync({
+      userInfo: state.userInfo,
+      wallet: state.wallet,
+      selectedAddress,
+      postboxKey: state.postboxKey,
+      networkType: state.networkType,
+      networkId: state.networkId,
+      jwtToken: state.jwtToken,
+      oauthToken,
+      sessionExpiresAt: state.sessionExpiresAt,
+      lastActivityAt: state.lastActivityAt,
+    })
   },
   async checkPendingTssSetup({ state }) {
     const postboxKeyHex = state.postboxKey?.privateKey || ''
@@ -463,7 +479,10 @@ export default {
     if (!hasExistingTss) {
       // Open /wallet/home without creating a wallet yet; user clicks "Create TSS Wallet" on Home
       commit('setRehydrationStatus', true)
-      return
+      if (calledFromEmbed) {
+        oauthStream.write({ status: 'TSS_CREATE_REQUIRED' })
+      }
+      return { status: 'needs_create' }
     }
 
     const tssStatus = await dispatch('enableTssWallet', {
@@ -472,6 +491,7 @@ export default {
       calledFromEmbed,
     })
     await dispatch('finalizeTssLogin', { tssStatus, calledFromEmbed })
+    return { status: 'ready', tssStatus }
   },
   async createTssLogin({ dispatch }, { calledFromEmbed = false } = {}) {
     dispatch('subscribeToControllers')
@@ -517,22 +537,44 @@ export default {
     }
   },
   async rehydrate({ state, dispatch, commit }) {
-    const {
-      selectedAddress,
-      wallet,
-      networkType,
-      networkId,
-      jwtToken,
-      userInfo: { verifier },
-      wcConnectorSession,
-    } = state
+    const { wcConnectorSession } = state
+    const hasLocalWallet = Object.keys(state.wallet || {}).length > 0 || Boolean(state.postboxKey?.privateKey)
+    const sharedSession = hasLocalWallet ? null : await loadEmbedSessionAsync()
+    let { selectedAddress, wallet, networkType, networkId, jwtToken, sessionExpiresAt, lastActivityAt, postboxKey } = state
+    let { verifier } = state.userInfo
     try {
-      const hasPersistedSession = Object.keys(wallet || {}).length > 0 || Boolean(state.postboxKey?.privateKey)
-      if (hasPersistedSession && (state.sessionExpiresAt > 0 || state.lastActivityAt > 0)) {
+      // If this is a fresh popup window (/embed/approve) or new wallet tab, restore the encrypted shared session
+      if (sharedSession && Object.keys(sharedSession.wallet || {}).length > 0) {
+        const nextUserInfo = sharedSession.userInfo || {}
+        const nextWallet = sharedSession.wallet || {}
+        const nextPostboxKey = sharedSession.postboxKey || {}
+        commit('setUserInfo', nextUserInfo)
+        commit('setWallet', nextWallet)
+        commit('setPostboxKey', nextPostboxKey)
+        if (sharedSession.networkType) commit('setNetworkType', sharedSession.networkType)
+        if (sharedSession.networkId) commit('setNetworkId', sharedSession.networkId)
+        if (sharedSession.jwtToken) commit('setJwtToken', sharedSession.jwtToken)
+        commit('setSessionExpiresAt', sharedSession.sessionExpiresAt || 0)
+        commit('setLastActivityAt', sharedSession.lastActivityAt || Date.now())
+        if (sharedSession.oauthToken && nextUserInfo.verifier && nextUserInfo.verifierId && typeof torus._setSessionToken === 'function') {
+          torus._setSessionToken(`${nextUserInfo.verifier}:${nextUserInfo.verifierId}`, sharedSession.oauthToken)
+        }
+        selectedAddress = sharedSession.selectedAddress || ''
+        wallet = nextWallet
+        networkType = sharedSession.networkType || networkType
+        networkId = sharedSession.networkId || networkId
+        jwtToken = sharedSession.jwtToken || jwtToken
+        verifier = nextUserInfo.verifier || verifier
+        sessionExpiresAt = sharedSession.sessionExpiresAt || 0
+        lastActivityAt = sharedSession.lastActivityAt || 0
+        postboxKey = nextPostboxKey
+      }
+      const hasPersistedSession = Object.keys(wallet || {}).length > 0 || Boolean(postboxKey?.privateKey)
+      if (hasPersistedSession && (sessionExpiresAt > 0 || lastActivityAt > 0)) {
         const sessionStatus = evaluateSessionStatus({
           nowMs: Date.now(),
-          sessionExpiresAt: state.sessionExpiresAt,
-          lastActivityAt: state.lastActivityAt,
+          sessionExpiresAt,
+          lastActivityAt,
           idleTimeoutMs: config.idleTimeoutMs,
           warningMs: config.sessionWarningMs,
         })

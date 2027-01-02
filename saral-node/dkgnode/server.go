@@ -286,8 +286,47 @@ func setUpRouter(eventBus eventbus.Bus) http.Handler {
 		router.Handle("/debug", debugMethods)
 	}
 
-	handler := cors.Default().Handler(router)
+	handler := buildCorsHandler(config.GlobalConfig.AllowedOrigins, config.GlobalConfig.IsDebug).Handler(router)
 	return handler
+}
+
+func parseAllowedOrigins(raw string) []string {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	origins := make([]string, 0, len(parts))
+	for _, p := range parts {
+		trimmed := strings.TrimRight(strings.TrimSpace(p), "/")
+		if trimmed != "" && trimmed != "*" {
+			origins = append(origins, trimmed)
+		}
+	}
+	return origins
+}
+
+func buildCorsHandler(rawOrigins string, isDebug bool) *cors.Cors {
+	origins := parseAllowedOrigins(rawOrigins)
+	if len(origins) > 0 {
+		return cors.New(cors.Options{
+			AllowedOrigins: origins,
+			AllowedMethods: []string{"GET", "POST", "OPTIONS"},
+			AllowedHeaders: []string{"Content-Type", "Authorization", "x-api-key", "x-embed-host"},
+			MaxAge:         600,
+		})
+	}
+	if isDebug {
+		return cors.Default()
+	}
+	// Production fail-closed: deny cross-origin browser access unless ALLOWED_ORIGINS is explicitly configured.
+	return cors.New(cors.Options{
+		AllowedOrigins: []string{},
+		AllowOriginFunc: func(_ string) bool {
+			return false
+		},
+		AllowedMethods: []string{"GET", "POST", "OPTIONS"},
+		AllowedHeaders: []string{"Content-Type", "Authorization", "x-api-key", "x-embed-host"},
+	})
 }
 
 func (s *ServerService) SetBaseService(bs *BaseService) {

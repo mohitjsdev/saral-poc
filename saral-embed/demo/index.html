@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>SaralPay — Partner dApp | Powered by Saral Embed SDK</title>
+    <style>
+      :root,
+      [data-theme="dark"] {
+        --bg: #050914;
+        --bg-glow-1: rgba(59, 130, 246, 0.16);
+        --bg-glow-2: rgba(99, 102, 241, 0.14);
+        --nav-bg: rgba(5, 9, 20, 0.8);
+        --surface: #0d1526;
+        --surface-elevated: #121c33;
+        --surface-hover: #17233f;
+        --input-bg: #070d19;
+        --console-bg: #040812;
+        --card-grad: linear-gradient(180deg, rgba(18, 28, 51, 0.92), rgba(13, 21, 38, 0.95));
+        --border: rgba(148, 163, 184, 0.14);
+        --border-strong: rgba(59, 130, 246, 0.4);
+        --text: #f1f5f9;
+        --text-soft: #cbd5e1;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --accent: #6366f1;
+        --success: #10b981;
+        --success-text: #6ee7b7;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --danger-text: #fca5a5;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      }
+
+      [data-theme="light"] {
+        --bg: #f1f5f9;
+        --bg-glow-1: rgba(59, 130, 246, 0.1);
+        --bg-glow-2: rgba(99, 102, 241, 0.08);
+        --nav-bg: rgba(255, 255, 255, 0.85);
+        --surface: #e2e8f0;
+        --surface-elevated: #ffffff;
+        --surface-hover: #f8fafc;
+        --input-bg: #f8fafc;
+        --console-bg: #0f172a;
+        --card-grad: linear-gradient(180deg, #ffffff, #f8fafc);
+        --border: rgba(15, 23, 42, 0.12);
+        --border-strong: rgba(59, 130, 246, 0.45);
+        --text: #0f172a;
+        --text-soft: #334155;
+        --muted: #64748b;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --accent: #4f46e5;
+        --success: #059669;
+        --success-text: #047857;
+        --warning: #d97706;
+        --danger: #dc2626;
+        --danger-text: #b91c1c;
+        --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(900px 500px at 15% -10%, var(--bg-glow-1), transparent 60%),
+          radial-gradient(700px 450px at 85% 0%, var(--bg-glow-2), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        background: var(--nav-bg);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 15px;
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+        display: block;
+      }
+
+      .nav-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 10px;
+      }
+
+      .nav-tab {
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .nav-tab:hover {
+        color: var(--text);
+      }
+
+      .nav-tab.active {
+        background: var(--surface-elevated);
+        color: var(--text);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .pill .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #64748b;
+      }
+
+      .pill.online {
+        color: var(--success-text);
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.1);
+      }
+
+      .pill.online .dot {
+        background: var(--success);
+        box-shadow: 0 0 8px var(--success);
+      }
+
+      /* Theme Toggle */
+      .theme-toggle {
+        background: var(--surface-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--border-strong);
+      }
+
+      /* Buttons */
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 9px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--surface-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger-text);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 7px;
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 26px;
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary);
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 36px);
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 620px;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      /* Cards & Grids */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: var(--card-grad);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .kpi-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .kpi-value {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        word-break: break-all;
+      }
+
+      .kpi-value.mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 15px;
+      }
+
+      .kpi-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (max-width: 920px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+        .nav-tabs {
+          display: none;
+        }
+      }
+
+      .mobile-tabs {
+        display: none;
+        gap: 6px;
+        margin-bottom: 16px;
+        overflow-x: auto;
+      }
+
+      @media (max-width: 920px) {
+        .mobile-tabs {
+          display: flex;
+        }
+      }
+
+      .section-title {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .section-desc {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Form elements */
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      textarea {
+        width: 100%;
+        background: var(--input-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--primary);
+      }
+
+      .toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-soft);
+        margin: 0;
+        cursor: pointer;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        padding: 7px 11px;
+        border-radius: 8px;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .action-box {
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .action-box h4 {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .action-box p {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      /* Table */
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 11px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .status-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--success-text);
+      }
+
+      /* Console */
+      .console-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      pre#log {
+        margin: 0;
+        background: var(--console-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #cbd5e1;
+        min-height: 360px;
+        max-height: 520px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* Toast */
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid var(--border-strong);
+        padding: 11px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: all 0.2s;
+        z-index: 100;
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 20px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navbar -->
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="brand">
+          <div class="brand-logo">S</div>
+          <div>
+            SaralPay Demo
+            <span class="brand-sub">Saral Embed SDK • Partner dApp</span>
+          </div>
+        </div>
+
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="overview">Overview</button>
+          <button class="nav-tab" data-tab="actions">Sign &amp; Actions</button>
+          <button class="nav-tab" data-tab="settings">SDK Config</button>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" id="btnThemeToggle" class="theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+            ☀️
+          </button>
+          <div id="navNetworkPill" class="pill">
+            <span class="dot"></span>
+            <span id="navNetworkText">Not Connected</span>
+          </div>
+          <button type="button" id="btnNavConnect" class="btn btn-primary btn-sm">Connect Wallet</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- Hero -->
+      <section class="hero">
+        <div>
+          <div class="hero-eyebrow">Live Integration • EIP-1193 &amp; EIP-6963</div>
+          <h1>Real-World Partner dApp Experience</h1>
+          <p>
+            Test seamless embedded wallet onboarding, first-party popup auth, TSS signing,
+            chain switching, and multi-network balance routing using the Saral Embed SDK.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" id="btnHeroPanel" class="btn btn-secondary wallet-action" disabled>Open Wallet Panel</button>
+          <button type="button" id="btnHeroDisconnect" class="btn btn-danger wallet-action" disabled>Disconnect</button>
+        </div>
+      </section>
+
+      <!-- Mobile Tabs -->
+      <div class="mobile-tabs">
+        <button class="nav-tab active" data-tab="overview">Overview</button>
+        <button class="nav-tab" data-tab="actions">Sign &amp; Actions</button>
+        <button class="nav-tab" data-tab="settings">SDK Config</button>
+      </div>
+
+      <!-- KPI Summary -->
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">
+            <span>Connected Account</span>
+            <button type="button" id="btnCopy" class="btn btn-secondary btn-sm" style="display: none; padding: 3px 8px">Copy</button>
+          </div>
+          <div class="kpi-value mono" id="account">Not Connected</div>
+          <div class="kpi-sub" id="userEmailSub">Connect wallet to view session</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label"><span>Active Network</span></div>
+          <div class="kpi-value" id="chainId">-</div>
+          <div class="kpi-sub" id="chainHexSub">EIP-1193 Chain ID</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label"><span>Native Balance</span></div>
+          <div class="kpi-value" id="lastBalance">-</div>
+          <div class="kpi-sub" id="lastBalanceHex">Updated on request</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label"><span>SDK Status</span></div>
+          <div class="kpi-value" id="sdkStatusText">Idle</div>
+          <div class="kpi-sub" id="eip6963Sub">Waiting for provider announcement</div>
+        </div>
+      </section>
+
+      <!-- Main Content + Live Console -->
+      <div class="main-grid">
+        <div>
+          <!-- Tab: Overview -->
+          <div id="tab-overview" class="tab-panel active">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px">
+                <div>
+                  <h2 class="section-title">Multi-Network Portfolio</h2>
+                  <p class="section-desc" style="margin: 0">Fetch and inspect balances across all configured chains.</p>
+                </div>
+                <div style="display: flex; gap: 8px">
+                  <button type="button" id="btnBalance" class="btn btn-secondary btn-sm wallet-action" disabled>Get Balance</button>
+                  <button type="button" id="btnRefresh" class="btn btn-primary btn-sm wallet-action" disabled>Refresh All Networks</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Network</th>
+                      <th>Balance</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="networkTableBody">
+                    <tr>
+                      <td colspan="3" style="color: var(--muted); text-align: center; padding: 24px">
+                        Connect wallet and click <strong>Refresh All Networks</strong> to load balances.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px">
+              <h2 class="section-title">Quick Actions</h2>
+              <p class="section-desc">Common partner dApp interactions.</p>
+              <div class="action-grid">
+                <div class="action-box">
+                  <div>
+                    <h4>Switch to Coral Chain</h4>
+                    <p>Programmatically switch active network to Coral (Chain ID: 54635).</p>
+                  </div>
+                  <button type="button" id="btnSwitch" class="btn btn-secondary btn-sm wallet-action" disabled>Switch → Coral (54635)</button>
+                </div>
+                <div class="action-box">
+                  <div>
+                    <h4>Fetch User Profile</h4>
+                    <p>Retrieve authenticated user metadata via <code>saral.getUserInfo()</code>.</p>
+                  </div>
+                  <button type="button" id="btnUserInfo" class="btn btn-secondary btn-sm wallet-action" disabled>Get User Info</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Actions & Signing -->
+          <div id="tab-actions" class="tab-panel">
+            <div class="card">
+              <h2 class="section-title">TSS Message Signing</h2>
+              <p class="section-desc">Test <code>personal_sign</code> and typed structured data with <code>eth_signTypedData_v4</code>.</p>
+
+              <label for="signMessage">Plain-text Message (<code>personal_sign</code>)</label>
+              <textarea id="signMessage" rows="3">Hello from Saral Embed Demo!</textarea>
+              <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap">
+                <button type="button" id="btnSign" class="btn btn-primary wallet-action" disabled>Sign with personal_sign</button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px">
+              <h2 class="section-title">EIP-712 Typed Data Signing</h2>
+              <p class="section-desc">Signs a structured <code>Mail</code> payload using the active chain ID.</p>
+              <label for="typedContents">Mail Contents Field</label>
+              <input type="text" id="typedContents" value="Hello EIP-712 TSS!" />
+              <div style="margin-top: 12px">
+                <button type="button" id="btnTyped" class="btn btn-secondary wallet-action" disabled>Sign EIP-712 Payload</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: SDK Settings -->
+          <div id="tab-settings" class="tab-panel">
+            <div class="card">
+              <h2 class="section-title">SDK Configuration</h2>
+              <p class="section-desc">Modify connection parameters and re-initialize the Saral Embed SDK.</p>
+
+              <div class="field-grid">
+                <div>
+                  <label for="walletUrl">Wallet URL</label>
+                  <input type="text" id="walletUrl" value="http://127.0.0.1:3001" />
+                </div>
+                <div>
+                  <label for="clientId">Client ID</label>
+                  <input type="text" id="clientId" value="local-demo" />
+                </div>
+                <div>
+                  <label for="defaultChainId">Default Chain ID</label>
+                  <input type="number" id="defaultChainId" value="5777" />
+                </div>
+                <div>
+                  <label for="rpcUrl">Local RPC URL</label>
+                  <input type="text" id="rpcUrl" value="http://127.0.0.1:8545" />
+                </div>
+              </div>
+
+              <div class="toggles">
+                <label class="toggle"><input type="checkbox" id="optShowWidget" checked /> Show Floating Widget</label>
+                <label class="toggle"><input type="checkbox" id="optAutoOpen" checked /> Auto-Open Panel on Connect</label>
+                <label class="toggle"><input type="checkbox" id="optTestnets" checked /> Show Testnets</label>
+                <label class="toggle"><input type="checkbox" id="optLocalChain" /> Include Local Chain</label>
+              </div>
+
+              <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap">
+                <button type="button" id="btnInit" class="btn btn-primary">Re-Initialize SDK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Developer Event Console -->
+        <aside class="card">
+          <div class="console-header">
+            <div>
+              <h2 class="section-title" style="margin: 0">Developer Console</h2>
+              <span style="font-size: 11px; color: var(--muted)">Live RPC &amp; event stream</span>
+            </div>
+            <button type="button" id="btnClearLog" class="btn btn-secondary btn-sm">Clear</button>
+          </div>
+          <pre id="log">Ready. Click "Connect Wallet" to initialize Saral Embed SDK.</pre>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <span>Saral Embed SDK • Partner Integration Demo</span>
+      <span>EIP-1193 • EIP-6963 • EIP-712 TSS</span>
+    </footer>
+
+    <div id="toast"></div>
+
+    <script src="../dist/browser/saral-embed.global.js"></script>
+    <script>
+      const logEl = document.getElementById('log')
+      const accountEl = document.getElementById('account')
+      const userEmailSub = document.getElementById('userEmailSub')
+      const chainEl = document.getElementById('chainId')
+      const chainHexSub = document.getElementById('chainHexSub')
+      const lastBalanceEl = document.getElementById('lastBalance')
+      const lastBalanceHex = document.getElementById('lastBalanceHex')
+      const sdkStatusText = document.getElementById('sdkStatusText')
+      const eip6963Sub = document.getElementById('eip6963Sub')
+      const navNetworkPill = document.getElementById('navNetworkPill')
+      const navNetworkText = document.getElementById('navNetworkText')
+      const btnNavConnect = document.getElementById('btnNavConnect')
+      const btnThemeToggle = document.getElementById('btnThemeToggle')
+      const btnCopy = document.getElementById('btnCopy')
+      const networkTableBody = document.getElementById('networkTableBody')
+      const toastEl = document.getElementById('toast')
+      const actionButtons = document.querySelectorAll('.wallet-action')
+
+      let saral = null
+      let firstLog = true
+      let toastTimer = null
+
+      // Theme Toggle with localStorage persistence
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme)
+        btnThemeToggle.textContent = theme === 'dark' ? '☀️' : '🌙'
+        try {
+          localStorage.setItem('saral-demo-theme', theme)
+        } catch {}
+      }
+
+      const savedTheme = (() => {
+        try {
+          return localStorage.getItem('saral-demo-theme') || 'dark'
+        } catch {
+          return 'dark'
+        }
+      })()
+      applyTheme(savedTheme)
+
+      btnThemeToggle.onclick = () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark'
+        applyTheme(current === 'dark' ? 'light' : 'dark')
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg
+        toastEl.classList.add('show')
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600)
+      }
+
+      function shorten(addr) {
+        if (!addr || addr.length < 12) return addr
+        return `${addr.slice(0, 6)}...${addr.slice(-4)}`
+      }
+
+      function log(label, data) {
+        if (firstLog) {
+          logEl.textContent = ''
+          firstLog = false
+        }
+        const time = new Date().toLocaleTimeString()
+        const body = typeof data === 'string' ? data : JSON.stringify(data, null, 2)
+        logEl.textContent = `[${time}] ${label}\n${body}\n\n${logEl.textContent}`
+      }
+
+      function hexToEth(hexWei) {
+        try {
+          const wei = BigInt(hexWei)
+          const whole = wei / 1000000000000000000n
+          const frac = ((wei % 1000000000000000000n) / 100000000000000n).toString().padStart(4, '0')
+          return `${whole}.${frac} ETH`
+        } catch {
+          return hexWei
+        }
+      }
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.onclick = () => {
+          const target = tab.dataset.tab
+          document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === target))
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${target}`))
+        }
+      })
+
+      function updateUIState() {
+        const initialized = Boolean(saral)
+        const connected = Boolean(saral && saral.isConnected())
+        const account = connected ? saral.getAccounts()[0] : null
+
+        navNetworkPill.classList.toggle('online', connected)
+        sdkStatusText.textContent = connected ? 'Connected' : initialized ? 'Initialized' : 'Idle'
+
+        if (connected && account) {
+          accountEl.textContent = shorten(account)
+          accountEl.title = account
+          btnCopy.style.display = 'inline-flex'
+          btnNavConnect.textContent = shorten(account)
+          userEmailSub.textContent = 'Authenticated session active'
+        } else {
+          accountEl.textContent = 'Not Connected'
+          accountEl.title = ''
+          btnCopy.style.display = 'none'
+          btnNavConnect.textContent = 'Connect Wallet'
+          userEmailSub.textContent = 'Connect wallet to view session'
+          lastBalanceEl.textContent = '-'
+          lastBalanceHex.textContent = 'Updated on request'
+        }
+
+        actionButtons.forEach((btn) => {
+          btn.disabled = !connected
+        })
+
+        if (saral) {
+          const cid = saral.getChainId()
+          if (cid) {
+            const dec = parseInt(cid, 16)
+            chainEl.textContent = `Chain ${dec}`
+            chainHexSub.textContent = `Hex: ${cid}`
+            navNetworkText.textContent = connected ? `Chain ${dec}` : 'Ready'
+          } else {
+            chainEl.textContent = '-'
+            navNetworkText.textContent = connected ? 'Connected' : 'Ready'
+          }
+        } else {
+          chainEl.textContent = '-'
+          chainHexSub.textContent = 'EIP-1193 Chain ID'
+          navNetworkText.textContent = 'Not Connected'
+        }
+      }
+
+      window.addEventListener('eip6963:announceProvider', (ev) => {
+        eip6963Sub.textContent = `${ev.detail.info.name} detected`
+        log('EIP-6963 Provider Announced', {
+          name: ev.detail.info.name,
+          rdns: ev.detail.info.rdns,
+        })
+      })
+
+      function initSdk() {
+        if (!window.SaralEmbedSDK || !window.SaralEmbedSDK.SaralEmbed) {
+          log('Error', 'SaralEmbedSDK not loaded. Verify ../dist/browser/saral-embed.global.js path.')
+          showToast('SDK script not found')
+          return null
+        }
+
+        const config = {
+          clientId: document.getElementById('clientId').value.trim(),
+          walletUrl: document.getElementById('walletUrl').value.trim(),
+          chainId: Number(document.getElementById('defaultChainId').value) || 5777,
+          rpcUrls: document.getElementById('rpcUrl').value.trim() ? [document.getElementById('rpcUrl').value.trim()] : [],
+          showWidget: document.getElementById('optShowWidget').checked,
+          showFloatingPill: false,
+          autoOpenPanelOnConnect: document.getElementById('optAutoOpen').checked,
+          showTestnets: document.getElementById('optTestnets').checked,
+          includeLocalChain: document.getElementById('optLocalChain').checked,
+        }
+
+        saral = new window.SaralEmbedSDK.SaralEmbed(config)
+
+        saral.provider.on('accountsChanged', (accs) => {
+          log('accountsChanged', accs)
+          updateUIState()
+        })
+
+        saral.provider.on('chainChanged', (cid) => {
+          log('chainChanged', { hex: cid, decimal: parseInt(cid, 16) })
+          updateUIState()
+        })
+
+        saral.provider.on('disconnect', (err) => {
+          log('disconnect', err || 'Disconnected')
+          updateUIState()
+        })
+
+        updateUIState()
+        log('SDK Initialized', config)
+        showToast('SDK initialized')
+        return saral
+      }
+
+      async function handleConnect() {
+        if (saral && saral.isConnected()) {
+          saral.togglePanel()
+          return
+        }
+        if (!saral && !initSdk()) return
+        try {
+          const accounts = await saral.connect()
+          log('Connected', accounts)
+          showToast('Wallet connected')
+          updateUIState()
+        } catch (err) {
+          log('Connect Error', { code: err?.code, message: err?.message || String(err) })
+          showToast(err?.message || 'Connection failed')
+        }
+      }
+
+      btnNavConnect.onclick = handleConnect
+      document.getElementById('btnInit').onclick = initSdk
+
+      document.getElementById('btnHeroPanel').onclick = () => {
+        if (saral && saral.isConnected()) saral.togglePanel()
+      }
+
+      document.getElementById('btnHeroDisconnect').onclick = () => {
+        if (saral) {
+          saral.disconnect()
+          updateUIState()
+          log('Disconnected', 'Wallet session cleared.')
+          showToast('Disconnected')
+        }
+      }
+
+      document.getElementById('btnBalance').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          const bal = await saral.provider.request({
+            method: 'eth_getBalance',
+            params: [saral.getAccounts()[0], 'latest'],
+          })
+          lastBalanceEl.textContent = hexToEth(bal)
+          lastBalanceHex.textContent = bal
+          log('Balance', { hexWei: bal, formatted: hexToEth(bal) })
+          showToast('Balance updated')
+        } catch (err) {
+          log('Balance Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      document.getElementById('btnRefresh').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          const snap = await saral.refreshBalances(true)
+          const rows = snap.items.map((i) => ({
+            chain: i.chainName,
+            balance: `${i.formattedBalance} ${i.symbol}`,
+            status: i.status,
+          }))
+          networkTableBody.innerHTML = rows
+            .map(
+              (r) => `
+              <tr>
+                <td><strong>${r.chain}</strong></td>
+                <td style="font-family: ui-monospace, monospace">${r.balance}</td>
+                <td><span class="status-tag">${r.status}</span></td>
+              </tr>`
+            )
+            .join('')
+          log('All Networks Refreshed', rows)
+          showToast('All networks refreshed')
+        } catch (err) {
+          log('Refresh Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      document.getElementById('btnSign').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          const rawMsg = document.getElementById('signMessage').value || 'Hello from Saral Embed Demo!'
+          const msgHex =
+            '0x' +
+            Array.from(new TextEncoder().encode(rawMsg))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('')
+          const sig = await saral.provider.request({
+            method: 'personal_sign',
+            params: [msgHex, saral.getAccounts()[0]],
+          })
+          log('personal_sign Signature', { message: rawMsg, signature: sig })
+          showToast('Message signed')
+        } catch (err) {
+          log('Sign Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      document.getElementById('btnTyped').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          const typedData = JSON.stringify({
+            types: {
+              EIP712Domain: [
+                { name: 'name', type: 'string' },
+                { name: 'version', type: 'string' },
+                { name: 'chainId', type: 'uint256' },
+              ],
+              Mail: [{ name: 'contents', type: 'string' }],
+            },
+            primaryType: 'Mail',
+            domain: {
+              name: 'Saral Demo',
+              version: '1',
+              chainId: parseInt(saral.getChainId(), 16),
+            },
+            message: {
+              contents: document.getElementById('typedContents').value || 'Hello EIP-712 TSS!',
+            },
+          })
+          const sig = await saral.provider.request({
+            method: 'eth_signTypedData_v4',
+            params: [saral.getAccounts()[0], typedData],
+          })
+          log('EIP-712 Signature', sig)
+          showToast('EIP-712 signed')
+        } catch (err) {
+          log('EIP-712 Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      document.getElementById('btnUserInfo').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          const info = await saral.getUserInfo()
+          if (info && info.email) userEmailSub.textContent = info.email
+          log('UserInfo', info)
+          showToast('User info loaded')
+        } catch (err) {
+          log('UserInfo Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      document.getElementById('btnSwitch').onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        try {
+          await saral.switchChain(54635)
+          log('Switched Chain', saral.getChainId())
+          showToast('Switched to Coral (54635)')
+          updateUIState()
+        } catch (err) {
+          log('Switch Error', { code: err?.code, message: err?.message || String(err) })
+        }
+      }
+
+      btnCopy.onclick = async () => {
+        if (!saral || !saral.isConnected()) return
+        const fullAddr = saral.getAccounts()[0]
+        await navigator.clipboard.writeText(fullAddr)
+        showToast('Address copied to clipboard')
+      }
+
+      document.getElementById('btnClearLog').onclick = () => {
+        logEl.textContent = ''
+      }
+    </script>
+  </body>
+</html>

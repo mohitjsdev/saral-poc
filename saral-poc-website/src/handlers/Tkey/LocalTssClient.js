@@ -10,32 +10,10 @@ import { keccak256, toChecksumAddress } from 'web3-utils'
 
 import config from '../../config'
 import torus from '../../torus'
+import { hasLegacyDeviceState, loadDeviceStateAsync, saveDeviceStateAsync } from '../../utils/deviceFactorStore'
 
-const DEVICE_STORAGE_PREFIX = 'torus_tss_device_v1'
 const DEFAULT_TSS_TAG = 'default'
 const CLUSTER_NAMES = ['foundation', 'public', 'private']
-
-function getStorageKey(verifier, verifierId) {
-  return `${DEVICE_STORAGE_PREFIX}:${verifier}:${verifierId}`
-}
-
-function loadDeviceState(verifier, verifierId) {
-  if (typeof window === 'undefined' || !window.localStorage) return null
-  try {
-    const raw = window.localStorage.getItem(getStorageKey(verifier, verifierId))
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed : null
-  } catch (error) {
-    log.warn('Failed to parse local TSS device state:', error)
-    return null
-  }
-}
-
-function saveDeviceState(verifier, verifierId, data) {
-  if (typeof window === 'undefined' || !window.localStorage) return
-  window.localStorage.setItem(getStorageKey(verifier, verifierId), JSON.stringify(data))
-}
 
 function deriveTssServiceKeyHex(postboxKeyHex) {
   const cleanHex = stripHexPrefix(String(postboxKeyHex || '')).padStart(64, '0')
@@ -87,7 +65,11 @@ class LocalTssClient {
   }
 
   hasSavedDeviceState(verifier, verifierId) {
-    const saved = loadDeviceState(verifier, String(verifierId || ''))
+    return hasLegacyDeviceState(verifier, verifierId)
+  }
+
+  async hasSavedDeviceStateAsync(verifier, verifierId) {
+    const saved = await loadDeviceStateAsync(verifier, String(verifierId || ''))
     return Boolean(saved && saved.factorKeyHex)
   }
 
@@ -181,9 +163,9 @@ class LocalTssClient {
     const serviceProvider = new TSSTorusServiceProvider({
       postboxKey: serviceKeyHex,
       customAuthArgs: {
-        network: 'testnet',
-        baseUrl: typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:3001',
-        web3AuthClientId: 'local-test',
+        network: config.tssNetwork || 'testnet',
+        baseUrl: typeof window !== 'undefined' ? window.location.origin : config.baseUrl,
+        web3AuthClientId: config.web3AuthClientId || 'saral-wallet',
         storageServerUrl: config.metadataHost,
       },
       authConnectionId: verifier,
@@ -278,8 +260,8 @@ class LocalTssClient {
     })
   }
 
-  _persistLocalDevice() {
-    saveDeviceState(this.verifier, this.verifierId, {
+  async _persistLocalDevice() {
+    await saveDeviceStateAsync(this.verifier, this.verifierId, {
       factorKeyHex: this.activeFactorKeyHex,
       factorLabels: this.factorLabels,
       tssTag: DEFAULT_TSS_TAG,
@@ -363,7 +345,7 @@ class LocalTssClient {
     this.verifierId = String(verifierId)
     this.postboxKeyHex = stripHexPrefix(postboxKeyHex)
 
-    const saved = loadDeviceState(this.verifier, this.verifierId)
+    const saved = await loadDeviceStateAsync(this.verifier, this.verifierId)
     if (saved && saved.factorLabels) {
       this.factorLabels = { ...saved.factorLabels }
     }
@@ -410,7 +392,19 @@ class LocalTssClient {
       await tKey.reconstructKey()
 
       const factorBN = new BN(candidateFactorHex, 'hex')
-      await tKey.getTSSShare(factorBN)
+      try {
+        await tKey.getTSSShare(factorBN)
+      } catch (shareError) {
+        const msg = shareError?.message || String(shareError || '')
+        if (/factor pub.*not found|not found for tsstag/i.test(msg)) {
+          const recoveryError = new Error(
+            'This device’s saved factor key does not match your existing TSS wallet. Enter your backup factor key to recover it.'
+          )
+          recoveryError.code = 'TSS_RECOVERY_REQUIRED'
+          throw recoveryError
+        }
+        throw shareError
+      }
       await this._ensureOuterFactorShares(tKey)
       this.activeFactorKeyHex = candidateFactorHex.padStart(64, '0')
     } else if (importKeyHex) {
@@ -488,18 +482,18 @@ class LocalTssClient {
       this.tKey = targetTKey
       this.activeFactorKeyHex = factorBN.toString(16, 64)
       this.factorLabels[factorXHex] = 'Device Factor'
-      this._persistLocalDevice()
+      await this._persistLocalDevice()
       return this.getStatus()
     }
 
     this.tKey = tKey
     await this.tKey.getTSSShare(new BN(this.activeFactorKeyHex, 'hex'))
-    this._persistLocalDevice()
+    await this._persistLocalDevice()
     return this.getStatus()
   }
 
   async rehydrateTssWallet({ postboxKeyHex, verifier, verifierId, expectedAddress } = {}) {
-    const saved = loadDeviceState(verifier, String(verifierId))
+    const saved = await loadDeviceStateAsync(verifier, String(verifierId))
     if (!saved || !saved.factorKeyHex) {
       throw new Error('No local TSS device factor stored for rehydration')
     }
@@ -544,7 +538,7 @@ class LocalTssClient {
     await this.tKey.syncLocalMetadataTransitions()
 
     this.factorLabels[xHex] = label || `Factor #${newTSSIndex}`
-    this._persistLocalDevice()
+    await this._persistLocalDevice()
 
     return {
       newFactorKeyHex: newFactorBN.toString(16, 64),
@@ -608,7 +602,7 @@ class LocalTssClient {
     await this._syncOuterFactorShares(this.tKey)
     await this.tKey.syncLocalMetadataTransitions()
     delete this.factorLabels[normalizedX]
-    this._persistLocalDevice()
+    await this._persistLocalDevice()
     return this.getStatus()
   }
 
@@ -619,7 +613,7 @@ class LocalTssClient {
     const cleanHex = stripHexPrefix(factorKeyHex).padStart(64, '0')
     await this.tKey.getTSSShare(new BN(cleanHex, 'hex'))
     this.activeFactorKeyHex = cleanHex
-    this._persistLocalDevice()
+    await this._persistLocalDevice()
     return this.getStatus()
   }
 

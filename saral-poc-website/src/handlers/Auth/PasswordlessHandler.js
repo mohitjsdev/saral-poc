@@ -4,6 +4,7 @@ import jwtDecode from 'jwt-decode'
 import log from 'loglevel'
 
 import { get, post } from '../../utils/httpHelpers'
+import { validateOAuthRedirect } from '../../utils/oauthSecurity'
 import { broadcastChannelOptions, getVerifierId, padUrlString } from '../../utils/utils'
 import AbstractLoginHandler from './AbstractLoginHandler'
 
@@ -71,7 +72,6 @@ export default class JwtHandler extends AbstractLoginHandler {
         try {
           const { error, data } = ev
           const {
-            instanceParams: { verifier: returnedVerifier },
             hashParams: { access_token: accessToken, id_token: idToken },
           } = data || {}
           if (error) {
@@ -79,9 +79,12 @@ export default class JwtHandler extends AbstractLoginHandler {
             reject(new Error(error))
             return
           }
-          if (ev.data && returnedVerifier === this.verifier) {
-            resolve({ accessToken, idToken: idToken || '' })
+          if (!data) {
+            reject(new Error('Empty passwordless OAuth response'))
+            return
           }
+          validateOAuthRedirect({ expectedVerifier: this.verifier, expectedNonce: this.nonce, returnedData: data })
+          resolve({ accessToken, idToken: idToken || '' })
         } catch (error) {
           log.error(error)
           reject(error)

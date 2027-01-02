@@ -38,7 +38,7 @@
           </v-expand-transition>
         </v-card>
 
-        <v-card>
+        <v-card class="mb-5">
           <div class="d-flex align-center px-5 py-4" style="cursor: pointer" @click="openDisplay = !openDisplay">
             <div class="font-weight-semibold title text_1--text">{{ t('walletSettings.display') }}</div>
             <v-icon
@@ -55,6 +55,25 @@
               <div class="px-1">
                 <Display />
               </div>
+            </div>
+          </v-expand-transition>
+        </v-card>
+
+        <v-card>
+          <div class="d-flex align-center px-5 py-4" style="cursor: pointer" @click="openSites = !openSites">
+            <div class="font-weight-semibold title text_1--text">Connected Apps</div>
+            <v-icon
+              small
+              class="ml-auto text_3--text"
+              :style="{ transform: openSites ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }"
+            >
+              $vuetify.icons.select
+            </v-icon>
+          </div>
+          <v-expand-transition>
+            <div v-show="openSites">
+              <v-divider />
+              <ConnectedSites />
             </div>
           </v-expand-transition>
         </v-card>
@@ -88,6 +107,7 @@
 
 <script>
 import QuickAddress from '../../components/helpers/QuickAddress'
+import ConnectedSites from '../../components/WalletSettings/ConnectedSites'
 import Display from '../../components/WalletSettings/Display'
 import Network from '../../components/WalletSettings/Network'
 import TssWalletSettings from '../../components/WalletSettings/TssWalletSettings'
@@ -98,12 +118,14 @@ export default {
     Network,
     QuickAddress,
     Display,
+    ConnectedSites,
     TssWalletSettings,
   },
   data() {
     return {
       openNetwork: true,
       openDisplay: true,
+      openSites: true,
       openTss: true,
     }
   },
